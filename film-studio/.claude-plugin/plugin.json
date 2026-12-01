@@ -1,0 +1,17 @@
+{
+  "name": "film-studio",
+  "version": "0.1.0",
+  "description": "Pre-production for videos that should look professionally made — brand and team films, product teasers, trailers, explainers, music-driven motion pieces. Turns an idea into a timed storyboard (beat grid from the music, or the voiceover) and 3–5 short live style demos, puts them on one local review board where you play the demos in sync, pick or mix a style and pin notes to exact frames, then reads every note back and revises round by round until the storyboard and the style are locked into a build brief.",
+  "author": {
+    "name": "war3water",
+    "url": "https://github.com/war3water/Minakami_plugins"
+  },
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Film Studio",
+    "category": "creative",
+    "defaultPrompt": [
+      "Run /film-studio:film-studio (Claude Code) or $film-studio (Codex) with your film idea, track or script: it storyboards the film, builds a few style demos, and puts both on a review board where you pick and leave frame-pinned notes."
+    ]
+  }
+}

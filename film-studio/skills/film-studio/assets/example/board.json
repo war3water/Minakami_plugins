@@ -1,0 +1,104 @@
+{
+  "title": "Latency, a 30-second explainer",
+  "lang": "en",
+  "round": "r1",
+  "updated": "2026-11-26T10:00:00Z",
+  "treatment": {
+    "logline": "The word latency, heavy on paper, is struck out by one figure: four days became four hours.",
+    "idea": "Waiting is the cost; the cache removes it.",
+    "arc": [
+      {"part": "Hook", "what": "LATENCY alone on paper, then struck out on the downbeat", "from": 0, "to": 8.5},
+      {"part": "Cost", "what": "The weeks of waiting stack up, one bar per beat", "from": 8.5, "to": 16.5},
+      {"part": "Turn", "what": "The drop lands the figure: 4 days → 4 hours", "from": 16.5, "to": 24.5},
+      {"part": "Close", "what": "The team name, and the 37 teams already on the cache", "from": 24.5, "to": 33}
+    ],
+    "tone": "Dry, precise, one joke at most",
+    "why": "Engineers trust a measured figure more than an adjective, so the film is built to land one number on the drop."
+  },
+  "inspiration": {"styles": ["swiss-grid", "riso-print"], "note": "A strict grid suits a film about one measured figure; riso adds warmth if it feels too cold."},
+  "brief": {
+    "purpose": "Show engineers, in 30 seconds, how the new build cache cuts waiting from days to hours",
+    "audience": "Engineering all-hands, internal",
+    "length": 33.0,
+    "format": {"w": 1920, "h": 1080, "fps": 30},
+    "languages": ["en"],
+    "tone": "Dry, precise, one joke at most",
+    "must": ["The figure exactly as measured: 4 days → 4 hours", "The team name at the end"],
+    "avoid": ["Stock footage", "Rounded numbers"],
+    "references": [{"label": "Ending sketch", "path": "board/ending-options.svg"}],
+    "notes": "This is the film-studio example board: a click track at 120 BPM, drawn frames and two demo styles."
+  },
+  "timing": {
+    "source": "music",
+    "audio": "assets/click-120.wav",
+    "duration": 33.0,
+    "bpm": 120,
+    "offset": 0.5,
+    "beatsPerBar": 4,
+    "sections": [
+      {"name": "Intro", "from": 0.5, "to": 8.5, "energy": 1, "note": "clicks only"},
+      {"name": "Build", "from": 8.5, "to": 16.5, "energy": 2, "note": "a pad comes in"},
+      {"name": "Drop", "from": 16.5, "to": 32.5, "energy": 3}
+    ],
+    "hits": [
+      {"t": 4.5, "label": "Strike-through", "strength": 2},
+      {"t": 8.5, "label": "Build starts", "strength": 1},
+      {"t": 16.5, "label": "Drop", "strength": 3},
+      {"t": 24.5, "label": "Phrase", "strength": 2}
+    ]
+  },
+  "facts": [
+    {"id": "f1", "text": "4 days → 4 hours", "source": "Build metrics dashboard, median of Q3", "rule": "Median, not best case; say \"median\" if there is room."},
+    {"id": "f2", "text": "37 teams on the cache", "source": "Platform team, Nov 2026"}
+  ],
+  "scenes": [
+    {"id": "S01", "title": "The word", "from": 0, "to": 8.5, "purpose": "Make 'latency' feel heavy before we explain it",
+     "shots": [
+       {"id": "S01a", "from": 0, "to": 4.5, "picture": "The word LATENCY alone on paper, slow push-in", "text": ["LATENCY"],
+        "motion": "Push-in 4%, linear", "audio": "Clicks", "transition": "Hard cut on the bar-3 downbeat", "frame": "board/S01a.svg", "status": "draft", "v": 1},
+       {"id": "S01b", "from": 4.5, "to": 8.5, "picture": "A red stroke strikes the word out", "text": ["LATENCY"],
+        "motion": "Stroke draws in 6 frames, lands on the downbeat", "hit": "4.50 s strike", "frame": "board/S01b.svg", "status": "revised", "v": 2}
+     ]},
+    {"id": "S02", "title": "Waiting", "from": 8.5, "to": 16.5, "purpose": "The cost of waiting, week by week",
+     "shots": [
+       {"id": "S02a", "from": 8.5, "to": 12.5, "picture": "Bars step up, one per beat", "text": ["Every week, one more step"],
+        "motion": "Each bar lands on a beat", "frame": "board/S02a.svg", "status": "draft", "v": 1},
+       {"id": "S02b", "from": 12.5, "to": 16.5, "picture": "A clock face spins faster into the drop", "motion": "Ease-in spin, cut on bar 9",
+        "transition": "White flash, 2 frames", "frame": "board/S02b.svg", "status": "draft", "v": 1}
+     ]},
+    {"id": "S03", "title": "The fix", "from": 16.5, "to": 32.5, "purpose": "The figure, then the team",
+     "shots": [
+       {"id": "S03a", "from": 16.5, "to": 24.5, "picture": "A line chart drops; the figure lands on the kick", "text": ["4 days → 4 hours"],
+        "motion": "Line draws on, figure snaps in on 16.5 s", "hit": "Drop", "facts": ["f1", "f2"], "frame": "board/S03a.svg", "status": "revised", "v": 2},
+       {"id": "S03b", "from": 24.5, "to": 32.5, "picture": "Ship it. Team lockup", "text": ["Ship it."], "motion": "Hold", "frame": "board/S03b.svg", "status": "locked", "v": 1}
+     ]}
+  ],
+  "decisions": [
+    {"id": "d-ending", "title": "Which ending?", "plain": "The last 8 seconds can close on the team or on the logo.",
+     "options": [
+       {"id": "team", "label": "Team", "changes": "Warmer; needs four photos by Friday"},
+       {"id": "logo", "label": "Logo lockup", "changes": "Cleaner; no faces, nothing to collect"}
+     ],
+     "recommend": "logo", "why": "It ends on the one idea, and nothing has to be collected", "figure": "board/ending-options.svg"},
+    {"id": "d-voice", "title": "Generate a voiceover with a paid voice?", "plain": "The film works with on-screen words only; a narrator would read the figure aloud.",
+     "cost": {"amount": "≈ $1.80", "service": "A paid text-to-speech voice", "basis": "30 s of speech at about $0.06 per second", "paid": true},
+     "options": [
+       {"id": "approve", "label": "Approve", "changes": "A narrated version; the free local draft voice is used until then"},
+       {"id": "decline", "label": "Decline", "changes": "Words on screen only"}
+     ],
+     "recommend": "decline", "why": "The figure reads faster than it can be said, and the all-hands room is loud"}
+  ],
+  "demos": [
+    {"round": "r1", "slice": {"from": 14.5, "to": 22.5, "why": "Holds the build, the drop and the figure"},
+     "script": "Bar 8 title tension; bar 9 drop; bars 10-11 the figure",
+     "brief": "demos/r1/BRIEF.md",
+     "items": [
+       {"id": "A", "name": "Blueprint", "idea": "A drawing sheet that draws itself; cyan line on navy", "poster": "demos/r1/A.svg", "sheet": "demos/r1/A_sheet.svg",
+        "method": "Code only (SVG)", "cost": "Fast to render; about a day per scene", "risk": "Thin lines shimmer when scaled down", "checks": "all hits on a beat", "recommend": true},
+       {"id": "B", "name": "Paper cut", "idea": "Torn paper in two inks, moving on twos", "poster": "demos/r1/B.svg", "sheet": "demos/r1/B_sheet.svg",
+        "method": "Code + scanned textures", "cost": "Two days per scene", "risk": "Texture scans must be licensed", "recommend": false}
+     ],
+     "recommendation": "A, with B's colour for the figure"}
+  ],
+  "cuts": []
+}

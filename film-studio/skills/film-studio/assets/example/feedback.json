@@ -1,0 +1,34 @@
+{
+  "notes": [
+    {"id": "n1", "round": "r1", "at": "2026-11-26T10:05:00Z", "by": "user", "who": "Sam",
+     "target": {"kind": "shot", "id": "S03a", "v": 1}, "shot": {"id": "S03a", "v": 1},
+     "t": 16.5, "frame": 495, "text": "The figure should land exactly on the kick, not a frame after.", "parent": null,
+     "status": "fixed",
+     "history": [{"status": "fixed", "by": "Claude", "at": "2026-11-26T10:07:00Z", "round": "r1", "change": "c1", "reply": "n2"}],
+     "rule": "The figure lands on the kick at 16.50 s"},
+    {"id": "n2", "round": "r1", "at": "2026-11-26T10:07:00Z", "by": "Claude", "target": {"kind": "shot", "id": "S03a", "v": 1},
+     "text": "Moved it to 16.50 s (frame 495); the line now finishes drawing two frames before.", "parent": "n1", "change": "c1"},
+    {"id": "n3", "round": "r1", "at": "2026-11-26T10:11:00Z", "by": "user", "who": "Sam",
+     "target": {"kind": "shot", "id": "S01b", "v": 2},
+     "anchor": {"type": "text", "field": "picture", "quote": "strikes the word out", "prefix": "A red stroke ", "suffix": ""},
+     "markup": {"shapes": [
+       {"n": 1, "type": "arrow", "color": "#ff453a", "points": [[0.18, 0.72], [0.34, 0.52]]},
+       {"n": 2, "type": "text", "color": "#ffd60a", "points": [[0.62, 0.22]], "text": "rougher"}
+     ]},
+     "text": "Make the stroke rougher, like [image #1], and start it at (1).",
+     "attachments": [{"n": 1, "kind": "image", "name": "stroke-ref.svg", "path": "uploads/n3/1-stroke-ref.svg",
+                      "size": 560, "type": "image/svg+xml"}],
+     "parent": null, "status": "open", "history": []},
+    {"id": "n4", "round": "r1", "at": "2026-11-26T10:14:00Z", "by": "user", "who": "Sam",
+     "target": {"kind": "shot", "id": "S03b", "v": 1},
+     "text": "Keep the team name on screen for at least two seconds.", "parent": null,
+     "rule": "The team name stays on screen for at least two seconds",
+     "status": "verified",
+     "history": [{"status": "verified", "by": "user", "who": "Sam", "at": "2026-11-26T10:15:00Z", "round": "r1"}]}
+  ],
+  "picks": {"demos": {}, "decisions": {}, "shots": {}},
+  "done": null,
+  "agent": null,
+  "rev": 4,
+  "seq": 4
+}

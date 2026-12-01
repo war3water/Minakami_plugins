@@ -1,0 +1,200 @@
+<!doctype html>
+<!--
+  film-studio live demo: starter template.
+
+  Copy this folder to demos/<round>/<letter>/ and copy ../film-live.js and ../film-kit.js (finishing
+  helpers: easing, type with reveals and plates, grain, paper, halftone, captions) next to index.html (and, to use
+  the skill's fonts, assets/fonts/*.woff2 into a fonts/ folder beside it). Then:
+    1. set the slice in FilmLive({...}): size, fps, duration, and the TIMING block below (bpm, hit times);
+    2. replace render(t, p) with your style: it must draw any frame from t and p alone (no clocks, no
+       Math.random, no CSS transitions), so the board can seek anywhere and render_live.py gets the same frames;
+    3. keep 3 to 6 params that change the look in ways the user cares about (colour, density, type, texture),
+       with your best version as the defaults;
+    4. open the page on its own to check it (play bar, frame stepping with the arrow keys, params panel),
+       then render the card's video:  python scripts/render_live.py demos/r1/A/index.html --out demos/r1/A.mp4
+       --audio demos/r1/slice.wav
+  The full guide is references/live-demos.md.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live demo: template</title>
+</head>
+<body>
+<div id="stage"></div>
+<script src="film-live.js"></script>
+<script src="film-kit.js"></script>  <!-- optional: window.FilmKit; this template only needs film-live.js -->
+<script>
+'use strict';
+
+// ---- the slice's timing: from the board's frame table (times are slice seconds, 0 = the slice's first frame)
+var TIMING = {
+  bpm: 120,          // beat = 0.5 s
+  firstBeat: 0,      // slice time of the first beat (a downbeat)
+  beatsPerBar: 4,
+  hit: 4.0,          // the big hit: the strongest image is complete on this frame
+  flip: 6.0          // a second accent one bar later: the panel inverts
+};
+var BEAT = 60 / TIMING.bpm;
+
+// ---- small pure helpers (everything is a function of t)
+function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+function expoOut(x) { x = clamp(x, 0, 1); return x === 1 ? 1 : 1 - Math.pow(2, -10 * x); }
+/** 0..1 over `frames` frames starting at time `at`, eased: a decisive arrival (6-9 frames reads as a hit). */
+function arrive(t, at, frames) { return expoOut((t - at) / (frames / 30)); }
+/** The beat number at time t (beat 0 = TIMING.firstBeat), and the time since that beat. */
+function beatAt(t) { var b = Math.floor((t - TIMING.firstBeat) / BEAT + 1e-6); return { n: b, since: t - TIMING.firstBeat - b * BEAT }; }
+/** A seeded random generator (mulberry32): the same seed always gives the same sequence. */
+function rng(seed) {
+  return function () {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    var r = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    r = r + Math.imul(r ^ r >>> 7, 61 | r) ^ r;
+    return ((r ^ r >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+var W = 1920, H = 1080, FPS = 30;
+var ctx, grain;
+var FACES = {
+  Condensed: '600 {s}px "Plex Condensed", "Arial Narrow", "Helvetica Neue", sans-serif',
+  Mono: '500 {s}px "Plex Mono", ui-monospace, Consolas, monospace',
+  Serif: 'italic 400 {s}px Georgia, "Times New Roman", serif'
+};
+function font(face, size) { return (FACES[face] || FACES.Condensed).replace('{s}', Math.round(size)); }
+/** Draw words on the canvas and tell the runtime where they are, so scripts/textcheck.py can check that they
+ *  read on every frame (film-kit.js's K.text does both for you). */
+function say(str, x, y, face, size, color) {
+  ctx.font = font(face, size);
+  ctx.fillStyle = color;
+  ctx.fillText(str, x, y);
+  var m = ctx.measureText(str), tr = ctx.getTransform();
+  var top = y - m.actualBoundingBoxAscent, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+  FilmLive.text({ x: tr.a * x + tr.e, y: tr.d * top + tr.f, w: m.width * tr.a, h: h * tr.d, text: str, color: color,
+    size: size * tr.d, alpha: ctx.globalAlpha });
+}
+
+FilmLive({
+  width: W, height: H, fps: FPS, duration: 8,
+  background: '#0b0b0c',
+
+  // The knobs the board shows under the live demo. Defaults = the version you would pick.
+  params: [
+    { id: 'accent', label: 'Accent', type: 'color', value: '#e4572e' },
+    { id: 'density', label: 'Grid density', type: 'range', min: 4, max: 24, step: 1, value: 12 },
+    { id: 'face', label: 'Type', type: 'select', options: ['Condensed', 'Mono', 'Serif'], value: 'Condensed' },
+    { id: 'grain', label: 'Paper grain', type: 'toggle', value: true }
+  ],
+
+  // Everything asynchronous happens here, before the first frame: fonts, images, the canvas.
+  setup: async function (stage) {
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    c.style.cssText = 'display:block;width:100%;height:100%';
+    stage.appendChild(c);
+    ctx = c.getContext('2d');
+
+    // the skill's fonts, when copied into fonts/ (missing files fall back to the system stack)
+    var faces = [['Plex Condensed', 'fonts/plex-sans-condensed-600.woff2', '600'],
+                 ['Plex Mono', 'fonts/plex-mono-500.woff2', '500']];
+    await Promise.all(faces.map(function (f) {
+      var ff = new FontFace(f[0], 'url(' + f[1] + ')', { weight: f[2] });
+      return ff.load().then(function (x) { document.fonts.add(x); }, function () { /* not copied: fallback */ });
+    }));
+
+    // a fixed grain tile, made once from a seed
+    grain = document.createElement('canvas');
+    grain.width = grain.height = 256;
+    var g = grain.getContext('2d'), img = g.createImageData(256, 256), r = rng(7);
+    for (var i = 0; i < img.data.length; i += 4) {
+      var v = 110 + r() * 145;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+  },
+
+  // One frame, from t (slice seconds, already on the frame grid) and p (the param values) alone.
+  render: function (t, p) {
+    var paper = '#ece6da', ink = '#141416';
+    var b = beatAt(t), hit = t >= TIMING.hit;
+
+    ctx.fillStyle = paper;
+    ctx.fillRect(0, 0, W, H);
+
+    // grid: the column rules arrive in groups on the 8 beats before the hit, each drawn down in 8 frames
+    var M = 96, cols = Math.round(p.density), cw = (W - 2 * M) / cols;
+    ctx.strokeStyle = 'rgba(20,20,22,.22)';
+    ctx.lineWidth = 2;
+    for (var i = 0; i <= cols; i++) {
+      var at = TIMING.firstBeat + Math.floor(i * 8 / (cols + 1)) * BEAT;
+      var k = arrive(t, at, 8);
+      if (k <= 0) continue;
+      ctx.beginPath();
+      ctx.moveTo(M + i * cw, M);
+      ctx.lineTo(M + i * cw, M + (H - 2 * M) * k);
+      ctx.stroke();
+    }
+
+    // the words before the hit: one every two beats, rising into place
+    var words = ['THIS,', 'BUT', 'MORE', 'LIKE'];
+    words.forEach(function (w, n) {
+      var at = TIMING.firstBeat + n * 2 * BEAT, k = arrive(t, at, 7);
+      if (k <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, k * 1.4);
+      ctx.textBaseline = 'alphabetic';
+      say(w, M + 8, M + 170 + n * 178 + (1 - k) * 60, p.face, 168, ink);
+      ctx.restore();
+    });
+
+    // THE HIT: a hard cut to the accent panel, complete on the hit frame; then the word settles in 9 frames
+    if (hit) {
+      var px = W * 0.4, flip = t >= TIMING.flip;
+      ctx.fillStyle = flip ? ink : p.accent;
+      ctx.fillRect(px, 0, W - px, H);
+      // a stepped stripe that moves one notch per beat (motion on the beat, not a constant drift)
+      ctx.save();
+      ctx.beginPath(); ctx.rect(px, 0, W - px, H); ctx.clip();
+      ctx.strokeStyle = flip ? 'rgba(236,230,218,.08)' : 'rgba(20,20,22,.14)'; ctx.lineWidth = 22;
+      var step = (b.n % 4) * 24;
+      for (var x = px - H; x < W + H; x += 96) {
+        ctx.beginPath(); ctx.moveTo(x + step, H); ctx.lineTo(x + step + H, 0); ctx.stroke();
+      }
+      ctx.restore();
+      var s = 1 + 0.06 * (1 - arrive(t, flip ? TIMING.flip : TIMING.hit, 9));
+      ctx.save();
+      ctx.translate(px + 72, H * 0.62);
+      ctx.scale(s, s);
+      say('THAT.', 0, 0, p.face, 330, flip ? p.accent : ink);
+      ctx.restore();
+    }
+
+    // the beat strip: 16 cells, the current beat lit; accent after the hit
+    var cells = 16, sw = (W - 2 * M) / cells;
+    for (var c = 0; c < cells; c++) {
+      var on = c === b.n, past = c < b.n;
+      ctx.fillStyle = on ? (hit ? ink : p.accent) : past ? 'rgba(20,20,22,.55)' : 'rgba(20,20,22,.12)';
+      var lift = on ? 10 * (1 - arrive(t, TIMING.firstBeat + c * BEAT, 6)) : 0;
+      ctx.fillRect(M + c * sw + 3, H - M + 26 - lift, sw - 6, 10);
+    }
+    // a small functional label: bar.beat
+    var bar = Math.floor(b.n / TIMING.beatsPerBar) + 1, beat = (b.n % TIMING.beatsPerBar) + 1;
+    say('BAR ' + bar + '.' + beat, M, H - M + 8, 'Mono', 24, hit ? ink : 'rgba(20,20,22,.7)');
+
+    // paper grain: a fixed tile at an offset that depends on the frame only
+    if (p.grain) {
+      var f = Math.round(t * FPS), r = rng(f + 1);
+      ctx.save();
+      ctx.globalAlpha = 0.09;
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.translate(-Math.floor(r() * 256), -Math.floor(r() * 256));
+      ctx.fillStyle = ctx.createPattern(grain, 'repeat');
+      ctx.fillRect(0, 0, W + 256, H + 256);
+      ctx.restore();
+    }
+  }
+});
+</script>
+</body>
+</html>
