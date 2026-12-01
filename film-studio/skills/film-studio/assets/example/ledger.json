@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {"id": "c1", "round": "r1", "at": "2026-11-26T10:07:00Z", "by": "Claude",
+     "text": "Moved the figure to 16.50 s (frame 495); the line now finishes drawing two frames before.",
+     "notes": ["n1"], "targets": [{"kind": "shot", "id": "S03a", "v": 2}], "evidence": ["board/S03a.svg"]}
+  ],
+  "rules": [
+    {"note": "n4", "text": "The team name stays on screen for at least two seconds", "round": "r1",
+     "targets": [{"kind": "shot", "id": "S03b"}], "at": "2026-11-26T10:15:00Z"}
+  ]
+}

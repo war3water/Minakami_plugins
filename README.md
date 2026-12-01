@@ -11,6 +11,7 @@ Personal marketplace of cross-runtime plugins for [Claude Code](https://claude.c
 | `code-map` | Build an interactive, layered code map of a repository as one local HTML file — architecture overview, module dependency map, algorithm pipeline with typed data flow, and the functions inside each stage. Every node deep-links to your editor with typed inputs/outputs, hotspot flags, search, and notes; every edge cites its source line, and unconfirmed edges are marked inferred. A second skill, `wiki`, builds a code wiki that an agent keeps current with the code: the README as front page, pages that name the source symbols they explain (checked by a lint), a run-and-debug page, rendered diagrams, executable setup commands, and a one-file viewer. |
 | `code-cleanup` | Clean up a codebase so a maintainer can read, debug, and change it, without changing what it does — from one targeted change, to removing dead code and junk, to flattening call paths that jump through needless layers and splitting god functions, to a full overhaul, or a map and plan only. An empty or vague request gets a short survey and one question about the level. Its README lists the tested one-line requests for each need. |
 | `decision-page` | Put every open question of a task on one page a newcomer can answer in one pass: every short name and codename explained in a glossary with its source, then one card per question with plain-words background, options with what each changes, and a labelled recommendation, with an example, a table or a picture (a chart, the mechanism drawn, a live demo) only where those would leave you unsure, plus an Other answer and a note. Select any text to comment; the agent answers in the thread while it reads along, or a read-only headless agent answers on request. When you press I'm done, the agent reads every answer at once, acts, and updates the page. A local page served from 127.0.0.1 in every runtime, or a claude.ai Artifact when you pick one. |
+| `film-studio` | Pre-production for films that should look professionally made (brand and team films, product teasers, trailers, explainers, music-driven motion pieces): a storyboard timed to the music's beat grid or the voiceover, 3–5 short live style demos of the same moment, and one local review board where you play the demos in sync, pick or mix a style and pin notes to exact frames. The agent reads every note back, answers it, and revises round by round until the storyboard and style are locked into a build brief. |
 
 ## Install on a new device
 
@@ -56,6 +57,7 @@ claude plugin install prompt-audit@minakami-plugins
 claude plugin install code-map@minakami-plugins
 claude plugin install code-cleanup@minakami-plugins
 claude plugin install decision-page@minakami-plugins
+claude plugin install film-studio@minakami-plugins
 
 codex plugin marketplace add war3water/Minakami_plugins
 codex plugin add agent-coord-bootstrap@minakami-plugins
@@ -63,6 +65,7 @@ codex plugin add prompt-audit@minakami-plugins
 codex plugin add code-map@minakami-plugins
 codex plugin add code-cleanup@minakami-plugins
 codex plugin add decision-page@minakami-plugins
+codex plugin add film-studio@minakami-plugins
 
 # Grok Build: only for plugins it doesn't already load from Claude Code
 grok plugin install war3water/Minakami_plugins#agent-coord-bootstrap --trust
@@ -70,6 +73,7 @@ grok plugin install war3water/Minakami_plugins#prompt-audit --trust
 grok plugin install war3water/Minakami_plugins#code-map --trust
 grok plugin install war3water/Minakami_plugins#code-cleanup --trust
 grok plugin install war3water/Minakami_plugins#decision-page --trust
+grok plugin install war3water/Minakami_plugins#film-studio --trust
 
 # pi: the whole repository is one package
 pi install git:github.com/war3water/Minakami_plugins
@@ -89,6 +93,7 @@ claude plugin update prompt-audit@minakami-plugins
 claude plugin update code-map@minakami-plugins
 claude plugin update code-cleanup@minakami-plugins
 claude plugin update decision-page@minakami-plugins
+claude plugin update film-studio@minakami-plugins
 
 # Codex CLI: refresh the marketplace, then re-add the plugins
 codex plugin marketplace upgrade minakami-plugins
@@ -97,6 +102,7 @@ codex plugin add prompt-audit@minakami-plugins
 codex plugin add code-map@minakami-plugins
 codex plugin add code-cleanup@minakami-plugins
 codex plugin add decision-page@minakami-plugins
+codex plugin add film-studio@minakami-plugins
 
 # Grok Build: plugins installed into Grok itself
 grok plugin update
@@ -162,6 +168,10 @@ decision-page/                     Plugin source (skills only; one SKILL.md serv
     .codex-plugin/plugin.json       Manifest (canonical)
     .claude-plugin/plugin.json      Manifest (duplicate)
     skills/decision-page/          SKILL.md, references/ (questions.json format, pictures), assets/ (page template, fonts, example), scripts/page.py (build, local server with live comments, read-back)
+film-studio/                        Plugin source (skills only; one SKILL.md serves every runtime)
+    .codex-plugin/plugin.json       Manifest (canonical)
+    .claude-plugin/plugin.json      Manifest (duplicate)
+    skills/film-studio/             SKILL.md, references/ (board format, intake, art resources, storyboard, demos), assets/ (board page, demo and style brief templates), scripts/ (board.py: board server and read-back; audio analysis, beat check, contact sheets)
 ```
 
 The two `marketplace.json` files and the two `plugin.json` files are **duplicated, not symlinked** — Windows + Git symlinks are unreliable. Edit `.agents/plugins/marketplace.json` and `.codex-plugin/plugin.json` as canonical, then run `bash scripts/sync-manifests.sh` before committing. The script also rewrites the generated plugin and skill lists in both installers, and fails when a plugin folder isn't registered in the marketplace.
