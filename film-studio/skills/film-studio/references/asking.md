@@ -63,12 +63,6 @@ options as tiles the user picks by looking, opens any of them large, and dims th
   the subject would be real"), so the user chooses the method and not the better picture.
 - Sound options (music directions, voice reads) are WAV files: the reduced ffmpeg some machines carry has no
   m4a muxer. Trim and fade them in numpy when it lacks `afade`.
-- When one method can be shown finished and another only as a stand-in (no footage, no generation tool), the
-  card leans toward the finished one. Bring them level: render the stand-ins at the same finish, in the same
-  framing and grade, or put the difference in words on each tile ("this is what code makes; with your footage
-  the subject would be real"), so the user chooses the method and not the better picture.
-- Sound options (music directions, voice reads) are WAV files: the reduced ffmpeg some machines carry has no
-  m4a muxer. Trim and fade them in numpy when it lacks `afade`.
 - A picture that only repeats the words is noise; leave a card text-only when the words make the choice plain
   (a yes or no on the treatment, an end-card wording).
 - Put the pictures in `board/ask/` and look at each card in a headless-browser screenshot before you send the

@@ -3,11 +3,15 @@
 Measures frame-to-frame change on a downscaled grey decode, finds the visual hits (local peaks of change that
 stand clearly above their neighbourhood, so slow continuous motion does not count) and matches each one to the
 beat grid. A hit is on the beat when it is within --tolerance frames of a beat frame (shifted --lead frames
-earlier when the film cuts ahead of the beat on purpose); inside --eighths ranges half-beats count too. Passes when at least --min percent of the hits are on a beat.
+earlier when the film cuts ahead of the beat on purpose); inside --eighths ranges half-beats count too.
+
+It is a reference: it reports where the hits sit, and a film that breathes across the bar lines is meant to
+score low. Give --min only when the film's timing calls for a pass mark (a beat-driven teaser): then it
+reports PASS or FAIL and exits 1 below it.
 
 Usage:
   python beatcheck.py <video> (--timing timing.json | --bpm N --offset S) [--beats-per-bar 4]
-                      [--start S | --start-bar N] [--fps N] [--tolerance 1] [--lead 0] [--min 85]
+                      [--start S | --start-bar N] [--fps N] [--tolerance 1] [--lead 0] [--min PERCENT]
                       [--eighths A-B ...] [--json report.json] [--ffmpeg PATH]
 Examples:
   python beatcheck.py out/film.mp4 --timing timing.json
@@ -73,7 +77,7 @@ def main():
     ap.add_argument('--fps', type=float, default=None)
     ap.add_argument('--tolerance', type=int, default=1, help='frames either side of a beat that still count')
     ap.add_argument('--lead', type=int, default=0, help='frames before the beat the film cuts on purpose (a house lead)')
-    ap.add_argument('--min', type=float, default=85, help='pass mark, percent of hits on a beat')
+    ap.add_argument('--min', type=float, default=None, help='optional pass mark, percent of hits on a beat')
     ap.add_argument('--eighths', action='append', default=[], help='bar range A-B (or 12.5s-20s) where half-beats count')
     ap.add_argument('--floor', type=float, default=4.0, help='minimum mean change (0-255) for a hit')
     ap.add_argument('--ratio', type=float, default=2.5, help='a hit must exceed this x the local median change')
@@ -143,7 +147,7 @@ def main():
                      'offset': off, 'on': abs(off + a.lead) <= a.tolerance})
     on = sum(r['on'] for r in rows)
     pct = 100.0 * on / len(rows) if rows else 0.0
-    ok = bool(rows) and pct >= a.min
+    ok = a.min is None or (bool(rows) and pct >= a.min)   # without --min it only reports
 
     name = os.path.basename(a.video)
     print('%s: %d frames at %g fps, film %s - %s (bar %s - %s), %.1f s to analyse'
@@ -154,9 +158,12 @@ def main():
              (' around %d frame%s before the beat' % (a.lead, '' if a.lead == 1 else 's')) if a.lead else '',
              ('; half-beats count in ' + ', '.join('%.2f-%.2f s' % r for r in ranges)) if ranges else ''))
     if not rows:
-        print('no visual hits found (nothing changes sharply); FAIL')
+        print('no visual hits found (nothing changes sharply)' + ('; FAIL' if a.min is not None else ''))
     else:
-        print('%d visual hits, %d on a beat (%.0f%%), need >= %.0f%%: %s' % (len(rows), on, pct, a.min, 'PASS' if ok else 'FAIL'))
+        if a.min is None:
+            print('%d visual hits, %d on a beat (%.0f%%)' % (len(rows), on, pct))
+        else:
+            print('%d visual hits, %d on a beat (%.0f%%), need >= %.0f%%: %s' % (len(rows), on, pct, a.min, 'PASS' if ok else 'FAIL'))
         print('on the beat:  ' + ', '.join('f%d (%s)' % (r['frame'], r['barBeat']) for r in rows if r['on']))
         near = sorted(r['offset'] for r in rows if abs(r['offset']) <= 4)
         if len(near) >= 3:

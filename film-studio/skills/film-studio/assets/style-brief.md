@@ -28,8 +28,9 @@ The user's words about the style: {quotes from their notes}.
 ## Motion and timing
 
 - Timing grid: {bpm, first downbeat, sections with bars and times} (or the voiceover timing).
-- Cuts on {downbeats / line ends}; shot length inside a chapter: {n bars}.
-- Every visual hit on a beat (one frame early at most); the strongest image complete on the hit frame.
+- How the picture sits on the music: {cuts on downbeats / shots across bar lines / cuts on movement and
+  lines}, and why; shot length inside a chapter: {…}.
+- Moments locked to the music: {which hits, any lead}; the strongest image complete on its frame.
 - Arrivals: {easing and duration}; drifts: {…}; staggers: {subdivision}.
 - Transitions the film uses and where: {…}
 
@@ -62,6 +63,6 @@ The user's words about the style: {quotes from their notes}.
 
 ## Checks every scene passes
 
-Beat check ≥ 85% (music), every word readable on every frame (`textcheck.py`) and fitting in every
+Beat check read against the film's timing (music), every word readable on every frame (`textcheck.py`) and fitting in every
 language, stills and contact sheet reviewed, colour range `yuv420p` limited BT.709, audio in sync and at
 the loudness target.

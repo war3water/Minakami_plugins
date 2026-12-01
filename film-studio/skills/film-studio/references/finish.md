@@ -141,6 +141,6 @@ Look at the demo's stills at full size, the way an art director would:
 - the edges and the type: spacing, alignment, rag;
 - whether every frame could be a poster.
 
-Run `textcheck.py` on each live page. Put its result on the demo card's `checks` with the beat check, for
-example "hits 92% on the beat; all text readable". Then add the draft sound (`sound.md`): a demo with a few
+Run `textcheck.py` on each live page. Put its result on the demo card's `checks` with the beat check's
+reading, for example "all text readable; the drop and the reveal land on their beats". Then add the draft sound (`sound.md`): a demo with a few
 well-placed sounds feels finished, and motion in silence feels floaty.
