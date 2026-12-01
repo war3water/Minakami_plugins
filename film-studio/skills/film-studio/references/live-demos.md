@@ -151,7 +151,7 @@ frame instead.
 
 - The page opens on its own without console errors, and scrubbing back and forth gives the same frames.
 - `render_live.py` exits 0 and prints no page errors. The contact sheet shows the intended frames, and the
-  beat check passes (85% or more of the hits on a beat).
+  beat check shows the hits where the film's timing means them to be.
 - `textcheck.py <page>` passes: every word readable and inside the safe area on every frame.
 - The knobs at their extremes still look finished, and the hits stay on their frames.
 - Two renders with the same params decode to identical frames. The template does: max difference 0.

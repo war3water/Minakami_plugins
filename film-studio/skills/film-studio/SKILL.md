@@ -54,11 +54,14 @@ Read `references/intake.md`. In short:
 - Decide what is unclear enough to change the film: who it is for and where it plays, what it must say,
   what the pictures can be made from (their footage, generation tools, budget), and a look the user cannot
   name ("cool", "cinematic"). When the request settles these, build the first round straight away; smaller
-  open points ride along as decision cards with your default. When it does not, ask first and wait for the
-  answers before you build: one round of question cards on the board, written the way
+  open points ride along as decision cards with your default. Recommend what you can build from what the
+  project holds today; when a better option needs material the user hasn't given, offer it as an option and
+  say what it needs. When the request does not settle them, ask first and wait for the answers before you
+  build: one round of question cards on the board, written the way
   `references/asking.md` says, with a picture for every option where the choice is visual (the film's key
   moment as a quick still in each look or each making method, a layout mock for each format, a few seconds
-  of each music direction). Say in the chat, in one or two lines, that the questions are on the board.
+  of each music direction). When the angle is open, put a short draft treatment on a card with the
+  questions. Say in the chat, in one or two lines, that the questions are on the board.
   The picture source alone rarely needs to hold the first round back. When code-drawn pictures can carry
   the film and the rest is settled, build the round in them and put the source on a card beside it: the
   user then decides with the storyboard in front of them. Ask first when the answer would change what the
@@ -91,8 +94,9 @@ The timing is the skeleton every shot hangs on. Pick the source with the user's 
   `--out`, so write the timing into the board folder). When its confidence is low (rubato, no steady beat)
   it switches to `free` timing on the track's sections by itself; keep that. Check bar 1 and the first
   drop before you build shots on them: listen on the board when you can; otherwise the per-bar table in
-  `analysis` shows where the kick and the energy jumps sit. If the bar lines sit on the backbeat, rerun
-  with `--bpm-hint`.
+  `analysis` shows where the kick and the energy jumps sit. If the bar lines sit on the backbeat or the
+  tempo reads doubled, rerun with `--bpm-hint`; when its sections or hits don't match what you measure,
+  correct them in `timing` by hand.
 - **Voiceover**: time the script lines into `timing.vo`; shots follow the lines. Without a recording,
   `python scripts/voice.py <script> --out <folder>` speaks a draft with the machine's offline voices and
   measures each line (`references/voiceover.md`); without any voice, count about 2.5 words a second for
@@ -110,8 +114,11 @@ Read `references/storyboard.md`; it holds the craft rules and how to draw frames
   make the second a decision card, and still storyboard your recommendation.
 - Structure next: the scenes as the treatment's arc fitted to the timing's sections (the hook in the first
   seconds, the strongest image on the biggest hit, the ending that leaves the one idea).
-- Each shot has one picture that carries its idea; words only label it. Cuts land on downbeats or line ends;
-  every visual hit lands on a beat or an accent, and the strongest image is complete on the hit frame itself.
+- Each shot has one picture that carries its idea; words only label it. Decide how the picture sits on the
+  music for this film and this user: a music-driven teaser may cut on the downbeats and land every hit on a
+  beat, while a brand or concept film often lets shots breathe across the bar lines, cuts on a movement, a
+  phrase or a line, and keeps the hard sync for the few moments that matter. Write the choice and why into
+  the storyboard. Wherever a moment is meant to hit, the strongest image is complete on that frame.
 - Fill each shot's fields (`picture`, `text` exactly as it will appear, `motion`, `hit`, `transition`,
   `facts`), and give every shot a frame that looks like a still from the film: in the look of your
   recommended demo, at the film's size, with its real type, colour and light (render it from the demo's live
@@ -128,8 +135,9 @@ the change is visible, and run another round.
 
 ## 4. Make the style demos
 
-Read `references/demos.md` before you plan them. The demos belong in the first round, next to the storyboard,
-whatever is still open; the user judges looks by watching them, not by reading about them:
+Read `references/demos.md` before you plan them. The demos belong in the first round you build, next to the
+storyboard, whatever smaller points are still open; a question round before it (step 1) holds pictures for its
+questions only. The user judges looks by watching them, not by reading about them:
 
 - Choose 3–5 genuinely different directions that all fit the brief (different in idea, not in colour), and
   say in one line each why it fits. Span the making methods when the user has not fixed one.
@@ -140,7 +148,10 @@ whatever is still open; the user judges looks by watching them, not by reading a
   run helper agents (one per demo, each in its own folder), otherwise one after another.
 - Each demo is a real render with the real audio slice, checked before the user sees it: stills at the key
   frames, a contact sheet (`scripts/sheet.py`), and on music `scripts/beatcheck.py` with the slice placed in
-  the film (`--start-bar` or `--start`), aiming for 85% of visual hits on a beat. Record method, render cost and the risk of scaling it to the full film on the demo's card.
+  the film (`--start-bar` or `--start`). The beat check shows where the visual hits sit against the grid:
+  read it as a reference against the timing the film chose, and judge the feel by watching. Put its reading,
+  with the grid you checked (beats only, half-beat ranges, a lead), on the card. Record method, render cost
+  and the risk of scaling it to the full film on the demo's card.
 - Build a demo as a live page when its method allows (code-drawn styles; `references/live-demos.md`, starting
   from `assets/live/template/`), with 3–6 knobs that change the look (accent colour, speed, density, type),
   and render its video from the page with `scripts/render_live.py`. On the board the user turns the knobs
@@ -149,11 +160,12 @@ whatever is still open; the user judges looks by watching them, not by reading a
 - Finish them before the user sees them (`references/finish.md`): a small type system, words readable over
   the picture on every frame (`scripts/textcheck.py` checks a live page), texture and motion that hold
   together, a real end card when the slice ends the film. A good idea with a rough finish reads as a draft.
-- Give demos and review cuts draft sound when they would otherwise play with music alone or in silence
-  (`references/sound.md`): `python scripts/sound.py cues <b> --out <folder>/sound/sound.json` proposes a
-  few sounds on the film's key moments (hits, a riser into the drop, whooshes on named transitions), then
-  `mix` and `mux` put them under the video. Keep it sparse, keep the voice clear, and tell the user the
-  sound is a draft.
+- Sound follows what the user asked for (`references/sound.md`). With their track, use it as it is, or
+  edit, extend or layer it when they ask for that or the film plainly needs it (a cut to length, draft
+  sound effects on the key moments). Without one, make a draft in the direction they prefer (`sound.py bed`,
+  or a generation tool they approved) and label it a draft. Keep the untouched track playable next to any
+  changed version at a matching loudness, so neither wins by being louder, and say on the card what you did
+  to the sound and why.
 - Put them on the board as a demo round with your recommendation, including a mix if two demos each have
   what the film needs ("C's look with A's line work").
 
@@ -188,9 +200,10 @@ When the user has picked a style and has no open notes on the storyboard:
   screenshot of each tab when you have one): media play and seek, every shot has its picture, nothing
   overflows, demos start together.
 - **Tell the user** in a few plain lines: the link, what is on the board this round and what you most need
-  from them (a pick, a yes on the storyboard, their notes), that they can pause any video and pin a note to
-  the frame, and that they press "I'm done" or tell you when they are finished. Do not repeat the board's
-  content in the chat. The address works while the board's server runs: say that if the page stops
+  from them (a pick, a yes on the storyboard, their notes), the choices of expression you made on your own
+  (how the cuts sit on the music, what you did to the sound, a lead or a hold) with the reason for each,
+  that they can pause any video and pin a note to the frame, and that they press "I'm done" or tell you when
+  they are finished. Do not repeat the board's content in the chat. The address works while the board's server runs: say that if the page stops
   answering, they can ask you to open the board again, and write a standalone copy each round
   (`board.py build <b> --mode static`) whose file path you give as well, so they can look at it any time.
 - **While they review**, read along when they are working now: run `board.py wait <b>` (in the background
@@ -224,8 +237,8 @@ When the user presses "I'm done" or says they have finished, read everything at 
 
 ## Rules
 
-- Never invent numbers, quotes, customers or results. A figure on screen comes from `facts`, with its
-  qualifier, or it does not appear. No decorative fake data (measurements, coordinates, dates) either.
+- Never invent numbers, quotes, customers or results (step 1 has the facts rule), and no decorative fake
+  data (measurements, coordinates, dates) either.
 - No brand logos, UI copies, characters or footage you were not given rights to; product names may appear as
   words. Everything downloaded (fonts, textures, models, music, footage) must carry a licence that allows the
   film's use; log it with its source in the board folder's `credits.md`.

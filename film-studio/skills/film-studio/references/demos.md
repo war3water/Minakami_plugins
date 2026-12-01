@@ -70,9 +70,10 @@ Each builder (or you) checks its demo before reporting:
 - stills at the key frames: the first frame, each bar start, the hit frame, one frame after it, the last
   frame. Look at every one;
 - a contact sheet decoded from the rendered file itself: `scripts/sheet.py <video> <out.jpg> --labels`;
-- on music, `scripts/beatcheck.py <video> --timing <timing.json> --start <slice start>`: aim for 85% of visual
-  hits on a beat, and the full payoff image on the hit frame itself. Add `--lead 2` when the film cuts 2
-  frames ahead on purpose (a lead taken from a reference);
+- on music, `scripts/beatcheck.py <video> --timing <timing.json> --start <slice start>`: where the visual
+  hits sit against the grid, as a reference for the timing the film chose, and whether the payoff image is
+  complete on its hit frame. Add `--eighths A-B` where half-beats count and `--lead 2` when the film cuts 2
+  frames ahead on purpose; note on the card which grid you used;
 - text readable on every frame, inside the safe margins in every language, no overflow, the right glyphs
   for CJK: `scripts/textcheck.py <page>` checks a live page frame by frame (`finish.md`). Text that grows
   (a punch-in, a "bigger on the drop") is easiest to clip at its largest frame; the board's Safe area

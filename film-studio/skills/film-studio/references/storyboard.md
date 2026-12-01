@@ -28,14 +28,24 @@ doesn't is cut. Then fit a story arc to the timing:
   real product angle for a product. Abstract shapes only when the idea itself is abstract.
 - Repeat a visual motif across the film (a tree, a line, a shape) so the chapters feel like one film.
 
-## Timing rules (music)
+## Timing with music
 
-- Cuts land on downbeats; inside a chapter, change shots on a regular phrase (every 2 or 4 bars).
-- Every visual hit lands on a beat or an accent frame, or one frame early, never late. A film matching a
-  reference that cuts a little ahead of the beat can take that lead as its house feel instead. Primary hits on
-  downbeats and drops; secondary moves on the snares; small staggers (type-on, ticks) on 1/16 notes.
-- The strongest image is complete on the hit frame itself: full size, full colour, then it settles. A picture
-  that grows or fades into a hit over several frames reads as late.
+How the picture sits on the music is a choice of expression, made for this film and this user. Take it from
+the brief and the request, write it into the storyboard, and tell the user why it suits the film.
+
+- Music-driven pieces (a launch teaser, a trailer, a sizzle) often cut on downbeats and change shots on a
+  regular phrase (every 2 or 4 bars): primary hits on downbeats and drops, secondary moves on the snares,
+  small staggers (type-on, ticks) on 1/16 notes.
+- Brand, concept and documentary-style films often do the opposite: shots breathe across the bar lines,
+  cuts follow a movement, a phrase or a line, and only a few moments lock to the music (the reveal, the end
+  card). A cut a little against the beat can build tension; a long hold can carry more than a cut.
+- A moment meant to hit lands on its beat or accent frame, or a frame early; a film matching a reference
+  that cuts ahead of the beat can take that lead as its house feel. The strongest image is complete on that
+  frame: full size, full colour, then it settles. A picture that grows or fades into a hit over several
+  frames reads as late.
+- `scripts/beatcheck.py` shows where the visual hits of a render sit against the grid. Read it against the
+  choice: nearly every hit on a beat suits a beat-driven teaser and would be wrong for a film meant to
+  breathe.
 - Calm sections (breakdowns, intros) get slow moves and fewer cuts; builds get acceleration; drops get the
   reveals.
 - For voiceover, cut at the end of a line or on the stressed word; the picture shows what the line says at
@@ -64,7 +74,9 @@ shot's real text in its real place. Pick the fastest method that reaches that:
 
 - **A still from the recommended demo's live page or engine** (default): reuse its drawing code with the
   shot's content, and render the frame at the shot's key moment
-  (`scripts/render_live.py <page> --stills S01a=24,S01b=96 --out board`). The truest preview, and the frames,
+  (`scripts/render_live.py <page> --stills S01a=24,S01b=96 --out board`). A demo page covers only its slice:
+  give the recommended one a film-length twin (the same engine with the whole timeline) for frames outside
+  it, which later also renders the full-motion preview. The truest preview, and the frames,
   the demos and later the build stay one look.
 - **A designed SVG** at the film's size, in the demo's palette and type, when the shot needs a picture the
   demo code does not draw yet.

@@ -5,6 +5,17 @@ A few well-placed sounds make an animatic or a style demo feel finished; without
 beat still feels weightless, as if things slid into place instead of arriving. This is draft sound: it gives
 the user the feel of the finished film while they judge picture and timing. It is not the film's sound mix.
 
+## The music
+
+What happens to the music follows the user's request. With their own track, use it as it is unless they ask
+for changes or the film plainly needs one (a cut to length, an extension, a layer under a key moment), and
+keep the untouched track playable beside any changed version. Without a track, make a draft in the direction
+they prefer: a draft bed (`sound.py bed`), or a generation tool they approved, labelled as a draft. When the track and the
+length the user asked for differ, edit on the bar lines: start a bar later, take out whole bars at a quiet
+seam, or fade at the end, with a short crossfade (about 10 ms) at each cut. Then measure the edit again
+(`analyze_audio.py`, or the attack times) and put the versions on a card to hear side by side. Either
+way, say on the board what you did to the music and why it serves the film.
+
 ## When it helps
 
 - **Style demos and review cuts with music.** Hits, pops and a riser into the drop let the user judge whether
@@ -61,7 +72,9 @@ under a ceiling:
 | Broadcast, ATSC A/85 (US) | −24 LKFS | −2 dBTP is common |
 
 `sound.py mix` normalizes to the target and holds the true peak with a gentle lookahead limiter, and reports
-how hard the limiter worked. Very dynamic music needs a lot of limiting to reach −14; that is fine for a
+how hard the limiter worked. For versions the user compares on the board, mix to the track's own loudness
+(`sound.py loudness` gives it; pass it as `--target`), so the version with sound effects isn't simply
+louder; the delivery targets above are for the final mix. Very dynamic music needs a lot of limiting to reach −14; that is fine for a
 review cut, but for a final master the music is compressed first (or delivered quieter). AAC encoding adds
 a little true peak, so a mix at −1 dBTP can read about −0.3 dBTP after `mux`; aim at −1.5 when a platform
 checks it strictly.
