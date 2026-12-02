@@ -65,6 +65,7 @@ a { color: inherit; text-underline-offset: 2px; }
 .agent.reading { color: var(--ink); }
 .agent.reading .dot { background: var(--mark); box-shadow: 0 0 0 0 var(--mark-soft); animation: breathe 2.4s ease-in-out infinite; }
 .agent.working .dot { background: var(--ink-2); }
+.agent.waiting .dot { background: var(--mark); }
 @keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 var(--mark-soft); } 50% { box-shadow: 0 0 0 6px var(--mark-soft); } }
 @media (prefers-reduced-motion: reduce) { .agent.reading .dot { animation: none; } }
 .save-state { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
@@ -766,7 +767,7 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
   var EN = {
     tab_brief: "Brief", tab_storyboard: "Storyboard", tab_demos: "Demos", tab_cuts: "Cuts", tab_decisions: "Decisions", tab_notes: "Notes",
     round: "Round {r}", done: "I'm done", done_again: "Send I'm done again", done_sent: "Sent {time}",
-    reading: "{name} is reading along", working: "{name} is working on your notes", away: "{name} reads your notes when it checks in",
+    reading: "{name} is reading along", waiting: "Notes save as you go; {name} reads them all when you press I'm done", working: "{name} is working on your notes", away: "{name} reads your notes when it checks in",
     saved: "Saved", saving: "Saving…", save_failed: "Not saved: {why}", offline: "The board server stopped; changes are not saved",
     static_status: "Kept in this browser", download: "Download feedback.json",
     static_banner: "This copy can't send feedback to {name}. Your picks and notes stay in this browser; when you're done, press Download feedback.json and give the file to {name}.",
@@ -810,7 +811,7 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
   var ZH = {
     tab_brief: "简报", tab_storyboard: "分镜", tab_demos: "风格样片", tab_cuts: "剪辑版本", tab_decisions: "待决定", tab_notes: "批注",
     round: "轮次 {r}", done: "我看完了", done_again: "再次发送“我看完了”", done_sent: "已发送 {time}",
-    reading: "{name} 正在同步查看", working: "{name} 正在处理你的批注", away: "{name} 下次查看时会读到你的批注",
+    reading: "{name} 正在同步查看", waiting: "批注会随时保存；你点“我看完了”后 {name} 一次读完", working: "{name} 正在处理你的批注", away: "{name} 下次查看时会读到你的批注",
     saved: "已保存", saving: "正在保存…", save_failed: "未保存：{why}", offline: "服务已停止，改动未保存",
     static_status: "保存在此浏览器中", download: "下载 feedback.json",
     static_banner: "这份页面无法把反馈发给 {name}。你的选择和批注保存在此浏览器中；完成后请点“下载 feedback.json”，把文件交给 {name}。",
@@ -879,7 +880,7 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
     tool_pen: "Pen", tool_arrow: "Arrow", tool_line: "Line", tool_rect: "Box", tool_ellipse: "Ellipse", tool_text: "Text", tool_highlight: "Highlighter", tool_eraser: "Eraser (removes a whole shape)",
     undo: "Undo", redo: "Redo", clear_all: "Clear the drawing", discard_drawing: "Throw away this drawing?", discard_note: "Throw away the note you are writing?",
     to_here: "To here", to_here_title: "Make the note a span: from its frame to the playhead", clear_span: "Back to one frame",
-    demo_lane: "Demo", safe_area: "Safe area", safe_area_title: "Show the action-safe and title-safe guides on every picture", title_safe: "TITLE SAFE", on_cut: "cut {cut}", on_cut_in: "on cut {cut} · in shot {shot}", on_element: "On: {label}", on_image: "Image {name}", figure: "Figure",
+    demo_lane: "Demo", safe_area: "Safe area", safe_area_title: "Show the action-safe and title-safe guides on every picture", title_safe: "TITLE SAFE", on_cut: "cut {cut}", on_cut_in: "on cut {cut} · in shot {shot}", on_element: "On: {label}", on_image: "Image {name}", figure: "Figure", k_picture: "picture", k_video: "video",
     text_changed: "the text changed", see_note: "Note {id}", reply_word: "Reply", reply_by: "Reply {id}",
     section_label: "Timeline section {name}", hit_label: "Hit {name} at {t}", timeline_at: "Timeline at {t}",
     boards: "Boards", source_lbl: "Show", with_lbl: "with", no_shot_here: "No shot at the playhead.", version: "Version",
@@ -922,7 +923,7 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
     tool_pen: "画笔", tool_arrow: "箭头", tool_line: "直线", tool_rect: "方框", tool_ellipse: "椭圆", tool_text: "文字", tool_highlight: "荧光笔", tool_eraser: "橡皮（删除整个图形）",
     undo: "撤销", redo: "重做", clear_all: "清除绘图", discard_drawing: "放弃这张绘图？", discard_note: "放弃正在写的批注？",
     to_here: "到这里", to_here_title: "把批注变成一段：从它的帧到播放头", clear_span: "改回单帧",
-    demo_lane: "样片", safe_area: "安全框", safe_area_title: "在所有画面上显示动作安全框和字幕安全框", title_safe: "字幕安全框", on_cut: "剪辑 {cut}", on_cut_in: "在剪辑 {cut} · 镜头 {shot}", on_element: "针对：{label}", on_image: "图片 {name}", figure: "示意图",
+    demo_lane: "样片", safe_area: "安全框", safe_area_title: "在所有画面上显示动作安全框和字幕安全框", title_safe: "字幕安全框", on_cut: "剪辑 {cut}", on_cut_in: "在剪辑 {cut} · 镜头 {shot}", on_element: "针对：{label}", on_image: "图片 {name}", figure: "示意图", k_picture: "画面", k_video: "视频",
     text_changed: "文字已改变", see_note: "批注 {id}", reply_word: "回复", reply_by: "回复 {id}",
     section_label: "时间线段落 {name}", hit_label: "卡点 {name}（{t}）", timeline_at: "时间线 {t}",
     boards: "分镜", source_lbl: "显示", with_lbl: "对比", no_shot_here: "播放头处没有镜头。", version: "版本",
@@ -2665,6 +2666,11 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
   }
   function anchorGone(root) {
     var a = root.anchor; if (!a || a.type !== "text") return false;
+    if (!a.field) {  // words picked across an item or a tab: look for them on the page, when that part is drawn
+      var sel = anchorSelector(root), els = sel ? main.querySelectorAll(sel) : [];
+      if (!els.length) return false;
+      return !Array.prototype.some.call(els, function (e) { return locate(e.textContent, a) >= 0; });
+    }
     var txt = fieldText(root.target, a.field);
     return txt == null || locate(txt, a) < 0;
   }
@@ -2732,7 +2738,8 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
         var a = root.anchor;
         if (a.type === "text" && a.quote) {
           var gone = anchorGone(root);
-          kids.push(el("blockquote", { class: "quote" + (gone ? " gone" : ""), title: fieldName(a.field) }, [el("span", { text: "“" + a.quote + "”" }), gone ? el("span", { class: "gone-tag", text: T.text_changed }) : null]));
+          if (!a.field && a.label) kids.push(el("div", { class: "anchor-el", text: fill(T.on_element, { label: a.label }) }));
+          kids.push(el("blockquote", { class: "quote" + (gone ? " gone" : ""), title: fieldName(a.field) || a.label || "" }, [el("span", { text: "“" + (a.shown || a.quote) + "”" }), gone ? el("span", { class: "gone-tag", text: T.text_changed }) : null]));
         } else if (a.label) kids.push(el("div", { class: "anchor-el", text: fill(T.on_element, { label: a.label }) }));
       }
       if (i === 0) { var mt = markupThumb(root); if (mt) kids.push(mt); }
@@ -2912,23 +2919,50 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
     if (e.getAttribute("data-k") === "reply") return fill(T.reply_by, { id: e.getAttribute("data-id") });
     return targetLabel(tg)[0] + (f ? " · " + fieldName(f) : "");
   }
-  // the floating Comment button for a text selection inside one commentable field
+  // the floating Comment button for any text selected on the page. The words anchor to the smallest thing that
+  // holds the whole selection: one field, else one board item (a shot, a demo, a card), else the tab itself
   var selBtn = el("button", { type: "button", class: "sel-btn", hidden: true }, [icon("note"), T.comment]);
   document.body.appendChild(selBtn);
   var selNow = null;
-  function fieldAround(node) { var e = node && (node.nodeType === 1 ? node : node.parentElement); return e && e.closest ? e.closest("[data-field]") : null; }
+  function elOf(node) { return node && (node.nodeType === 1 ? node : node.parentElement); }
+  function viewKeyOf(e) { var v = e && e.closest ? e.closest(".view[data-view]") : null; return v ? v.getAttribute("data-view") : ""; }
+  function tabName(key) { var t = TABS.filter(function (x) { return x.key === key; })[0]; return t ? t.label : ""; }
+  // the nearest heading above an element inside its tab, so a note on loose text still says where it sits
+  function placeOf(e) {
+    for (var p = e; p && p.nodeType === 1 && !p.classList.contains("view"); p = p.parentElement) {
+      if (p.matches("h1, h2, h3, h4, .kicker")) return p.textContent.trim().slice(0, 60);
+      var h = p.querySelector(":scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > .kicker, :scope > header h2, :scope > header h3");
+      if (h && h.textContent.trim()) return h.textContent.trim().slice(0, 60);
+    }
+    return "";
+  }
+  function looseLabel(e) {
+    var key = viewKeyOf(e), place = placeOf(e);
+    return [key ? tabName(key) : (document.title || T.general), place].filter(Boolean).join(" · ");
+  }
+  function anchorHost(rg) {
+    var ca = elOf(rg.commonAncestorContainer);
+    if (!ca || !ca.closest || ca.closest("textarea, input, select, .composer, .pop, .sel-btn")) return null;
+    var f = ca.closest("[data-field]"); if (f) return { el: f, how: "field" };
+    var k = ca.closest("[data-k]"); if (k) return { el: k, how: "item" };
+    var v = ca.closest(".view[data-view]"); if (v) return { el: v, how: "view" };
+    return { el: ca.closest(".lightbox, main, #top") || document.body, how: "page" };
+  }
   function textOffset(root, node, off) { var r = document.createRange(); r.selectNodeContents(root); r.setEnd(node, off); return r.toString().length; }
   function checkSelection() {
     selNow = null; selBtn.hidden = true;
     if (!canWrite() || clickMode) return;
     var s = window.getSelection(); if (!s || !s.rangeCount || s.isCollapsed) return;
-    var rg = s.getRangeAt(0), a = fieldAround(rg.startContainer), b = fieldAround(rg.endContainer);
-    if (!a || a !== b || a.closest("textarea, input, .composer, .pop")) return;
+    var rg = s.getRangeAt(0), host = anchorHost(rg); if (!host) return;
+    var a = host.el;
     var quote = rg.toString(); if (!quote.trim()) return;
     var full = a.textContent, st = textOffset(a, rg.startContainer, rg.startOffset), en = st + quote.length;
     var lead = quote.length - quote.replace(/^\s+/, "").length, trail = quote.length - quote.replace(/\s+$/, "").length;
     st += lead; en -= trail; quote = full.slice(st, en);
-    selNow = { el: a, quote: quote.slice(0, 1000), prefix: full.slice(Math.max(0, st - 32), st), suffix: full.slice(en, en + 32) };
+    // the quote is the text as stored in the page (what finds it again); words picked across lines or cells
+    // also keep how they read, with the breaks the browser puts between blocks
+    var said = s.toString(), shown = /\n/.test(said.trim()) ? said.trim().replace(/[ \t]+/g, " ").replace(/ ?\n\s*/g, " / ") : "";
+    selNow = { el: a, how: host.how, start: elOf(rg.startContainer), quote: quote.slice(0, 1000), prefix: full.slice(Math.max(0, st - 32), st), suffix: full.slice(en, en + 32), shown: shown.slice(0, 1000) };
     var box = rg.getBoundingClientRect();
     selBtn.hidden = false;
     selBtn.style.left = clamp(box.right - 40, 8, innerWidth - 110) + "px";
@@ -2939,15 +2973,24 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
   window.addEventListener("scroll", function () { if (!selBtn.hidden) checkSelection(); }, { passive: true });
   selBtn.addEventListener("mousedown", function (e) { e.preventDefault(); });
   selBtn.addEventListener("click", function () {
-    if (!selNow) return; var s = selNow, f = s.el.getAttribute("data-field");
-    var target = targetFromEl(s.el);
-    var field = s.el.getAttribute("data-k") === "reply" ? "reply:" + s.el.getAttribute("data-id") : f;
+    if (!selNow) return; var s = selNow, anchor = { type: "text", quote: s.quote, prefix: s.prefix, suffix: s.suffix }, target, label;
+    if (s.shown) anchor.shown = s.shown;
+    if (s.how === "field" || s.how === "item") {
+      target = targetFromEl(s.el); label = elLabel(s.el);
+      if (s.how === "field") anchor.field = s.el.getAttribute("data-k") === "reply" ? "reply:" + s.el.getAttribute("data-id") : s.el.getAttribute("data-field");
+      else anchor.label = label;
+    } else {
+      target = { kind: "general" }; label = looseLabel(s.start || s.el); anchor.label = label;
+      if (s.how === "view") anchor.view = s.el.getAttribute("data-view");
+    }
     selBtn.hidden = true;
-    popComposer({ target: target, anchor: { type: "text", field: field, quote: s.quote, prefix: s.prefix, suffix: s.suffix }, quote: s.quote, label: elLabel(s.el) });
+    popComposer({ target: target, anchor: anchor, quote: s.shown || s.quote, label: label });
     try { window.getSelection().removeAllRanges(); } catch (e) { /* */ }
   });
-  // click mode: a crosshair; any element with data-k takes a comment
+  // click mode: a crosshair; anything on the page takes a comment. A board item (data-k) gives its own target;
+  // anything else, a picture, a heading, a paragraph, a panel, is a general note labelled with its tab and place
   var clickMode = false, hoverEl = null, clickHint = null;
+  var LOOSE = "img, video, canvas, svg, figure, p, li, h1, h2, h3, h4, dt, dd, td, th, blockquote, pre, .kicker, .lbl, .panel, section, article";
   function setClickMode(on) {
     if (on && !canWrite()) return;
     clickMode = on; document.body.classList.toggle("clickmode", on); commentBtn.classList.toggle("on", on);
@@ -2956,10 +2999,21 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
     if (!on && clickHint) { clickHint.remove(); clickHint = null; }
     selBtn.hidden = true;
   }
+  function clickable(t) {
+    if (!t || !t.closest || t.closest(".pop, .top, .lightbox, .click-hint")) return null;
+    var k = t.closest("[data-k], .timeline"); if (k) return k;
+    var loose = t.closest(LOOSE);
+    return loose && !loose.classList.contains("view") && loose.closest(".view[data-view]") ? loose : null;
+  }
+  function looseWhat(e) {
+    var w = e.getAttribute("alt") || e.getAttribute("aria-label") || e.getAttribute("title") || "";
+    if (!w && !/^(IMG|VIDEO|CANVAS|SVG)$/i.test(e.tagName)) w = e.textContent.replace(/\s+/g, " ").trim();
+    if (!w) w = /^VIDEO$/i.test(e.tagName) ? T.k_video || "video" : T.k_picture || "picture";
+    return w.length > 60 ? w.slice(0, 57) + "…" : w;
+  }
   document.addEventListener("mouseover", function (e) {
     if (!clickMode) return;
-    var k = e.target.closest && e.target.closest("[data-k], .timeline");
-    if (k && k.closest(".pop, .top, .lightbox")) k = null;
+    var k = clickable(e.target);
     if (k === hoverEl) return;
     if (hoverEl) hoverEl.classList.remove("ck-hover");
     hoverEl = k; if (k) k.classList.add("ck-hover");
@@ -2975,22 +3029,30 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
       popComposer({ target: h.target, anchor: { type: "element", label: h.label }, t: h.t, label: h.label });
       return;
     }
-    var k = e.target.closest("[data-k]");
+    var k = clickable(e.target);
     e.preventDefault(); e.stopPropagation();
     if (!k) return;
     setClickMode(false);
-    var label = elLabel(k);
-    popComposer({ target: targetFromEl(k), anchor: { type: "element", label: label }, label: label });
+    if (k.hasAttribute("data-k")) {
+      var label = elLabel(k);
+      popComposer({ target: targetFromEl(k), anchor: { type: "element", label: label }, label: label });
+      return;
+    }
+    var where = looseLabel(k), what = looseWhat(k), lab = where + " · " + what;
+    popComposer({ target: { kind: "general" }, anchor: { type: "element", label: lab, view: viewKeyOf(k) }, label: lab });
   }, true);
 
   // anchored words, highlighted where they are; a click goes to the thread
   var hlQueued = 0;
   function scheduleHighlights() { if (!hlQueued) hlQueued = requestAnimationFrame(function () { hlQueued = 0; applyHighlights(); }); }
   onFeedback(scheduleHighlights);
+  // where a text anchor's words live: its field, else its board item, else its tab (null: nowhere to look)
   function anchorSelector(root) {
-    var tg = root.target || {}, f = root.anchor.field || "";
+    var tg = root.target || {}, a = root.anchor || {}, f = a.field || "";
     if (/^reply:/.test(f)) return '[data-k="reply"][data-id="' + cssq(f.slice(6)) + '"]';
-    var s = '[data-k="' + cssq(tg.kind) + '"][data-field="' + cssq(f) + '"]';
+    if (!f && a.view) return '.view[data-view="' + cssq(a.view) + '"]';
+    if (!f && (!tg.kind || tg.kind === "general")) return null;
+    var s = '[data-k="' + cssq(tg.kind) + '"]' + (f ? '[data-field="' + cssq(f) + '"]' : ":not([data-field])");
     if (tg.id) s += '[data-id="' + cssq(tg.id) + '"]';
     if (tg.kind === "demo" && tg.round) s += '[data-r="' + cssq(tg.round) + '"]';
     return s;
@@ -3000,7 +3062,8 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
     Array.prototype.forEach.call(document.querySelectorAll("mark.anc"), function (m) { var p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
     FB.notes.forEach(function (n) {
       if (n.parent || !n.anchor || n.anchor.type !== "text" || !n.anchor.quote || isDone(n)) return;
-      var els; try { els = main.querySelectorAll(anchorSelector(n)); } catch (e) { return; }
+      var sel = anchorSelector(n), els; if (!sel) return;
+      try { els = main.querySelectorAll(sel); } catch (e) { return; }
       Array.prototype.forEach.call(els, function (e) { var i = locate(e.textContent, n.anchor); if (i >= 0) wrapText(e, i, i + n.anchor.quote.length, n); });
     });
   }

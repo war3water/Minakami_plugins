@@ -8,7 +8,7 @@ Usage:
     python scripts/board.py new     SLUG [--assets FILE ...] [--root DIR]
     python scripts/board.py check   BOARD
     python scripts/board.py serve   BOARD [--port N] [--open] [--foreground]
-    python scripts/board.py wait    BOARD [--timeout S] [--name NAME]
+    python scripts/board.py wait    BOARD [--timeout S] [--name NAME] [--each]
     python scripts/board.py reply   BOARD NOTE_ID [TEXT | - | --file FILE] [--status S] [--attach FILE ...]
     python scripts/board.py fix     BOARD NOTE_IDS [TEXT | - | --file FILE] [--shots IDS] [--evidence FILE ...]
                                     [--rule TEXT] [--attach FILE ...]
@@ -1394,7 +1394,7 @@ def clean_anchor(a) -> dict | None:
         return None
     typ = a.get("type") if a.get("type") in ("text", "element") else ("text" if a.get("quote") else "element")
     out = {"type": typ}
-    for k, limit in (("field", 60), ("quote", 1000), ("suffix", 64), ("label", 200)):
+    for k, limit in (("field", 60), ("view", 40), ("quote", 1000), ("shown", 1000), ("suffix", 64), ("label", 200)):
         if isinstance(a.get(k), str) and a[k]:
             out[k] = a[k][:limit]
     if isinstance(a.get("prefix"), str) and a["prefix"]:
@@ -1428,13 +1428,14 @@ def threads(notes: list) -> list:
 
 
 def agent_status(fb: dict) -> dict:
-    """What the page shows: reading (a wait is running), working (it read or replied a moment ago), or away."""
+    """What the page shows: waiting (a wait for I'm done is running), reading (a wait --each is running),
+    working (it read or replied a moment ago), or away."""
     agent = fb.get("agent") or {}
     age = time.time() - parse_time(agent.get("at"))
     state = "away"
-    if agent.get("state") == "reading" and age < READING_FRESH:
-        state = "reading"
-    elif agent.get("state") in ("reading", "working") and age < WORKING_FRESH:
+    if agent.get("state") in ("reading", "waiting") and age < READING_FRESH:
+        state = agent["state"]
+    elif agent.get("state") in ("reading", "waiting", "working") and age < WORKING_FRESH:
         state = "working"
     return {"state": state, "name": agent.get("name") or "Claude", "at": agent.get("at")}
 
@@ -1485,8 +1486,9 @@ def target_label(data: dict, target: dict, note: dict | None = None) -> str:
     kind, tid = target.get("kind"), target.get("id")
     if kind == "brief":
         return "Brief"
-    if kind == "general":
-        return "General"
+    if kind == "general":  # a note on any part of the page says which part, from its anchor's label
+        where = ((note or {}).get("anchor") or {}).get("label")
+        return "General" + (f": {one_line(where, 80)}" if where else "")
     if kind == "timing":
         anchor = (note or {}).get("anchor") or {}
         what = anchor.get("label") or anchor.get("quote")
@@ -1964,8 +1966,13 @@ def print_thread(t: dict, new_ids: set | None = None) -> None:
               + f": {text}")
         anchor = m.get("anchor")
         if anchor:
-            if anchor.get("quote"):
-                print(f"{ind}about the words in {anchor.get('field') or 'the text'}: "
+            if anchor.get("shown"):  # words picked across lines or cells, as they read on the page
+                print(f"{ind}about the words in {anchor.get('field') or anchor.get('label') or 'the text'}: "
+                      f"\"{anchor['shown']}\"")
+            elif anchor.get("quote") and not anchor.get("field"):  # words outside one field: the context is page clutter
+                print(f"{ind}about the words in {anchor.get('label') or 'the text'}: \"{anchor['quote']}\"")
+            elif anchor.get("quote"):
+                print(f"{ind}about the words in {anchor.get('field') or anchor.get('label') or 'the text'}: "
                       f"\"…{anchor.get('prefix') or ''}[{anchor['quote']}]{anchor.get('suffix') or ''}…\"")
             elif anchor.get("label"):
                 print(f"{ind}about: {anchor['label']}")
@@ -2027,23 +2034,33 @@ def cmd_wait(a) -> int:
     data = load_checked(board)
     files = board_files(board)
     deadline = time.time() + a.timeout if a.timeout > 0 else None
-    update_feedback(files["feedback"], lambda fb: beat(fb, "reading", a.name), bump=False)
+    # by default the user's notes and picks gather on the board and come to you together when they press
+    # I'm done; --each returns on every new note, pick, confirm or reopen (reading along, when they ask for it)
+    listening = "reading" if a.each else "waiting"
+    update_feedback(files["feedback"], lambda fb: beat(fb, listening, a.name), bump=False)
     last_beat = time.time()
     try:
         while True:
             fb = load_feedback(files["feedback"])
             found = news(fb)
-            if found["notes"] or found["picks"] or found["done"] or found["status"]:
+            ready = found["done"] or (a.each and (found["notes"] or found["picks"] or found["status"]))
+            if ready:
                 data = load_board(board)  # the agent may have edited it meanwhile
                 print_news(board, data, fb, found)
                 update_feedback(files["feedback"], lambda f: mark_seen(f, "working", a.name), bump=False)
                 return 0
             if deadline and time.time() > deadline:
                 update_feedback(files["feedback"], lambda f: beat(f, "working", a.name), bump=False)
-                print(f"NO NEW FEEDBACK in {a.timeout} s. Run wait again to keep listening.")
+                if a.each:
+                    print(f"NO NEW FEEDBACK in {a.timeout} s. Run wait again to keep listening.")
+                else:
+                    saved = len(found["notes"]) + len(found["picks"]) + len(found["status"])
+                    print(f"NOT DONE YET: the user has not pressed I'm done in {a.timeout} s"
+                          + (f" ({saved} note(s), pick(s) or confirm(s) saved so far)" if saved else "")
+                          + ". Run wait again to keep waiting.")
                 return 0
             if time.time() - last_beat > 5:
-                update_feedback(files["feedback"], lambda f: beat(f, "reading", a.name), bump=False)
+                update_feedback(files["feedback"], lambda f: beat(f, listening, a.name), bump=False)
                 last_beat = time.time()
             time.sleep(0.5)
     except KeyboardInterrupt:
@@ -3799,10 +3816,13 @@ def main() -> int:
     s.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"port to try first (default {DEFAULT_PORT})")
     s.add_argument("--open", action="store_true", help="open the page in the default browser")
     s.add_argument("--foreground", action="store_true", help="run in this process until stopped")
-    w = sub.add_parser("wait", help="block until a new note, pick or done arrives; print what is new")
+    w = sub.add_parser("wait", help="block until the user presses I'm done, then print everything new; "
+                       "--each returns on every new note or pick")
     w.add_argument("board")
     w.add_argument("--timeout", type=int, default=300, help="seconds to wait; 0 waits until something happens")
     w.add_argument("--name", help="your name on the page, such as Claude")
+    w.add_argument("--each", action="store_true", help="return on every new note, pick, confirm or reopen "
+                   "(reading along while the user reviews, when they ask for that)")
     r = sub.add_parser("reply", help="post a reply under a note; --status moves the note on")
     r.add_argument("board")
     r.add_argument("note", help="the note id, such as n7")

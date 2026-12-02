@@ -86,7 +86,7 @@
     },
     {
       "name": "film-studio",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Pre-production for videos that should look professionally made — brand and team films, product teasers, trailers, explainers, music-driven motion pieces. Turns an idea into a timed storyboard (beat grid from the music, or the voiceover) and 3–5 short live style demos, puts them on one local review board where you play the demos in sync, pick or mix a style and pin notes to exact frames, then reads every note back and revises round by round until the storyboard and the style are locked into a build brief.",
       "category": "creative",
       "source": {
