@@ -94,9 +94,15 @@ NOTE_STATUS = ("open", "doing", "fixed", "answered", "wontdo", "verified", "reop
 NEEDS_AGENT = ("open", "reopened", "doing")      # what `read` shows by default
 WAITS_USER = ("fixed", "answered", "wontdo")     # the agent is done; the user confirms or reopens
 AGENT_STATUS = ("doing", "answered", "wontdo")   # what `reply --status` may set (fix sets fixed)
-RULE_STATES = ("pending", "confirmed")           # a rule holds from the moment it is written; confirmed: the user agreed
+RULE_STATES = ("pending", "confirmed", "proposal", "replaced")
+# pending and confirmed rules hold from the moment they are written (confirmed: the user agreed); a proposal is a
+# structure or convention the agent derived, which holds only once the user confirms it; a replaced rule no longer
+# holds and points at the rule that took its place
+LIVE_RULE = ("pending", "confirmed")
 SHAPE_TYPES = ("pen", "arrow", "line", "rect", "ellipse", "text", "highlight")
 PARAM_TYPES = ("range", "color", "toggle", "select")   # a live demo's knobs
+DEMO_STAGES = ("look", "element", "final")   # look: one slice in different styles; element: one part tried on the
+                                             # approved film; final: everything decided, at final quality
 MAX_PARAMS = 50               # knobs on one demo, values in one note or saved tweak
 MAX_PARAM_TEXT = 200          # characters of one string value
 STYLE_CHOICES = ("love", "maybe", "no")
@@ -920,6 +926,22 @@ def check(data, base: Path) -> tuple[list, list]:
             for k in ("idea", "method", "cost", "risk"):
                 if not it.get(k):
                     warnings.append(f"{iw}: no {k}")
+            stage, lo = it.get("stage"), it.get("leaves_out")
+            if stage is not None and stage not in DEMO_STAGES:
+                errors.append(f"{iw}.stage: {stage!r} must be one of {', '.join(DEMO_STAGES)}")
+            if lo is not None and not (isinstance(lo, list) and all(isinstance(x, str) for x in lo)):
+                errors.append(f"{iw}.leaves_out: a list of short texts, one per decided thing it does not show yet")
+            newest = i == len(data.get("demos") or []) - 1
+            if newest and i > 0 and stage is None:
+                warnings.append(f"{iw}: no stage. Say what the user is looking at: \"look\" (the same slice in "
+                                "different styles), \"element\" (one part tried on the approved film) or \"final\" "
+                                "(everything decided, at final quality)")
+            if newest and stage in ("element", "final") and lo is None:
+                warnings.append(f"{iw}: no leaves_out. List what the film has decided that this demo does not show "
+                                "yet (an empty list when it shows everything), so the user judges it for what it is")
+            if stage == "final" and lo:
+                warnings.append(f"{iw}: stage final but it leaves out {len(lo)} decided thing(s); call it "
+                                "\"element\", or build them in")
 
     cut_ids = set()
     for i, c in enumerate(data.get("cuts") or []):
@@ -997,7 +1019,7 @@ def check_history(data: dict, base: Path) -> list:
     ledger = ledger_now(board_files(base / "board.json"), data.get("round") or "r1")
     scene_of = {sh.get("id"): sc.get("id") for sc, sh in all_shots(data)}
     whole = []
-    for rule in ledger["rules"]:
+    for rule in live_rules(ledger["rules"]):
         tgs = [t for t in rule.get("targets") or [] if isinstance(t, dict)]
         if changed and not any(t.get("kind") in ("shot", "scene") for t in tgs):
             whole.append(rule)  # a rule on the whole film (a spec, or a note on the brief) holds in every shot
@@ -1118,6 +1140,7 @@ def cmd_check(a) -> int:
     if not errors:
         warnings += check_history(data, board.parent)
     warnings += timing_warnings(data, board.parent) + owner_warnings(board_files(board), a.name)
+    warnings += rule_warnings(ledger_now(board_files(board), data.get("round") or "r1")["rules"])
     for e in errors:
         print(f"error: {e}")
     for w in warnings:
@@ -1128,7 +1151,7 @@ def cmd_check(a) -> int:
     print(f"{board}: {len(errors)} error(s), {len(warnings)} warning(s); {len(data.get('scenes') or [])} scenes, "
           f"{shots} shots, {demos} demos in {len(data.get('demos') or [])} round(s), "
           f"{len(data.get('decisions') or [])} decisions, {len(data.get('cuts') or [])} cuts, "
-          f"{len(rules)} standing rule(s)" + (f" ({rule_counts(rules).split(', ', 1)[1]})" if ", " in rule_counts(rules) else ""))
+          f"standing rules: {rule_counts(rules)}")
     return 1 if errors else 0
 
 
@@ -1228,6 +1251,44 @@ def find_rule(ledger: dict, rid: str) -> dict | None:
     return next((r for r in ledger["rules"] if n and rule_number(r.get("id")) == n), None)
 
 
+def live_rules(rules: list) -> list:
+    """The rules later work must keep: pending and confirmed ones (not proposals, not replaced ones)."""
+    return [r for r in rules or [] if r.get("state") in LIVE_RULE]
+
+
+def replace_rule(ledger: dict, fb: dict, old: dict, new: dict, keep_notes=()) -> None:
+    """Mark `old` replaced by `new`. A note the old rule came from stops making rules, unless it is one of
+    keep_notes (the note the new rule came from)."""
+    old.update(state="replaced", replaced_by=new["id"], replaced=now())
+    old.pop("confirmed", None)
+    new["replaces"] = sorted(set((new.get("replaces") or []) + [old["id"]]), key=rule_number)
+    if old.get("note") and old["note"] not in keep_notes:
+        root = thread_root(fb["notes"], old["note"])
+        if root is not None:
+            root["rule_dropped"] = True
+
+
+def revisit_text(rule: dict) -> str:
+    """Where the replaced rule's old wording may still stand, for the agent to revise now."""
+    tg = ", ".join(f"{t.get('kind')} {t.get('id')}" if t.get("id") else str(t.get("kind"))
+                   for t in rule.get("targets") or [] if isinstance(t, dict))
+    return ((f"its targets ({tg}), " if tg else "every shot (it was a whole-film rule), ")
+            + "the treatment, the brief and the style brief if one is written, and any open card or demo card "
+            "built on it: rewrite what still says the old thing in place (the ledger keeps the history)")
+
+
+def stay_go_text(ledger: dict, gone: list) -> str:
+    """After rules stop holding: ask the agent to tell the user, rule by rule, what goes and what stays."""
+    goes = "\n".join(f"    {r['id']}" + (f" (replaced by {r['replaced_by']})" if r.get("replaced_by") else " (dropped)")
+                     + f": {one_line(r.get('text'), 110)}" for r in gone)
+    live = live_rules(ledger.get("rules") or [])
+    stays = "\n".join(f"    {r['id']} [{r.get('state')}]: {one_line(r.get('text'), 110)}" for r in live) or "    (none)"
+    return ("Tell the user, rule by rule, which standing rules this change drops and which still hold, in your "
+            "message or on a card, before you build on it, and ask about any their words leave open. They see "
+            "the new round, not the ledger: a rule that disappears without a word reads as their decision lost.\n"
+            f"  Goes:\n{goes}\n  Still holds:\n{stays}")
+
+
 def update_feedback(path: Path, change, bump: bool = True):
     """Apply change(fb) under the cross-process lock and save; bump the revision the pages wait on."""
     with file_lock(path):
@@ -1320,7 +1381,7 @@ def sync_rules(fb: dict, ledger: dict, rnd: str, by: str | None = None) -> list:
     kept, have = [], set()
     for r in ledger["rules"]:
         nid = r.get("note")
-        if not nid or nid not in roots:
+        if not nid or nid not in roots or r.get("state") == "replaced":
             kept.append(r)
             continue
         text = note_rule_text(roots[nid])
@@ -2001,7 +2062,8 @@ def summarize(data: dict, fb: dict, rnd: str | None = None, base: Path | None = 
         if sid not in known:
             out["shots"].setdefault("removed", []).append(f"{sid}={(p or {}).get('status')}")
     ts = []
-    rule_of = {r.get("note"): r for r in (ledger or {}).get("rules") or [] if r.get("note")}
+    rule_of = {r.get("note"): r for r in sorted((ledger or {}).get("rules") or [],
+                                                 key=lambda r: r.get("state") != "replaced") if r.get("note")}
     for root, msgs in threads(fb.get("notes") or []):
         target = root.get("target") or {"kind": "general"}
         last = msgs[-1]
@@ -2039,16 +2101,51 @@ def describe_rule(r: dict) -> str:
     tg = ", ".join(f"{t.get('kind')} {t.get('id')}" if t.get("id") else str(t.get("kind"))
                    for t in r.get("targets") or [] if isinstance(t, dict))
     state = r.get("state") or "confirmed"
-    origin = f"from {r['note']}" if r.get("note") else "from a spec"
+    origin = (f"from {r['note']}" if r.get("note") else f"from {', '.join(r['pick'])}" if r.get("pick")
+              else "from a spec")
     if state == "pending":
         state += " until the user confirms " + (r["note"] if r.get("note") else "it")
+    elif state == "proposal":
+        state = "proposal: yours, not confirmed; it holds only once the user confirms it"
+        origin = "from you"
+    elif state == "replaced":
+        state = f"replaced by {r.get('replaced_by')}; no longer holds"
+    if r.get("replaces"):
+        origin += f", replacing {', '.join(r['replaces'])}"
     return (f"{r.get('id')} [{state}] {origin}" + (f" on {tg}" if tg else " on the whole film")
             + f" (since {r.get('round')}): {one_line(r.get('text'), 300)}")
 
 
 def rule_counts(rules: list) -> str:
-    pending = sum(1 for r in rules if r.get("state") == "pending")
-    return f"{len(rules)}" + (f", {pending} pending" if pending else "")
+    live = live_rules(rules)
+    pending = sum(1 for r in live if r.get("state") == "pending")
+    proposals = sum(1 for r in rules if r.get("state") == "proposal")
+    replaced = sum(1 for r in rules if r.get("state") == "replaced")
+    return (f"{len(live)}" + (f", {pending} pending" if pending else "")
+            + (f"; {proposals} proposal(s) not confirmed" if proposals else "")
+            + (f"; {replaced} replaced" if replaced else ""))
+
+
+def rule_lines(rules: list) -> list:
+    """The rules for read and handoff: the live ones in full, then the proposals waiting on the user, then one line
+    on what was replaced (the ledger has them in full)."""
+    out = [describe_rule(r) for r in live_rules(rules)]
+    props = [r for r in rules if r.get("state") == "proposal"]
+    if props:
+        out.append("Your proposals, not confirmed (they hold only once the user confirms them on their own card):")
+        out += ["  " + describe_rule(r) for r in props]
+    gone = [r for r in rules if r.get("state") == "replaced"]
+    if gone:
+        out.append("Replaced, no longer holding: " + "; ".join(f"{r.get('id')} -> {r.get('replaced_by')}" for r in gone))
+    return out
+
+
+def rule_warnings(rules: list) -> list:
+    """check: a proposal the user has not confirmed is still the agent's idea, however long it has shaped the work."""
+    return [f"rule {r.get('id')} is your proposal, not confirmed by the user (since {r.get('round')}): "
+            f"\"{one_line(r.get('text'), 120)}\". Ask on its own card; then rule --confirm {r.get('id')} or --drop "
+            f"{r.get('id')}. Until then, work built on it is built on a guess"
+            for r in rules if r.get("state") == "proposal"]
 
 
 def print_atts(atts: list, indent: str) -> None:
@@ -2150,8 +2247,8 @@ def print_summary(s: dict, board: Path) -> None:
     if s.get("rules"):
         print(f"\nStanding rules ({rule_counts(s['rules'])}; keep every one true, pending ones too; check re-lists "
               "them when their shots change):")
-        for r in s["rules"]:
-            print(f"  {describe_rule(r)}")
+        for line in rule_lines(s["rules"]):
+            print(f"  {line}")
     if s.get("changes"):
         print(f"\nChanges this round ({s['round']}):")
         for c in s["changes"]:
@@ -2570,9 +2667,27 @@ def cmd_fix(a) -> int:
             set_status(r, "fixed", name, rnd, change=cid, reply=note["id"])
             replies.append(note)
         sync_rules(fb, ledger, rnd, by=name)  # a --rule holds from now on, pending until the user confirms
-        rules = [x for x in ledger["rules"] if x.get("note") in {r["id"] for r in roots}] if a.rule else []
+        rules = [x for x in ledger["rules"] if x.get("note") in {r["id"] for r in roots}
+                 and x.get("state") != "replaced"] if a.rule else []
+        if a.rule and picks:  # a pick has no note to carry the rule: it becomes a rule of its own
+            rules.append(new_rule(ledger, text=one_line(a.rule, 500), state="pending", pick=[pid for pid, _ in picks],
+                                  round=rnd, targets=[t for t in targets if t.get("kind") not in ("general", "brief")],
+                                  at=now(), by=name))
+        for rid in [x.strip() for x in (a.replaces or "").split(",") if x.strip()]:
+            old = find_rule(ledger, rid)
+            if old is None or old.get("state") == "replaced" or any(old is r for r in rules):
+                raise SystemExit(f"error: --replaces {rid}: " + ("no such rule" if old is None else
+                                 f"already replaced by {old.get('replaced_by')}" if old.get("state") == "replaced"
+                                 else "that is the rule this fix sets; its text is simply updated"))
+            for r in rules:
+                replace_rule(ledger, fb, old, r, keep_notes={x["id"] for x in roots})
+            replaced.append(dict(old))
         agent_seen(fb, name, [n["id"] for n in replies])
         return entry, replies, rules
+
+    replaced: list = []
+    if a.replaces and not a.rule:
+        sys.exit("error: --replaces needs --rule, the rule that takes the old one's place")
 
     entry, replies, rules = update_both(files, change)
     for w in warnings:
@@ -2584,6 +2699,11 @@ def cmd_fix(a) -> int:
           + (f"; standing rule {', '.join(r['id'] for r in rules)} ({rules[0]['state']}, holds from now on): "
              f"{one_line(a.rule, 120)}" if rules else "")
           + ". The user confirms or reopens each note on the board.")
+    for old in replaced:
+        print(f"{old['id']} is replaced and no longer holds: {one_line(old.get('text'), 160)}\n"
+              f"  Revise now {revisit_text(old)}.")
+    if replaced:
+        print(stay_go_text(load_ledger(files["ledger"]), replaced))
     return 0
 
 
@@ -2635,6 +2755,8 @@ def cmd_rule(a) -> int:
     files = board_files(board)
     rnd = data.get("round") or "r1"
     if not a.text and not a.drop and not a.confirm:
+        if a.replace or a.proposal:
+            sys.exit("error: --replace and --proposal need the rule's text")
         ledger = ledger_now(files, rnd, save=True)
         print(f"Standing rules ({rule_counts(ledger['rules'])}):" if ledger["rules"] else "No standing rules yet.")
         for r in ledger["rules"]:
@@ -2642,6 +2764,8 @@ def cmd_rule(a) -> int:
         return 0
     if sum(bool(x) for x in (a.text, a.drop, a.confirm)) > 1:
         sys.exit("error: give the rule's text, or --drop ID, or --confirm ID, one at a time")
+    if a.proposal and a.confirmed:
+        sys.exit("error: a proposal is yours until the user confirms it; leave out --confirmed")
     targets = []
     for spec in [x for t in a.targets or [] for x in t.split(",") if x.strip()]:
         t = parse_target(data, spec, load_ledger(files["ledger"]))
@@ -2658,6 +2782,8 @@ def cmd_rule(a) -> int:
                 raise SystemExit(f"error: no rule {rid}; the rules are: "
                                  + (", ".join(r["id"] for r in ledger["rules"]) or "none"))
             if a.confirm:
+                if rule.get("state") == "replaced":
+                    raise SystemExit(f"error: {rule['id']} was replaced by {rule.get('replaced_by')}")
                 if rule.get("note"):
                     raise SystemExit(f"error: {rule['id']} comes from note {rule['note']}; it is confirmed when the "
                                      "user confirms that note on the board")
@@ -2671,23 +2797,52 @@ def cmd_rule(a) -> int:
             return "dropped", rule
         name = a.name or (fb.get("agent") or {}).get("name") or "Claude"
         text = one_line(a.text, 500)
-        rule = new_rule(ledger, text=text, state="confirmed" if a.confirmed else "pending", round=rnd,
-                        targets=targets, at=now(), by=name)
+        olds = []
+        for rid in [x.strip() for x in (a.replace or "").split(",") if x.strip()]:
+            old = find_rule(ledger, rid)
+            if old is None:
+                raise SystemExit(f"error: no rule {rid}; the rules are: "
+                                 + (", ".join(r["id"] for r in ledger["rules"]) or "none"))
+            if old.get("state") == "replaced":
+                raise SystemExit(f"error: {old['id']} was already replaced by {old.get('replaced_by')}")
+            olds.append(old)
+        if olds and not targets:  # the new rule watches what the old ones watched, unless told otherwise
+            for old in olds:
+                for t in old.get("targets") or []:
+                    if t not in targets:
+                        targets.append(t)
+        state = "proposal" if a.proposal else "confirmed" if a.confirmed else "pending"
+        rule = new_rule(ledger, text=text, state=state, round=rnd, targets=targets, at=now(), by=name)
         if a.confirmed:
             rule["confirmed"] = rule["at"]
+        for old in olds:
+            replace_rule(ledger, fb, old, rule)
+        replaced[:] = [dict(o) for o in olds]
         return "added", rule
 
+    replaced: list = []
     what, rule = update_both(files, change)
     if what == "dropped":
         print(f"dropped {rule['id']}: {one_line(rule.get('text'), 160)}"
               + (f" (note {rule['note']} stays, without a rule)" if rule.get("note") else ""))
+        if rule.get("state") != "proposal":
+            print(stay_go_text(load_ledger(files["ledger"]), [rule]))
     elif what == "confirmed":
         print(f"{rule['id']} is confirmed: {one_line(rule.get('text'), 160)}")
+    elif rule.get("state") == "proposal":
+        print(f"added proposal {describe_rule(rule)}. Put it to the user on its own card, apart from other "
+              f"approvals; when they agree, board.py rule <board> --confirm {rule['id']}, otherwise --drop "
+              f"{rule['id']}. check warns while it is unconfirmed")
     else:
         print(f"added standing rule {describe_rule(rule)}. It holds from now on: read, ledger and handoff list it, "
               f"and check re-lists it when its shots change" + ("" if a.confirmed else
               "; it shows as pending until you mark it confirmed (board.py rule ... --confirm "
               f"{rule['id']}) when the user agrees"))
+    for old in replaced:
+        print(f"{old['id']} is replaced by {rule['id']} and no longer holds: {one_line(old.get('text'), 160)}\n"
+              f"  Revise now {revisit_text(old)}.")
+    if replaced:
+        print(stay_go_text(load_ledger(files["ledger"]), [dict(o, replaced_by=rule["id"]) for o in replaced]))
     return 0
 
 
@@ -2713,12 +2868,24 @@ def latest_picks(base: Path, fb: dict) -> dict:
     return out
 
 
+def skill_version() -> str | None:
+    """The plugin version this board.py ships in, from the plugin manifest two folders up; None when absent."""
+    for name in (".claude-plugin", ".codex-plugin"):
+        f = Path(__file__).resolve().parents[3] / name / "plugin.json"
+        try:
+            v = read_json(f).get("version")
+        except (OSError, ValueError, AttributeError, IndexError):
+            continue
+        if isinstance(v, str) and v:
+            return v
+    return None
+
+
 def handoff_text(board: Path, data: dict, files: dict) -> str:
     base = files["base"]
     rnd = data.get("round") or "r1"
     ledger = ledger_now(files, rnd, save=True)
     fb = load_feedback(files["feedback"])
-    script = Path(__file__).resolve()
     arch = read_archive(base)
     own = read_owner(files)
     L = [f"# Hand-off: {data.get('title') or board.parent.name}", "",
@@ -2767,7 +2934,7 @@ def handoff_text(board: Path, data: dict, files: dict) -> str:
     if len(L) == n0:
         L.append("- none yet")
     L += ["", f"## Standing rules ({rule_counts(ledger['rules'])})", ""]
-    L += [f"- {describe_rule(r)}" for r in ledger["rules"]] or ["- none yet"]
+    L += [f"- {line}" for line in rule_lines(ledger["rules"])] or ["- none yet"]
     L += ["", "Every rule holds, pending ones too. Add one from a spec with `board.py rule`; `check` re-lists a "
           "rule when its shots change."]
     s = summarize(data, fb, rnd, base, show_all=True, ledger=ledger)
@@ -2831,8 +2998,12 @@ def handoff_text(board: Path, data: dict, files: dict) -> str:
     else:
         L.append("- Not running." + (f" `serve` starts it again on port {key['port']} with the same key, so the "
                                      "link the user has keeps working (unless that port is taken)." if key.get("port") else ""))
-    py = "python " + str(script)
-    L += ["", "## Resume", "", "```text",
+    py = "python <skill folder>/scripts/board.py"
+    ver = skill_version()
+    L += ["", "## Resume", "",
+          "Run board.py from the film-studio skill as it is installed now, not from a path an earlier session "
+          "used: a plugin update installs into a new folder, and an old path keeps running the old version."
+          + (f" This hand-off was written with film-studio {ver}." if ver else ""), "", "```text",
           f"{py} handoff \"{board}\" --owner <your session name>   # take the folder over",
           f"{py} serve \"{board}\"", f"{py} read \"{board}\"",
           f"{py} wait \"{board}\" --name <your session name>", "```", ""]
@@ -4443,6 +4614,8 @@ def main() -> int:
     fx.add_argument("--evidence", nargs="+", metavar="FILE", help="files in the board folder that show the change")
     fx.add_argument("--rule", help="the standing rule this fix sets: it holds at once, pending until the user "
                     "confirms the note")
+    fx.add_argument("--replaces", metavar="IDS", help="rules the --rule takes the place of (comma-separated, such "
+                    "as R4): they stay in the ledger as replaced and no longer hold")
     fx.add_argument("--attach", nargs="+", metavar="FILE", help="files to attach to each reply (before/after)")
     fx.add_argument("--name", help="your name on the page, such as Claude")
     nt = sub.add_parser("note", help="record a note the user wrote in the chat on the board, as theirs (it threads, "
@@ -4465,7 +4638,12 @@ def main() -> int:
                     "shot:S01, scene:sc2, ...; default: the whole film")
     ru.add_argument("--confirmed", action="store_true", help="the user wrote or approved it in their own words")
     ru.add_argument("--drop", metavar="ID", help="remove rule ID (a note it came from stays, without a rule)")
-    ru.add_argument("--confirm", metavar="ID", help="mark a spec rule confirmed once the user agrees")
+    ru.add_argument("--confirm", metavar="ID", help="mark a spec rule or a proposal confirmed once the user agrees")
+    ru.add_argument("--replace", metavar="IDS", help="the new rule takes the place of these (comma-separated, such "
+                    "as R4): they stay in the ledger as replaced, no longer hold, and their targets are listed to "
+                    "revise; the new rule watches the same targets unless --targets says otherwise")
+    ru.add_argument("--proposal", action="store_true", help="a structure or convention you derived, not the user's "
+                    "words: listed apart and warned about by check until the user confirms it (--confirm ID)")
     ru.add_argument("--name", help="your name, recorded with the rule")
     ho = sub.add_parser("handoff", help="write handoff.md, a short hand-off another agent resumes from; --owner "
                         "records which session owns the board folder")

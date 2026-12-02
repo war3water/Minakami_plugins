@@ -101,8 +101,28 @@ Aim for the craft of a top motion studio, not a template:
 
 For each demo record on the board: `idea` (one line), `method` (how it was made), `cost` (render time per
 frame, and the measured or estimated time for the full film), `risk` (what could go wrong scaling it up:
-render time, consistency of generated art, licences), `checks` (the beat check result), and `recommend` on
-the one you recommend. Add a round `recommendation` that can name a mix.
+render time, consistency of generated art, licences), `checks` (the beat check result), `stage` and, for
+element tests and finals, `leaves_out` (below), and `recommend` on the one you recommend. Add a round
+`recommendation` that can name a mix.
+
+`stage` says what the user is looking at, so they judge it for what it is: `look` (the same slice in
+different styles: the first round's comparison), `element` (one part tried on the film as decided so far) or
+`final` (everything decided, at the quality of the finished film). `leaves_out` lists what the film has
+decided that the demo does not show yet ("the cast still held drawings", "no sound design"); an empty list
+says it shows everything. Call a demo final only when that list is empty.
+
+## Tests after the look is chosen
+
+The identical mini-script above is right while the user compares looks. Once a look is picked, most rounds
+test one part of it: the type, the line, a transition, a character's motion. Those tests change shape:
+
+- Build on the approved stretch, with everything decided so far: the picked look, the confirmed characters,
+  the standing rules. Change only the part under test, so the difference the user sees is that part.
+- When part of the base is not ready (a character not yet redrawn, sound not made), say so in `leaves_out`
+  rather than leave it to be noticed.
+- Two to four variants of the part are usually enough; the same stretch for each, as with the looks.
+- A request the user phrased as a still ("show me the line in one pose") stays a still: the user chose what
+  they need to judge.
 
 ## Live demos
 

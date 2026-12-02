@@ -1,7 +1,9 @@
 # Style brief: {film title}
 
 <!-- Written at lock (step 5). The contract every scene of the build follows. Fill every {…} from the picked
-demo, the user's notes and what the builders learned; delete comments. -->
+demo, the user's notes and what the builders learned; delete comments. When a decision changes later,
+rewrite the lines it touches in place; the ledger keeps the history, so the brief only ever says what holds
+now. -->
 
 ## The film
 

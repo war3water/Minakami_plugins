@@ -19,6 +19,10 @@ also 9:16) ride along as cards next to the pictures, with your default already b
 Ask once: every open question of this step on the board together, never one by one in the chat. In the
 chat, say in a line or two that the questions are on the board, and which one matters most.
 
+One question has one place to answer. When a new card overtakes one still open (a new option makes an
+earlier "go ahead?" moot), close the old card with a reply that names the new one, or fold its question into
+the new card; two open cards on one question get two answers that may not agree.
+
 ## Write each card for a newcomer
 
 The reader is smart but new to the film work. They have not read this conversation, and they came to decide.
@@ -71,6 +75,8 @@ options as tiles the user picks by looking, opens any of them large, and dims th
 ## Read the answers back
 
 `board.py read` prints each pick, the Other text, the notes and any drawing on a picture. A pick is the
-answer even when its note pulls a little another way: act on it and mention the note. When an Other answer
+answer even when its note pulls a little another way: act on it and mention the note. An Other answer that
+pushes back on what the card proposed is a no to that part, even when another card the user approved
+contains it: ask before you carry it forward. When an Other answer
 or a note can be read two ways, ask one direct question naming both readings. Then build the round the
 answers call for, and close the cards you acted on with a reply that says what you did.

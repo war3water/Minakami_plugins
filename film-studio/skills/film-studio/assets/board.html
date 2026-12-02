@@ -117,6 +117,10 @@ textarea:focus, input[type="text"]:focus { outline: none; border-color: var(--in
 .chip { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 10px;
   border: 1px solid var(--line-2); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
 .chip.rec { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+.leaves-out { font-size: 13px; color: var(--ink-2); }
+.leaves-out ul { margin: 2px 0 0; padding-left: 1.2em; }
+.rules details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.rule-list li.replaced .rule-text { font-weight: 400; text-decoration: line-through; color: var(--muted); }
 .chip.ok { border-color: var(--ok); color: var(--ok); }
 .chip.change { border-color: var(--mark); color: var(--mark-ink); }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
@@ -809,6 +813,10 @@ html, body { overflow-x: hidden; }
     scene_note: "Note on scene", bars_n: "{n} bars", secs_n: "{n} s",
     slice: "Slice", script: "Script", recommendation: "Recommendation", recommended: "Recommended", demo_brief: "Builders' brief",
     idea: "Idea", method: "Method", cost: "Cost", risk: "Risk", checks: "Checks",
+    stage_look: "Look test", stage_look_t: "The same moment in different styles: judge the look, not the finish",
+    stage_element: "Element test", stage_element_t: "One part tried on the film as decided so far: judge that part",
+    stage_final: "Final quality", stage_final_t: "Everything decided so far, at the quality of the finished film",
+    leaves_out: "Not shown yet", shows_all: "Shows everything decided so far.",
     pick_this: "Pick this", picked: "Picked", mix: "Mix…", mix_placeholder: "Describe the mix, e.g. C's look with A's line work",
     pick_note: "Anything else about the pick?", your_pick: "Your pick for round {r}", no_pick: "No pick yet",
     pick_is: "You picked {x}", pick_mix: "You picked a mix", hear: "Hear", hearing: "Hearing", track: "Track",
@@ -853,6 +861,10 @@ html, body { overflow-x: hidden; }
     scene_note: "批注此场", bars_n: "{n} 小节", secs_n: "{n} 秒",
     slice: "片段", script: "脚本", recommendation: "推荐", recommended: "推荐", demo_brief: "制作简报",
     idea: "想法", method: "做法", cost: "成本", risk: "风险", checks: "检查",
+    stage_look: "风格测试", stage_look_t: "同一时刻的不同风格：看风格，不看完成度",
+    stage_element: "局部测试", stage_element_t: "在目前已定的影片上试一个部分：只评这个部分",
+    stage_final: "成片质量", stage_final_t: "目前所有决定，按成片质量完成",
+    leaves_out: "尚未呈现", shows_all: "已呈现目前所有决定。",
     pick_this: "选这个", picked: "已选", mix: "混合…", mix_placeholder: "描述混合方式，例如：C 的质感 + A 的线条",
     pick_note: "关于选择还有什么要说？", your_pick: "第 {r} 轮的选择", no_pick: "尚未选择",
     pick_is: "你选了 {x}", pick_mix: "你选了混合方案", hear: "听", hearing: "正在听", track: "音乐",
@@ -912,6 +924,9 @@ html, body { overflow-x: hidden; }
     inbox_count_title: "{needs} waiting for you, {open} open", brief_notes_h: "Notes on the brief", loading: "Loading…", archived: "archived",
     rules_h: "Standing rules", rules_sub: "What later work must keep. A rule holds from the moment it is written; a pending one becomes confirmed when you confirm its note", no_rules: "None yet. A rule the agent sets, or a note you confirm, shows here.",
     rule_pending: "Pending", rule_confirmed: "Confirmed", rule_spec: "From a spec", whole_film: "Whole film", rule_line: "Standing rule {id}",
+    rule_proposal: "Proposal", rule_replaced: "Replaced", rule_pick: "From a pick", rule_replaced_by: "replaced by {id}",
+    proposals_h: "The agent's proposals", proposals_sub: "Ideas the agent built the work on that you have not confirmed. They hold only once you agree; tell the agent, or answer the card that asks.",
+    replaced_h: "Replaced rules ({n})",
     film_note: "Note on the film", film_note_title: "Write a note on the whole film or this round", film_note_label: "The whole film", from_chat: "from the chat", from_chat_title: "Written in the chat; the agent put it on the board for you",
     rule_from: "Rule from {id}", n_changes: "{n} change(s)", no_changes: "No changes recorded yet. When the agent fixes a note it shows up here.",
     since_h: "Since {r}", since_sub: "board.json now against the copy archived with {r}", no_board_copy: "{r} was archived without a copy of the board.",
@@ -957,6 +972,9 @@ html, body { overflow-x: hidden; }
     inbox_count_title: "{needs} 条等你处理，{open} 条未完成", brief_notes_h: "关于简报的批注", loading: "正在加载…", archived: "已归档",
     rules_h: "长期规则", rules_sub: "后续修改必须保持。规则一写下就生效；待确认的规则在你确认对应批注后变为已确认", no_rules: "还没有。助手设定的规则或你确认的批注会显示在这里。",
     rule_pending: "待确认", rule_confirmed: "已确认", rule_spec: "来自规格说明", whole_film: "整部影片", rule_line: "长期规则 {id}",
+    rule_proposal: "提议", rule_replaced: "已替换", rule_pick: "来自选择", rule_replaced_by: "已被 {id} 替换",
+    proposals_h: "助手的提议", proposals_sub: "助手据此推进、但你尚未确认的想法。只有你同意后才生效；告诉助手，或回答对应的卡片。",
+    replaced_h: "已替换的规则（{n}）",
     film_note: "批注整片", film_note_title: "为整部影片或本轮写一条批注", film_note_label: "整部影片", from_chat: "来自对话", from_chat_title: "在对话中写下，由助手替你记到看板上",
     rule_from: "来自 {id} 的规则", n_changes: "{n} 项改动", no_changes: "还没有记录改动。助手修改批注后会显示在这里。",
     since_h: "自 {r} 以来", since_sub: "当前 board.json 与 {r} 归档副本的对比", no_board_copy: "{r} 归档时没有保存分镜副本。",
@@ -1209,9 +1227,9 @@ html, body { overflow-x: hidden; }
   // a note's standing rule follows the note, as board.py keeps it: a `rule` holds at once, pending until the note is
   // confirmed; a confirmed note without one makes a rule of its own text, which goes again if it is reopened
   function syncRule(root) {
-    var rules = LIVE.ledger.rules, have = rules.filter(function (r) { return r.note === root.id; })[0];
+    var rules = LIVE.ledger.rules, have = rules.filter(function (r) { return r.note === root.id && r.state !== "replaced"; })[0];
     var verified = statusOf(root) === "verified", text = root.rule_dropped ? null : (root.rule || (verified ? root.text : null));
-    if (!text) { LIVE.ledger.rules = rules.filter(function (r) { return r !== have; }); return; }
+    if (!text) { if (have) LIVE.ledger.rules = rules.filter(function (r) { return r !== have; }); return; }
     if (!have) {
       var n = rules.reduce(function (m, r) { var k = /^R(\d+)$/i.exec(r.id || ""); return k ? Math.max(m, +k[1]) : m; }, +LIVE.ledger.rule_seq || 0) + 1;
       have = { id: "R" + n, note: root.id, round: ROUND, at: nowIso() }; LIVE.ledger.rule_seq = n; rules.push(have);
@@ -2855,7 +2873,7 @@ html, body { overflow-x: hidden; }
       var strip = attStrip(m, { draw: ro ? null : drawCtx }); if (strip) kids.push(strip);
       th.appendChild(el("div", { class: "msg" + (i ? " reply" : "") + (agent ? " from-agent" : "") }, kids));
     });
-    var rl = arr(ledger().rules).filter(function (r) { return r.note === root.id; })[0];
+    var rl = arr(ledger().rules).filter(function (r) { return r.note === root.id && r.state !== "replaced"; })[0];
     if (rl) th.appendChild(el("div", { class: "rule-line" }, [ruleState(rl), el("b", { text: fill(T.rule_line, { id: rl.id || "" }) }), el("span", { text: rl.text || "" })]));
     var hl2 = histLine(root); if (hl2) th.appendChild(hl2);
     var acts = el("div", { class: "thread-actions" });
@@ -4081,8 +4099,11 @@ html, body { overflow-x: hidden; }
       var composerSlot = el("div");
       var card = el("article", assign({ class: "demo", "data-demo": it.id }, F("demo", it.id, null, { "data-r": R.round })), [well,
         el("div", { class: "demo-head" }, [el("span", { class: "letter", text: it.id }), el("h3", assign({ text: it.name || "" }, DF("name"))), it.recommend ? el("span", { class: "chip rec", text: T.recommended }) : null,
+          T["stage_" + it.stage] ? el("span", { class: "chip stage", text: T["stage_" + it.stage], title: T["stage_" + it.stage + "_t"] }) : null,
           it.live && !it.video ? el("span", { class: "chip", text: T.live, title: T.live_title }) : null, el("span", { class: "grow" }), pickB]),
         it.idea ? el("p", assign({ class: "idea", text: it.idea }, DF("idea"))) : null,
+        arr(it.leaves_out).length ? el("div", assign({ class: "leaves-out" }, DF("leaves_out")), [el("b", { text: T.leaves_out }), el("ul", {}, arr(it.leaves_out).map(function (x) { return el("li", { text: x }); }))])
+          : (Array.isArray(it.leaves_out) && (it.stage === "element" || it.stage === "final") ? el("p", { class: "leaves-out", text: T.shows_all }) : null),
         kv.children.length ? kv : null, matchBox(it),
         el("div", { class: "demo-tools" }, [hearB, sheetB, focusB, el("span", { class: "grow" }), noteB, drawB]),
         tile ? tile.panel : null, composerSlot, threads]);
@@ -4646,7 +4667,11 @@ html, body { overflow-x: hidden; }
     if (cur && t.v && shotV(cur) > +t.v) c.title = fill(T.now_v, { v: shotV(cur) });
     return c;
   }
-  function ruleState(r) { var c = r.state === "pending" ? "pending" : "confirmed"; return el("span", { class: "st rule-state st-" + (c === "pending" ? "open" : "verified"), text: c === "pending" ? T.rule_pending : T.rule_confirmed }); }
+  function ruleState(r) {
+    var c = ["pending", "proposal", "replaced"].indexOf(r.state) >= 0 ? r.state : "confirmed";
+    var cls = { pending: "open", proposal: "open", replaced: "wontdo", confirmed: "verified" }[c];
+    return el("span", { class: "st rule-state st-" + cls, text: T["rule_" + c], title: c === "replaced" && r.replaced_by ? fill(T.rule_replaced_by, { id: r.replaced_by }) : null });
+  }
   function noteChip(id) {
     var n = noteById(id);
     return el("button", { type: "button", class: "nchip", onclick: function () { if (n) jumpTo(n); } }, [el("span", { class: "mono", text: id }), n ? stChip(statusOf(n)) : el("span", { class: "muted", text: T.archived })]);
@@ -4662,14 +4687,21 @@ html, body { overflow-x: hidden; }
       for (var i = 0; i < open.length; i++) if (open[i].hasText && open[i].hasText()) return;
       lists.forEach(function (l) { l.dispose(); }); lists = [];
       clear(top);
-      var rules = arr(L.rules);
+      var all = arr(L.rules);
+      var rules = all.filter(function (r) { return r.state !== "proposal" && r.state !== "replaced"; });
+      var props = all.filter(function (r) { return r.state === "proposal"; }), gone = all.filter(function (r) { return r.state === "replaced"; });
+      function ruleItem(r) {
+        return el("li", assign({ class: r.state === "replaced" ? "replaced" : null }, F("general", null, null, { "data-label": fill(T.rule_from, { id: r.id || r.note }) })), [el("span", { class: "rule-text", text: r.text || "" }), el("span", { class: "rule-meta" }, [
+          r.id ? el("span", { class: "mono rule-id", text: r.id }) : null, ruleState(r),
+          r.note ? noteChip(r.note) : r.state === "proposal" ? null : el("span", { class: "chip", text: arr(r.pick).length ? T.rule_pick : T.rule_spec }),
+          r.state === "replaced" && r.replaced_by ? el("span", { class: "muted small", text: fill(T.rule_replaced_by, { id: r.replaced_by }) }) : null,
+          r.round ? el("span", { class: "muted small", text: r.round }) : null].concat(arr(r.targets).length ? arr(r.targets).map(targetChip) : [el("span", { class: "muted small", text: T.whole_film })]))]);
+      }
       top.appendChild(el("section", { class: "panel rules" }, [el("div", { class: "section-head" }, [el("h2", { text: T.rules_h }), el("span", { class: "muted small", text: T.rules_sub })]),
-        rules.length ? el("ol", { class: "rule-list" }, rules.map(function (r) {
-          return el("li", F("general", null, null, { "data-label": fill(T.rule_from, { id: r.id || r.note }) }), [el("span", { class: "rule-text", text: r.text || "" }), el("span", { class: "rule-meta" }, [
-            r.id ? el("span", { class: "mono rule-id", text: r.id }) : null, ruleState(r),
-            r.note ? noteChip(r.note) : el("span", { class: "chip", text: T.rule_spec }),
-            r.round ? el("span", { class: "muted small", text: r.round }) : null].concat(arr(r.targets).length ? arr(r.targets).map(targetChip) : [el("span", { class: "muted small", text: T.whole_film })]))]);
-        })) : el("p", { class: "muted small", text: T.no_rules })]));
+        rules.length ? el("ol", { class: "rule-list" }, rules.map(ruleItem)) : el("p", { class: "muted small", text: T.no_rules }),
+        gone.length ? el("details", {}, [el("summary", { text: fill(T.replaced_h, { n: gone.length }) }), el("ol", { class: "rule-list" }, gone.map(ruleItem))]) : null]));
+      if (props.length) top.appendChild(el("section", { class: "panel rules proposals" }, [el("div", { class: "section-head" }, [el("h2", { text: T.proposals_h }), el("span", { class: "muted small", text: T.proposals_sub })]),
+        el("ol", { class: "rule-list" }, props.map(ruleItem))]));
       var byRound = {}, rorder = [];
       arr(L.changes).forEach(function (c) { var r = c.round || "—"; if (!byRound[r]) { byRound[r] = []; rorder.push(r); } byRound[r].push(c); });
       rorder.reverse().forEach(function (r) {

@@ -40,7 +40,10 @@ trailer, an explainer with voiceover, a music-driven motion piece, a social cut-
    by parallel builders from one shared brief, and finished and checked before you see it: a small type
    system, every word readable over the picture on every frame (a text check), consistent texture, stills, a
    contact sheet, a beat check, and draft sound (hits, risers and whooshes placed on the picture's moments,
-   mixed to a loudness target). Each card says how the demo was made, what it costs to render the full film and what could go wrong.
+   mixed to a loudness target). Each card says how the demo was made, what it costs to render the full film and what could go wrong,
+   and what you are looking at: a look test, a test of one part on the film as decided so far, or final
+   quality, with anything decided that it does not show yet. Once the look is chosen, a test of one part (the
+   type, a transition) is built on the approved film, not on a blank base.
    Code-drawn demos also play live on the board with a few knobs (colour, pace, density, type) you can turn
    while it plays. The making technique follows the style: motion design, cut-out, limited or full
    frame-by-frame animation (with a toolkit that cleans sprite sheets, audits every cell and locks drawings to
@@ -64,14 +67,17 @@ A local page served from 127.0.0.1 (or one standalone file):
 - **Brief**: the treatment, purpose, format, rules, the facts table with sources, the reference analysis and
   the style inspiration.
 - **Inbox**: every note with its status. The agent marks what it fixed; only you confirm or reopen.
-- **Changes**: what changed for which note, round by round; the standing rules your confirmed notes became;
-  what changed since the last round.
+- **Changes**: what changed for which note, round by round; the standing rules the film follows now (from
+  your notes, your picks and the specs), the agent's own proposals you have not confirmed yet, and the rules a
+  later decision replaced, folded away; what changed since the last round.
 
 Notes go anywhere: pause any video and draw on the frame (pen, arrows, shapes, text; numbered so your words can
 point at them), select any text, or click any element. Paste or attach images and files; they appear in your
 sentence as `[image #1]`. Notes save as you go and reach the agent together when you press **I'm done**
 (or, if you ask, it reads along and answers note by note). A revision changes what your notes asked and keeps
-the rest; the round switcher shows the board as it was in any earlier round. Long productions hand off
+the rest. When you change direction, it says which standing rules stay and which go before it builds, and
+rewrites the brief where it said the old thing; the round switcher shows the board as it was in any earlier
+round. Long productions hand off
 between sessions with a generated hand-off file.
 
 ## Install

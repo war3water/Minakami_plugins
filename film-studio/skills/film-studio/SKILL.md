@@ -23,7 +23,8 @@ What the user typed after the skill name decides where to start:
 - that they reviewed, picked or left notes: read back (step 6);
 - "status": summarize the board (`board.py read <b>`), what is decided and what is open;
 - "continue", or a hand-off from an earlier session: read the hand-off (Long productions, below) and
-  `board.py read <b>`, then resume where it says;
+  `board.py read <b>`, then resume where it says. Run the scripts from this skill's folder even when the
+  hand-off names another path: an older path runs an older version;
 - "example", "demo" or "try": `board.py example .film-studio/example`, serve it, and send the link.
 
 ## How the work flows
@@ -130,6 +131,12 @@ Read `references/storyboard.md`; it holds the craft rules and how to draw frames
   from different sources are placed into the plate, not on top of it (`references/compositing.md`).
 - Structure next: the scenes as the treatment's arc fitted to the timing's sections (the hook in the first
   seconds, the strongest image on the biggest hit, the ending that leaves the one idea).
+- A structure you derive yourself, even from the user's words (a template every scene follows, a recurring
+  device), is a proposal until they agree to it on its own. Approving a story or a
+  storyboard that contains it is not that agreement: they judged the whole, and a pattern that shapes every
+  later round should not rest on it. Ask on a card of its own and record it with
+  `board.py rule <b> "<the structure>" --proposal`; `check` reminds you while it is unconfirmed, and
+  `rule --confirm` or `--drop` settles it.
 - Each shot has one picture that carries its idea; words only label it. Decide how the picture sits on the
   music for this film and this user: a music-driven teaser may cut on the downbeats and land every hit on a
   beat, while a brand or concept film often lets shots breathe across the bar lines, cuts on a movement, a
@@ -168,7 +175,8 @@ questions only. The user judges looks by watching them, not by reading about the
   the film (`--start-bar` or `--start`). The beat check shows where the visual hits sit against the grid:
   read it as a reference against the timing the film chose, and judge the feel by watching. Put its reading,
   with the grid you checked (beats only, half-beat ranges, a lead), on the card. Record method, render cost
-  and the risk of scaling it to the full film on the demo's card.
+  and the risk of scaling it to the full film on the demo's card, and its `stage`: a look test, an element
+  test or final quality. A user who cannot tell a test from a finished shot judges the test as the film.
 - Build a demo as a live page when its method allows (code-drawn styles; `references/live-demos.md`, starting
   from `assets/live/template/`), with 3–6 knobs that change the look (accent colour, speed, density, type),
   and render its video from the page with `scripts/render_live.py`. On the board the user turns the knobs
@@ -188,6 +196,12 @@ questions only. The user judges looks by watching them, not by reading about the
 
 A pick that mixes demos, or notes that change one, gets a second, smaller demo round built from the pick,
 before you lock the style.
+
+Later rounds often test one part of a film whose look is already chosen (its type, its line, a transition).
+Build such a test on the approved stretch with everything decided so far, change only the part under test,
+and list on its card what it still leaves out (`leaves_out`; `references/demos.md`, "Tests after the look is
+chosen"). A test built on an old base hides the earlier decisions, and the user reads their absence as the
+film going backwards.
 
 ## 5. Lock
 
@@ -250,6 +264,13 @@ When the user presses "I'm done" or says they have finished, read everything at 
   ones and look for anything that changed without a note; set it back, or offer it as a proposal on a card.
   A revision that also "improves" unasked parts can lose the look the user approved. For a look, measure
   too: `analyze_reference.py --compare` against the approved demo or cut shows grade and texture drift.
+- When a note changes the film's direction (a new look, a different story, another making method), look at
+  the standing rules it touches before you build: say in one message or card which stay and which go, by
+  rule, and ask about any the user's words leave open. Record what changes with `board.py rule <b> "<new>"
+  --replace R4` (or `fix … --rule … --replaces R4`): the old rule stays in the ledger as replaced and stops
+  holding. Then rewrite the brief, the treatment, the style brief and any open card where they still say the
+  old thing, in the same round. A block that overrides the old text from above leaves two answers in one
+  file, and the next reader, you after a compaction or another session, may follow the wrong one.
 - Treat each note as the user's requirement: the fix must be visible in the next round. For each change,
   edit `board.json` first (new `v` on the changed shots), then record it once with
   `board.py fix <b> <note ids> "<what changed, where>" [--shots IDS] [--evidence FILES] [--attach before after]`:
@@ -275,7 +296,8 @@ A film with many rounds outlives one conversation. Keep the state on disk, not i
 
 - **Hand-off:** before a session ends or gets long, run `board.py handoff <b> --owner <next session>`; its
   `handoff.md` gathers the brief, decisions, standing rules, open notes, recent changes, the file map and the
-  server. Fill in its Next steps. A session that resumes reads it first and takes the folder over with
+  server. It names the scripts by the skill's folder, not by a path: write any notes of your own the same way,
+  so a session that resumes after an update runs the new version. Fill in its Next steps. A session that resumes reads it first and takes the folder over with
   `board.py handoff <b> --owner <its name>`.
 - **One owner:** one session edits the board folder at a time; pass `--name <your session>` to `check`,
   `serve` and `wait`, which warn when another session owns it. A fork or helper works in its own folder and
