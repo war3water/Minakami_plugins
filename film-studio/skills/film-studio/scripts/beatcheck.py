@@ -18,7 +18,10 @@ Examples:
   python beatcheck.py demos/r1/A.mp4 --timing board.json --start-bar 7     # a demo cut from bar 7 on
   python beatcheck.py cut.mp4 --bpm 133.007 --offset 0.16 --start 10.98664 --eighths 33-40
 
-  --timing     timing.json from analyze_audio.py, or a board.json (its "timing" is used)
+  --timing     a board.json (its "timing": the one source of truth), or a timing.json from analyze_audio.py;
+               the report says which grid it used, and warns when a timing file disagrees with the board.json
+               beside it
+  Bars count from 1: bar 1 beat 1 is the first downbeat (offset); --start-bar 7 is bar 7's downbeat.
   --start      film time (seconds) of the video's first frame; --start-bar N = the downbeat of bar N
   --fps        read from the video when omitted
   --lead       the film's chosen lead in frames: 2 when it matches a reference that cuts 2 frames before the beat
@@ -89,13 +92,26 @@ def main():
     np = M.np
 
     bpm, offset, bpb = a.bpm, a.offset, a.beats_per_bar
+    source = 'the command line (--bpm/--offset)'
     if a.timing:
-        T = M.load_timing(a.timing)
+        T, source = M.load_timing_source(a.timing)
         bpm = bpm if bpm is not None else T.get('bpm')
         offset = offset if offset is not None else T.get('offset')
         bpb = bpb if bpb is not None else T.get('beatsPerBar')
+        if a.bpm is not None or a.offset is not None or a.beats_per_bar is not None:
+            source += ', with --bpm/--offset/--beats-per-bar given on top'
         if T.get('source') not in (None, 'music') and not a.bpm:
             sys.stderr.write('note: timing.source is %r; using its bpm/offset anyway\n' % T.get('source'))
+        board = M.board_beside(a.timing) if 'separate' in source else None
+        if board:
+            try:
+                BT = M.load_timing(board)
+                diff = M.grid_differs(T, BT) if BT.get('bpm') else []
+            except (OSError, ValueError, SystemExit):
+                diff = []
+            if diff:
+                sys.stderr.write('WARNING: %s is on another beat grid than %s (%s). The board\'s timing is the source '
+                                 'of truth: rerun with --timing %s\n' % (a.timing, board, '; '.join(diff), board))
     if bpm is None or offset is None:
         ap.error('give --timing (with bpm and offset) or --bpm and --offset')
     bpb = bpb or 4
@@ -153,7 +169,8 @@ def main():
     print('%s: %d frames at %g fps, film %s - %s (bar %s - %s), %.1f s to analyse'
           % (name, n, fps, M.timecode(start), M.timecode(start + n / fps), M.barbeat(start, bpm, offset, bpb),
              M.barbeat(start + (n - 1) / fps, bpm, offset, bpb), time.time() - t0))
-    print('grid %.3f BPM, first downbeat %.3f s, %d/bar; tolerance +-%d frame%s%s%s'
+    print('timing from %s' % source)
+    print('grid %.3f BPM, first downbeat (bar 1 beat 1) %.3f s, %d/bar; tolerance +-%d frame%s%s%s'
           % (bpm, offset, bpb, a.tolerance, '' if a.tolerance == 1 else 's',
              (' around %d frame%s before the beat' % (a.lead, '' if a.lead == 1 else 's')) if a.lead else '',
              ('; half-beats count in ' + ', '.join('%.2f-%.2f s' % r for r in ranges)) if ranges else ''))
@@ -176,7 +193,8 @@ def main():
                       % (r['frame'], M.timecode(r['filmT']), r['barBeat'], r['change'], r['beatBarBeat'], r['beatFrame'],
                          abs(r['offset']), '' if abs(r['offset']) == 1 else 's', 'early' if r['offset'] < 0 else 'late'))
     if a.json:
-        M.write_json(a.json, {'video': a.video, 'fps': fps, 'frames': n, 'start': start, 'bpm': bpm, 'offset': offset,
+        M.write_json(a.json, {'video': a.video, 'fps': fps, 'frames': n, 'start': start, 'timingSource': source,
+                              'bars': 'counted from 1: bar 1 beat 1 = offset', 'bpm': bpm, 'offset': offset,
                               'beatsPerBar': bpb, 'tolerance': a.tolerance, 'lead': a.lead, 'eighths': ranges, 'hits': rows,
                               'onBeat': on, 'pct': round(pct, 1), 'min': a.min, 'pass': ok,
                               'checks': '%.0f%% of hits on a beat' % pct})

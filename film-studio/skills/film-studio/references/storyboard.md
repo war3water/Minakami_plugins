@@ -17,6 +17,19 @@ doesn't is cut. Then fit a story arc to the timing:
 | Cinematic trailer | World → disturbance → rising stakes in faster cuts → title on the biggest hit → button (a last short beat) |
 | Social cut-down (6–15 s, 9:16) | The payoff image in the first second, then the reason; readable without sound; text inside the safe area |
 
+## The world's rules
+
+Every film has a world, and the audience believes it as long as it keeps its own rules. Write those rules into
+the treatment's `world` field when the film bends reality: a surreal, absurd,
+satirical or fantastical film.
+- **What may be impossible:** the gag, the magic, the one thing this world allows. The user decides how far it
+  goes; it is part of the style.
+- **What stays physical and causal:** space, gravity, entrances and exits, cause and effect, who can see what.
+
+"Absurd" is not "anything goes": the absurdity lands because everything around it behaves. Give every gag a
+cause and an effect a viewer can follow without sound. Keep the level of absurdity steady across the film,
+unless a change is the point of the film.
+
 ## One picture per shot
 
 - Each shot is built around one image that carries its idea (a mechanism, a symbol, a product in use, a face).
@@ -65,6 +78,28 @@ Write each field so a builder could make the shot without asking:
 - `facts`: the ids of every figure the shot shows;
 - `frame`: the storyboard frame, when drawn.
 
+## Continuity
+
+Shots drawn one at a time contradict each other: a character comes in from the left in one shot and from the
+right in the next, a door appears that wasn't there, a prop moves. Give each scene a model of its space, and
+make the frames from it.
+
+- **A layout per scene:** a small floor plan or a wide master frame showing:
+  - the entrances and exits;
+  - where the fixed props stand;
+  - where the camera is for each shot;
+  - which way the action moves across the screen.
+
+  Keep the camera on one side of the action line unless a cut across it is meant.
+- **Each frame from the one before:** draw a shot with the previous shot's frame (and the layout) as its
+  reference. Then where people stand, what they hold, the light and the costume carry over.
+- **A continuity pass before the round:** walk the storyboard pair by pair and flag every change between
+  neighbouring shots that has no reason in the story. That covers the entry or exit point, screen direction,
+  a prop's place, the number of doors or people, the light, the time of day, the costume. Fix them or make
+  them deliberate.
+
+Elements from different sources in one frame also need to share its space: `compositing.md`.
+
 ## Drawing frames
 
 Give every shot a frame, and make it look like a still from the finished film: the user reads a storyboard
@@ -80,8 +115,11 @@ shot's real text in its real place. Pick the fastest method that reaches that:
   the demos and later the build stay one look.
 - **A designed SVG** at the film's size, in the demo's palette and type, when the shot needs a picture the
   demo code does not draw yet.
-- **A generated image**, for live-action-like or illustrated films when the user agreed to generated art;
-  label it as a sketch so nobody mistakes it for the final.
+- **A frame built from layers**, for illustrated, mixed-media and live-action-like films when the user agreed
+  to generated or drawn art: the plate, the characters from their model sheets (`characters.md`), the props,
+  the type and the texture, put together the way the film will be (`techniques.md`). One generated painting
+  per frame drifts from shot to shot and reads as AI art; use it only when the style truly is a painted
+  image.
 - Mark the motion on the frame with an arrow or a second faint position when it matters.
 
 Grey line sketches are for one case only: a shot that waits on the user's own footage or photos, labelled
@@ -94,4 +132,7 @@ it would not look out of place in the film. After the user picks a style, redraw
 - The arc fits the timing: the biggest picture on the biggest hit, no scene starting mid-phrase.
 - Every on-screen number is in `facts`, with its qualifier; every `rule` in `facts` is respected.
 - The total text is readable at the film's pace; no shot holds more than its picture can carry.
+- The continuity pass is clean, and every gag keeps the world's rules.
+- Every frame passed your own look first: characters on model with correct anatomy (`characters.md`),
+  added elements sitting in the scene (`compositing.md`), no stray artifacts.
 - `board.py check` passes with no warnings you have not acted on.

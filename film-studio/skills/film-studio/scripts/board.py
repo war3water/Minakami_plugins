@@ -6,12 +6,16 @@ Standard library only, Python 3.8 or later. Network use: the local server, bound
 
 Usage:
     python scripts/board.py new     SLUG [--assets FILE ...] [--root DIR]
-    python scripts/board.py check   BOARD
-    python scripts/board.py serve   BOARD [--port N] [--open] [--foreground]
+    python scripts/board.py check   BOARD [--name NAME]
+    python scripts/board.py serve   BOARD [--port N] [--open] [--foreground] [--name NAME]
     python scripts/board.py wait    BOARD [--timeout S] [--name NAME] [--each]
     python scripts/board.py reply   BOARD NOTE_ID [TEXT | - | --file FILE] [--status S] [--attach FILE ...]
     python scripts/board.py fix     BOARD NOTE_IDS [TEXT | - | --file FILE] [--shots IDS] [--evidence FILE ...]
                                     [--rule TEXT] [--attach FILE ...]
+    python scripts/board.py note    BOARD [TEXT | - | --file FILE] [--target KIND[:ID]] [--quote Q] [--rule TEXT]
+                                    [--attach FILE ...]
+    python scripts/board.py rule    BOARD [TEXT [--targets KIND[:ID] ...] [--confirmed] | --drop ID | --confirm ID]
+    python scripts/board.py handoff BOARD [--out FILE] [--owner NAME]
     python scripts/board.py ledger  BOARD [--json]
     python scripts/board.py read    BOARD [--round R] [--all] [--json]
     python scripts/board.py round   BOARD NAME
@@ -27,6 +31,9 @@ BOARD is the board.json the agent writes (format: references/board-format.md). N
                     Confirm/Reopen write it, always under feedback.json's lock)
     uploads/        files attached to notes and picks; uploads/_pending/ holds uploads not yet in a note
     server.json     the running server's address, process id and page key (serve writes it, stop removes it)
+    server.key      the page key and the port, kept across restarts so the address stays the same (private)
+    owner.json      which agent session owns the board folder (handoff --owner writes it)
+    handoff.md      the hand-off another agent resumes from (handoff writes it)
     server.log      the server's log
     archive/        earlier rounds: feedback plus a copy of board.json, one <round>.json each (round writes them)
 """
@@ -50,6 +57,7 @@ import socketserver
 import struct
 import subprocess
 import sys
+import tempfile
 import time
 import wave
 from contextlib import contextmanager
@@ -86,6 +94,7 @@ NOTE_STATUS = ("open", "doing", "fixed", "answered", "wontdo", "verified", "reop
 NEEDS_AGENT = ("open", "reopened", "doing")      # what `read` shows by default
 WAITS_USER = ("fixed", "answered", "wontdo")     # the agent is done; the user confirms or reopens
 AGENT_STATUS = ("doing", "answered", "wontdo")   # what `reply --status` may set (fix sets fixed)
+RULE_STATES = ("pending", "confirmed")           # a rule holds from the moment it is written; confirmed: the user agreed
 SHAPE_TYPES = ("pen", "arrow", "line", "rect", "ellipse", "text", "highlight")
 PARAM_TYPES = ("range", "color", "toggle", "select")   # a live demo's knobs
 MAX_PARAMS = 50               # knobs on one demo, values in one note or saved tweak
@@ -114,7 +123,8 @@ LIVE_MIME = {  # what a live demo under demos/ may load besides media: its page,
     ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".woff2": "font/woff2",
     ".woff": "font/woff", ".ttf": "font/ttf", ".otf": "font/otf", ".wasm": "application/wasm",
     ".glb": "model/gltf-binary", ".gltf": "model/gltf+json", ".bin": "application/octet-stream"}
-PRIVATE = {"feedback.json", "feedback.json.bak", "ledger.json", "server.json", "server.log"}  # never served as files
+PRIVATE = {"feedback.json", "feedback.json.bak", "ledger.json", "server.json", "server.log", "server.key",
+           "owner.json", "handoff.md"}  # never served as files
 PLEX = [("IBM Plex Sans", "400 700", "plex-sans.woff2"), ("IBM Plex Sans Condensed", "600", "plex-sans-condensed-600.woff2"),
         ("IBM Plex Mono", "400", "plex-mono-400.woff2"), ("IBM Plex Mono", "500", "plex-mono-500.woff2")]
 
@@ -189,7 +199,8 @@ def board_files(board: Path) -> dict:
     base = board.parent
     return {"base": base, "board": board, "feedback": base / "feedback.json", "server": base / "server.json",
             "log": base / "server.log", "archive": base / "archive", "ledger": base / "ledger.json",
-            "uploads": base / "uploads", "pending": base / "uploads" / "_pending"}
+            "uploads": base / "uploads", "pending": base / "uploads" / "_pending", "key": base / "server.key",
+            "owner": base / "owner.json", "handoff": base / "handoff.md"}
 
 
 def load_board(board: Path) -> dict:
@@ -247,6 +258,18 @@ class Clock:
         bar = math.floor(beats / self.bpb)
         beat = math.floor(beats - bar * self.bpb)
         return f"{bar + 1}.{beat + 1}"
+
+    def bar_time(self, bar: int, beat: int = 1) -> float:
+        """Seconds of bar `bar` beat `beat`, both counted from 1 as on the page: bar 1 beat 1 is the offset."""
+        return self.offset + ((bar - 1) * self.bpb + (beat - 1)) * 60.0 / self.bpm
+
+    def bars(self, t0: float, t1: float) -> tuple | None:
+        """(first, last) bar of the span [t0, t1), counted from 1, both included: the page's "bar 11–18"."""
+        if not self.bpm:
+            return None
+        def bar_of(t):
+            return math.floor((t - self.offset) * self.bpm / 60.0 / self.bpb + 1e-6) + 1
+        return bar_of(t0 + 1e-3), bar_of(max(t0, t1 - 1e-3))
 
     def where(self, t) -> str:
         if t is None:
@@ -624,9 +647,9 @@ def check(data, base: Path) -> tuple[list, list]:
     tr = data.get("treatment")
     if tr is not None:
         if not isinstance(tr, dict):
-            errors.append("treatment: must be an object {logline, idea, arc, tone, why}")
+            errors.append("treatment: must be an object {logline, idea, arc, tone, world, why}")
         else:
-            for k in ("logline", "idea", "tone", "why"):
+            for k in ("logline", "idea", "tone", "world", "why"):
                 if tr.get(k) is not None and not isinstance(tr.get(k), str):
                     errors.append(f"treatment.{k}: must be text")
             for k in ("logline", "idea"):
@@ -971,16 +994,27 @@ def check_history(data: dict, base: Path) -> list:
                                 f"{nv}; set \"v\": {ov + 1} and \"status\": \"revised\"")
             elif nv < ov:
                 warnings.append(f"shot {sid}: v went down from {ov} (round {rnd}) to {nv}; versions only go up")
-    ledger = load_ledger(base / "ledger.json")
+    ledger = ledger_now(board_files(base / "board.json"), data.get("round") or "r1")
     scene_of = {sh.get("id"): sc.get("id") for sc, sh in all_shots(data)}
+    whole = []
     for rule in ledger["rules"]:
-        hit = sorted({t.get("id") for t in rule.get("targets") or [] if isinstance(t, dict) and (
+        tgs = [t for t in rule.get("targets") or [] if isinstance(t, dict)]
+        if changed and not any(t.get("kind") in ("shot", "scene") for t in tgs):
+            whole.append(rule)  # a rule on the whole film (a spec, or a note on the brief) holds in every shot
+            continue
+        hit = sorted({t.get("id") for t in tgs if (
             (t.get("kind") == "shot" and t.get("id") in changed)
             or (t.get("kind") == "scene" and t.get("id") in {scene_of.get(s) for s in changed}))})
         if hit:
             shots = sorted(s for s in changed if s in hit or scene_of.get(s) in hit)
-            warnings.append(f"standing rule from {rule.get('note')} on {', '.join(shots)} (changed since round {rnd}): "
-                            f"\"{one_line(rule.get('text'), 160)}\"; check it still holds before the round goes out")
+            warnings.append(f"standing rule {rule.get('id')} ({rule.get('state')}"
+                            + (f", from {rule['note']}" if rule.get("note") else "") + f") on {', '.join(shots)} "
+                            f"(changed since round {rnd}): \"{one_line(rule.get('text'), 160)}\"; check it still holds "
+                            "before the round goes out")
+    if whole:
+        warnings.append(f"{len(whole)} standing rule(s) on the whole film, and {', '.join(sorted(changed))} changed "
+                        f"since round {rnd}: check each still holds there before the round goes out: "
+                        + "; ".join(f"{r.get('id')} ({r.get('state')}) \"{one_line(r.get('text'), 100)}\"" for r in whole))
     try:
         fb = load_feedback(base / "feedback.json")
     except (OSError, ValueError):
@@ -1004,21 +1038,97 @@ def check_history(data: dict, base: Path) -> list:
     return warnings
 
 
+def timing_of(doc) -> dict | None:
+    """The timing object in a timing.json, or in a board.json (its "timing")."""
+    if isinstance(doc, dict) and isinstance(doc.get("timing"), dict):
+        doc = doc["timing"]
+    return doc if isinstance(doc, dict) and ("bpm" in doc or "offset" in doc or "source" in doc) else None
+
+
+def timing_diff(a: dict, b: dict) -> list:
+    """How two timing objects' beat grids differ: bpm, offset (the first downbeat) and beats per bar."""
+    out = []
+    if abs(_num(a.get("bpm")) - _num(b.get("bpm"))) > 0.005:
+        out.append(f"bpm {_num(a.get('bpm')):g} vs {_num(b.get('bpm')):g}")
+    if abs(_num(a.get("offset")) - _num(b.get("offset"))) > 0.0015:
+        out.append(f"first downbeat {_num(a.get('offset')):.3f} s vs {_num(b.get('offset')):.3f} s")
+    if int(_num(a.get("beatsPerBar"), 4) or 4) != int(_num(b.get("beatsPerBar"), 4) or 4):
+        out.append(f"{int(_num(a.get('beatsPerBar'), 4) or 4)} vs {int(_num(b.get('beatsPerBar'), 4) or 4)} beats per bar")
+    return out
+
+
+def timing_warnings(data: dict, base: Path) -> list:
+    """board.json's timing is the one beat grid. A timing*.json next to it on another grid (an untrimmed track, an
+    old analysis) is a trap: a script given that file checks the wrong beats."""
+    mine = data.get("timing") if isinstance(data.get("timing"), dict) else {}
+    if not mine.get("bpm"):
+        return []
+    out = []
+    for f in sorted(base.glob("timing*.json")):
+        try:
+            other = timing_of(read_json(f))
+        except (OSError, ValueError):
+            continue
+        if not other or not other.get("bpm"):
+            continue
+        diff = timing_diff(other, mine)
+        if diff:
+            out.append(f"{f.name} is on another beat grid than board.json's timing ({f.name} vs board.json: "
+                       f"{'; '.join(diff)}). board.json is the one source: pass --timing board.json to beatcheck.py "
+                       f"and sheet.py, and delete {f.name} or rename it to say what it is (such as "
+                       f"{f.stem}.untrimmed.txt)")
+    return out
+
+
+def read_owner(files: dict) -> dict:
+    try:
+        own = read_json(files["owner"])
+    except (OSError, ValueError):
+        return {}
+    return own if isinstance(own, dict) and isinstance(own.get("name"), str) and own["name"].strip() else {}
+
+
+def owner_warnings(files: dict, name: str | None) -> list:
+    """Two agent sessions working in one board folder overwrite each other's edits. owner.json says which session
+    owns it (handoff --owner); a different --name, or another name on the board's last action, is warned about."""
+    own = read_owner(files)
+    if not own:
+        return []
+    out = []
+    since = f" since {own.get('at')}" if own.get("at") else ""
+    if name and name != own["name"]:
+        out.append(f"this board folder is owned by the session {own['name']}{since} (handoff --owner); you are "
+                   f"{name}. Two sessions editing one folder overwrite each other: ask the user before you edit, or "
+                   f"take it over with: board.py handoff {files['board']} --owner {name}")
+    try:
+        agent = (load_feedback(files["feedback"]).get("agent") or {}) if files["feedback"].is_file() else {}
+    except (OSError, ValueError):
+        agent = {}
+    if (agent.get("name") and agent["name"] != own["name"] and agent["name"] != name
+            and parse_time(agent.get("at")) >= parse_time(own.get("at"))):
+        out.append(f"{agent['name']} acted on the board at {agent.get('at')} (wait, reply or fix), but the folder is "
+                   f"owned by {own['name']}{since}: two sessions may be working on it")
+    return out
+
+
 def cmd_check(a) -> int:
     board = Path(a.board).resolve()
     data = load_board(board)
     errors, warnings = check(data, board.parent)
     if not errors:
         warnings += check_history(data, board.parent)
+    warnings += timing_warnings(data, board.parent) + owner_warnings(board_files(board), a.name)
     for e in errors:
         print(f"error: {e}")
     for w in warnings:
         print(f"warning: {w}")
     shots = len(all_shots(data))
     demos = sum(len(r.get("items") or []) for r in data.get("demos") or [] if isinstance(r, dict))
+    rules = ledger_now(board_files(board), data.get("round") or "r1")["rules"]
     print(f"{board}: {len(errors)} error(s), {len(warnings)} warning(s); {len(data.get('scenes') or [])} scenes, "
           f"{shots} shots, {demos} demos in {len(data.get('demos') or [])} round(s), "
-          f"{len(data.get('decisions') or [])} decisions, {len(data.get('cuts') or [])} cuts")
+          f"{len(data.get('decisions') or [])} decisions, {len(data.get('cuts') or [])} cuts, "
+          f"{len(rules)} standing rule(s)" + (f" ({rule_counts(rules).split(', ', 1)[1]})" if ", " in rule_counts(rules) else ""))
     return 1 if errors else 0
 
 
@@ -1066,7 +1176,12 @@ def load_feedback(path: Path) -> dict:
 
 
 def empty_ledger() -> dict:
-    return {"changes": [], "rules": []}
+    return {"changes": [], "rules": [], "rule_seq": 0}
+
+
+def rule_number(rid) -> int:
+    m = re.match(r"^R(\d+)$", str(rid or ""), re.I)
+    return int(m.group(1)) if m else 0
 
 
 def load_ledger(path: Path) -> dict:
@@ -1080,7 +1195,37 @@ def load_ledger(path: Path) -> dict:
             for k in ("changes", "rules"):
                 if isinstance(raw.get(k), list):
                     led[k] = [x for x in raw[k] if isinstance(x, dict)]
+            led["rule_seq"] = int(_num(raw.get("rule_seq"), 0))
+    migrate_rules(led)
     return led
+
+
+def migrate_rules(led: dict) -> None:
+    """Rules before 0.2 had no id and no state: each gets the next id (R1, R2, ...) in its order, and the state
+    "confirmed", since only a confirmed note made a rule then. Ids are never reused: `rule_seq` remembers the
+    highest ever given. The same file always gets the same ids, so a read before the next write agrees with it."""
+    seq = max([led.get("rule_seq") or 0] + [rule_number(r.get("id")) for r in led["rules"]])
+    for r in led["rules"]:
+        if not rule_number(r.get("id")):
+            seq += 1
+            r["id"] = f"R{seq}"
+        if r.get("state") not in RULE_STATES:
+            r["state"] = "confirmed"
+            if r.get("at"):
+                r.setdefault("confirmed", r["at"])
+    led["rule_seq"] = seq
+
+
+def new_rule(ledger: dict, **fields) -> dict:
+    ledger["rule_seq"] = max([ledger.get("rule_seq") or 0] + [rule_number(r.get("id")) for r in ledger["rules"]]) + 1
+    rule = {"id": f"R{ledger['rule_seq']}", **fields}
+    ledger["rules"].append(rule)
+    return rule
+
+
+def find_rule(ledger: dict, rid: str) -> dict | None:
+    n = rule_number(rid)
+    return next((r for r in ledger["rules"] if n and rule_number(r.get("id")) == n), None)
 
 
 def update_feedback(path: Path, change, bump: bool = True):
@@ -1111,6 +1256,31 @@ def update_both(files: dict, change):
     return result
 
 
+def ledger_now(files: dict, rnd: str, save: bool = False) -> dict:
+    """The ledger with its note rules in step with feedback.json (a board from before 0.2 has fixed notes whose
+    --rule never became a rule). save=True writes it when that changed it; check reads only."""
+    if not files["feedback"].is_file():
+        return load_ledger(files["ledger"])
+    if not save:
+        ledger = load_ledger(files["ledger"])
+        try:
+            sync_rules(load_feedback(files["feedback"]), ledger, rnd)
+        except (OSError, ValueError):
+            pass
+        return ledger
+    with file_lock(files["feedback"]):
+        with file_lock(files["ledger"]):
+            fb = load_feedback(files["feedback"])
+            ledger = load_ledger(files["ledger"])
+            before = json.dumps(ledger, sort_keys=True)
+            sync_rules(fb, ledger, rnd)
+            if json.dumps(ledger, sort_keys=True) != before:
+                write_json(files["ledger"], ledger)
+                fb["rev"] += 1  # open pages show the rules
+                write_json(files["feedback"], fb)
+    return ledger
+
+
 def new_note(fb: dict, **fields) -> dict:
     """A new note with the next id. Ids are never reused: `seq` remembers the highest ever given, even after a
     round archived the note or the user deleted it; an uploads folder left by an older board is skipped too."""
@@ -1128,21 +1298,56 @@ def new_note(fb: dict, **fields) -> dict:
     return note
 
 
-def sync_rules(fb: dict, ledger: dict, rnd: str) -> list:
-    """Keep the standing rules in step with the notes still in feedback.json: a verified root has its rule, any
-    other root has none. Rules of notes a round already archived stay. Returns the rules added."""
+def note_rule_text(root: dict) -> str | None:
+    """The rule a root note carries: its `rule` (written with fix --rule, or with the note), else, once the user
+    confirmed it, the note's own text. None when it has none, or the agent dropped it."""
+    if root.get("rule_dropped"):
+        return None
+    if isinstance(root.get("rule"), str) and root["rule"].strip():
+        return one_line(root["rule"], 500)
+    if root.get("status") == "verified":
+        return one_line(root.get("text"), 500)
+    return None
+
+
+def sync_rules(fb: dict, ledger: dict, rnd: str, by: str | None = None) -> list:
+    """Keep the note rules in step with the notes still in feedback.json. A note with a `rule` has its standing
+    rule from the moment the rule is written: "pending" until the user confirms the note, then "confirmed"; a
+    reopen sends it back to pending (the fix was not right; the rule still holds). A confirmed note without a
+    `rule` makes a rule of its own text, which goes again if the note is reopened. Rules from a spec (no note)
+    and rules of notes a round already archived stay as they are. Returns the rules added."""
     roots = {r.get("id"): r for r, _ in threads(fb["notes"])}
-    kept = [r for r in ledger["rules"] if r.get("note") not in roots
-            or (roots[r.get("note")].get("status") == "verified")]
-    have = {r.get("note") for r in kept}
+    kept, have = [], set()
+    for r in ledger["rules"]:
+        nid = r.get("note")
+        if not nid or nid not in roots:
+            kept.append(r)
+            continue
+        text = note_rule_text(roots[nid])
+        if text is None or nid in have:
+            continue
+        have.add(nid)
+        verified = roots[nid].get("status") == "verified"
+        r.update(text=text, state="confirmed" if verified else "pending", targets=rule_targets(roots[nid], ledger))
+        if verified:
+            r.setdefault("confirmed", now())
+        else:
+            r.pop("confirmed", None)
+        kept.append(r)
+    ledger["rules"] = kept
     added = []
     for nid, root in roots.items():
-        if root.get("status") == "verified" and nid not in have:
-            rule = {"note": nid, "text": one_line(root.get("rule") or root.get("text"), 500), "round": rnd,
-                    "targets": rule_targets(root, ledger), "at": now()}
-            kept.append(rule)
-            added.append(rule)
-    ledger["rules"] = kept
+        text = note_rule_text(root)
+        if nid in have or text is None:
+            continue
+        verified = root.get("status") == "verified"
+        rule = new_rule(ledger, text=text, state="confirmed" if verified else "pending", note=nid, round=rnd,
+                        targets=rule_targets(root, ledger), at=now())
+        if by:
+            rule["by"] = by
+        if verified:
+            rule["confirmed"] = rule["at"]
+        added.append(rule)
     return added
 
 
@@ -1722,6 +1927,8 @@ def message_view(clock: Clock, data: dict, base: Path, m: dict, root: bool) -> d
            "where": note_where(clock, data, m) if (root or m.get("t") is not None) else ""}
     if m.get("change"):
         out["change"] = m["change"]
+    if m.get("source"):
+        out["source"] = m["source"]
     atts = describe_atts(base, m.get("attachments"))
     if atts:
         out["attachments"] = atts
@@ -1794,6 +2001,7 @@ def summarize(data: dict, fb: dict, rnd: str | None = None, base: Path | None = 
         if sid not in known:
             out["shots"].setdefault("removed", []).append(f"{sid}={(p or {}).get('status')}")
     ts = []
+    rule_of = {r.get("note"): r for r in (ledger or {}).get("rules") or [] if r.get("note")}
     for root, msgs in threads(fb.get("notes") or []):
         target = root.get("target") or {"kind": "general"}
         last = msgs[-1]
@@ -1803,6 +2011,7 @@ def summarize(data: dict, fb: dict, rnd: str | None = None, base: Path | None = 
              "t": root.get("t"), "t2": root.get("t2"), "frame": root.get("frame"), "frame2": root.get("frame2"),
              "region": root.get("region"), "shot": root.get("shot"), "version": version_info(data, root),
              "rule": root.get("rule"), "history": root.get("history") or [],
+             "standing_rule": rule_of.get(root.get("id")), "source": root.get("source"),
              "carried": root.get("round") != rnd,
              "needs_reply": last.get("by") == "user" and status != "verified",
              "messages": [message_view(clock, data, base, m, m is root) for m in msgs]}
@@ -1829,7 +2038,17 @@ def describe_change(c: dict) -> str:
 def describe_rule(r: dict) -> str:
     tg = ", ".join(f"{t.get('kind')} {t.get('id')}" if t.get("id") else str(t.get("kind"))
                    for t in r.get("targets") or [] if isinstance(t, dict))
-    return f"{r.get('note')}" + (f" on {tg}" if tg else "") + f" (since {r.get('round')}): {one_line(r.get('text'), 300)}"
+    state = r.get("state") or "confirmed"
+    origin = f"from {r['note']}" if r.get("note") else "from a spec"
+    if state == "pending":
+        state += " until the user confirms " + (r["note"] if r.get("note") else "it")
+    return (f"{r.get('id')} [{state}] {origin}" + (f" on {tg}" if tg else " on the whole film")
+            + f" (since {r.get('round')}): {one_line(r.get('text'), 300)}")
+
+
+def rule_counts(rules: list) -> str:
+    pending = sum(1 for r in rules if r.get("state") == "pending")
+    return f"{len(rules)}" + (f", {pending} pending" if pending else "")
 
 
 def print_atts(atts: list, indent: str) -> None:
@@ -1929,7 +2148,8 @@ def print_summary(s: dict, board: Path) -> None:
         print(f"\nNeeds you: {ids}. Record a change with: board.py fix {board} <ids> \"what changed\"; answer or "
               f"decline with: board.py reply {board} <id> \"...\" --status answered|wontdo")
     if s.get("rules"):
-        print("\nStanding rules (confirmed notes; keep them true, check re-lists them when their shots change):")
+        print(f"\nStanding rules ({rule_counts(s['rules'])}; keep every one true, pending ones too; check re-lists "
+              "them when their shots change):")
         for r in s["rules"]:
             print(f"  {describe_rule(r)}")
     if s.get("changes"):
@@ -1948,8 +2168,11 @@ def print_thread(t: dict, new_ids: set | None = None) -> None:
     print(f"  {head['id']}" + (f" @ {t['where']}" if t["where"] else "") + f"  [{', '.join(flags)}]")
     if t.get("version"):
         print(f"    {t['version']['text']}")
-    if t.get("rule"):
-        print(f"    {'standing rule' if t['status'] == 'verified' else 'rule once confirmed'}: {t['rule']}")
+    rule = t.get("standing_rule")
+    if rule:
+        print(f"    standing rule {rule.get('id')} ({rule.get('state')}): {one_line(rule.get('text'), 300)}")
+    elif t.get("rule"):
+        print(f"    rule: {t['rule']}")
     hist = [h for h in t.get("history") or [] if isinstance(h, dict)]
     if hist:
         print("    history: " + " -> ".join(
@@ -1958,6 +2181,8 @@ def print_thread(t: dict, new_ids: set | None = None) -> None:
     for i, m in enumerate(t["messages"]):
         mark = " (new)" if new_ids and m["id"] in new_ids else ""
         who = ("user" + (f" {m['who']}" if m.get("who") else "")) if m.get("by") == "user" else (m.get("by") or "agent")
+        if m.get("source") == "chat":
+            who += " (in the chat)"
         text = (m.get("text") or "").replace("\n", "\n      ")
         lead = "    " if i == 0 else "    > "
         ind = "      " if i == 0 else "        "
@@ -2004,7 +2229,7 @@ def cmd_read(a) -> int:
     data = load_board(board)
     files = board_files(board)
     current = data.get("round") or "r1"
-    ledger = load_ledger(files["ledger"])
+    ledger = ledger_now(files, current, save=True)
     if a.round and a.round != current:
         arch = next((r for r in read_archive(files["base"]) if r["round"] == a.round), None)
         if not arch:
@@ -2033,6 +2258,8 @@ def cmd_wait(a) -> int:
     board = Path(a.board).resolve()
     data = load_checked(board)
     files = board_files(board)
+    for w in owner_warnings(files, a.name):
+        print(f"warning: {w}", flush=True)
     deadline = time.time() + a.timeout if a.timeout > 0 else None
     # by default the user's notes and picks gather on the board and come to you together when they press
     # I'm done; --each returns on every new note, pick, confirm or reopen (reading along, when they ask for it)
@@ -2069,7 +2296,7 @@ def cmd_wait(a) -> int:
 
 
 def print_news(board: Path, data: dict, fb: dict, found: dict) -> None:
-    s = summarize(data, fb, base=board.parent)
+    s = summarize(data, fb, base=board.parent, ledger=load_ledger(board.parent / "ledger.json"))
     new_ids = {n["id"] for n in found["notes"]}
     status_roots = {root.get("id") for root, _ in found["status"]}
     touched = [t for t in s["threads"] if t["id"] in status_roots or any(m["id"] in new_ids for m in t["messages"])]
@@ -2159,9 +2386,47 @@ def agent_seen(fb: dict, name: str, ids: list) -> None:
     """The agent's own replies are not news to it."""
     seen = ((fb.get("agent") or {}).get("seen") or {})
     beat(fb, "working", name)
-    if seen:
-        seen.setdefault("notes", []).extend(ids)
-        fb["agent"]["seen"] = seen
+    seen.setdefault("notes", []).extend(ids)  # an empty `seen` means everything is new; these ids are not
+    fb["agent"]["seen"] = seen
+
+
+def cmd_note(a) -> int:
+    """A note the user wrote in the chat, put on the board as theirs: it threads, gets fixed, carries rules and
+    shows on the page like any note; wait does not report it, since the agent already has it."""
+    board = Path(a.board).resolve()
+    data = load_board(board)
+    files = board_files(board)
+    base = files["base"]
+    text = text_arg(a, "note")
+    srcs = attach_sources(a.attach)
+    rnd = data.get("round") or "r1"
+    target = parse_target(data, a.target or "general", load_ledger(files["ledger"]))
+    fields = {"by": "user", "source": "chat", "text": text[:MAX_TEXT], "round": rnd, "target": target}
+    if a.who:
+        fields["who"] = one_line(a.who, 60)
+    if a.quote:
+        fields["anchor"] = {"type": "text", "quote": one_line(a.quote, 1000)}
+    if a.rule:
+        fields["rule"] = one_line(a.rule, 500)
+    enrich_root(fields, data)
+
+    def change(fb, ledger):
+        note = new_note(fb, _base=base, **fields)
+        if srcs:
+            note["attachments"] = copy_attachments(base, srcs, f"uploads/{note['id']}")
+            note["text"] = with_tokens(note["text"], note["attachments"])
+        name = a.name or (fb.get("agent") or {}).get("name") or "Claude"
+        rules = sync_rules(fb, ledger, rnd, by=name) if a.rule else []
+        agent_seen(fb, name, [note["id"]])
+        return note, rules
+
+    note, rules = update_both(files, change)
+    print(f"recorded the user's note {note['id']} ({target_label(data, target, note)}, from the chat)"
+          + (f"; attached {', '.join(x['path'] for x in note.get('attachments') or [])}" if note.get("attachments") else "")
+          + (f"; standing rule {rules[0]['id']} (pending until the user confirms {note['id']})" if rules else "")
+          + f". It is open: answer it with board.py fix {board} {note['id']} \"<what changed>\" (or reply), as any "
+          "note; wait will not report it as new")
+    return 0
 
 
 def cmd_reply(a) -> int:
@@ -2301,19 +2566,23 @@ def cmd_fix(a) -> int:
                 note["text"] = with_tokens(note["text"], note["attachments"])
             if a.rule:
                 r["rule"] = one_line(a.rule, 500)
+                r.pop("rule_dropped", None)
             set_status(r, "fixed", name, rnd, change=cid, reply=note["id"])
             replies.append(note)
+        sync_rules(fb, ledger, rnd, by=name)  # a --rule holds from now on, pending until the user confirms
+        rules = [x for x in ledger["rules"] if x.get("note") in {r["id"] for r in roots}] if a.rule else []
         agent_seen(fb, name, [n["id"] for n in replies])
-        return entry, replies
+        return entry, replies, rules
 
-    entry, replies = update_both(files, change)
+    entry, replies, rules = update_both(files, change)
     for w in warnings:
         print(f"warning: {w}")
     tg = ", ".join(t.get("id", t["kind"]) + (f" v{t['v']}" if t.get("v") is not None else "") for t in entry["targets"])
     print(f"{entry['id']}: {', '.join(entry['notes'])} fixed" + (f" on {tg}" if tg else "") + "; replies "
           + ", ".join(f"{n['id']} under {n['parent']}" for n in replies)
           + (f"; evidence {', '.join(entry['evidence'])}" if entry["evidence"] else "")
-          + (f"; rule once confirmed: {one_line(a.rule, 120)}" if a.rule else "")
+          + (f"; standing rule {', '.join(r['id'] for r in rules)} ({rules[0]['state']}, holds from now on): "
+             f"{one_line(a.rule, 120)}" if rules else "")
           + ". The user confirms or reopens each note on the board.")
     return 0
 
@@ -2321,7 +2590,7 @@ def cmd_fix(a) -> int:
 def cmd_ledger(a) -> int:
     board = Path(a.board).resolve()
     files = board_files(board)
-    ledger = load_ledger(files["ledger"])
+    ledger = ledger_now(files, load_board(board).get("round") or "r1", save=True)
     if a.json:
         print(json.dumps(ledger, ensure_ascii=False, indent=2))
         return 0
@@ -2337,9 +2606,266 @@ def cmd_ledger(a) -> int:
         for c in ledger["changes"]:
             if c.get("round") == rn:
                 print(f"  {describe_change(c)}")
-    print(f"\nStanding rules ({len(ledger['rules'])}):" if ledger["rules"] else "\nNo standing rules yet.")
+    print(f"\nStanding rules ({rule_counts(ledger['rules'])}; every one holds, pending ones too):" if ledger["rules"]
+          else "\nNo standing rules yet (fix --rule, or board.py rule for a spec, adds one at once).")
     for r in ledger["rules"]:
         print(f"  {describe_rule(r)}")
+    return 0
+
+
+def parse_target(data: dict, spec: str, ledger: dict | None = None) -> dict:
+    """KIND[:ID] from the command line as a note target: shot:S04a, scene:sc2, decision:d-end, brief, general;
+    a demo is demo:A (the newest round) or demo:r1:A."""
+    kind, _, tid = str(spec or "").strip().partition(":")
+    target = {"kind": kind}
+    if tid:
+        if kind == "demo" and ":" in tid:
+            target["round"], _, tid = tid.partition(":")
+        target["id"] = tid
+    found = valid_target(data, target, ledger)
+    if found is None:
+        sys.exit(f"error: no target {spec!r} on the board; use KIND[:ID] with KIND one of {', '.join(NOTE_KINDS)} "
+                 "(brief, timing and general take no id), such as shot:S04a or demo:r1:A")
+    return found
+
+
+def cmd_rule(a) -> int:
+    board = Path(a.board).resolve()
+    data = load_board(board)
+    files = board_files(board)
+    rnd = data.get("round") or "r1"
+    if not a.text and not a.drop and not a.confirm:
+        ledger = ledger_now(files, rnd, save=True)
+        print(f"Standing rules ({rule_counts(ledger['rules'])}):" if ledger["rules"] else "No standing rules yet.")
+        for r in ledger["rules"]:
+            print(f"  {describe_rule(r)}")
+        return 0
+    if sum(bool(x) for x in (a.text, a.drop, a.confirm)) > 1:
+        sys.exit("error: give the rule's text, or --drop ID, or --confirm ID, one at a time")
+    targets = []
+    for spec in [x for t in a.targets or [] for x in t.split(",") if x.strip()]:
+        t = parse_target(data, spec, load_ledger(files["ledger"]))
+        if t.get("kind") in ("general", "brief"):  # the whole film: no narrower target
+            continue
+        if t not in targets:
+            targets.append(t)
+
+    def change(fb, ledger):
+        rid = a.drop or a.confirm
+        if rid:
+            rule = find_rule(ledger, rid)
+            if rule is None:
+                raise SystemExit(f"error: no rule {rid}; the rules are: "
+                                 + (", ".join(r["id"] for r in ledger["rules"]) or "none"))
+            if a.confirm:
+                if rule.get("note"):
+                    raise SystemExit(f"error: {rule['id']} comes from note {rule['note']}; it is confirmed when the "
+                                     "user confirms that note on the board")
+                rule.update(state="confirmed", confirmed=now())
+                return "confirmed", rule
+            ledger["rules"].remove(rule)
+            root = thread_root(fb["notes"], rule.get("note")) if rule.get("note") else None
+            if root is not None:  # the note stays; it no longer makes a rule
+                root.pop("rule", None)
+                root["rule_dropped"] = True
+            return "dropped", rule
+        name = a.name or (fb.get("agent") or {}).get("name") or "Claude"
+        text = one_line(a.text, 500)
+        rule = new_rule(ledger, text=text, state="confirmed" if a.confirmed else "pending", round=rnd,
+                        targets=targets, at=now(), by=name)
+        if a.confirmed:
+            rule["confirmed"] = rule["at"]
+        return "added", rule
+
+    what, rule = update_both(files, change)
+    if what == "dropped":
+        print(f"dropped {rule['id']}: {one_line(rule.get('text'), 160)}"
+              + (f" (note {rule['note']} stays, without a rule)" if rule.get("note") else ""))
+    elif what == "confirmed":
+        print(f"{rule['id']} is confirmed: {one_line(rule.get('text'), 160)}")
+    else:
+        print(f"added standing rule {describe_rule(rule)}. It holds from now on: read, ledger and handoff list it, "
+              f"and check re-lists it when its shots change" + ("" if a.confirmed else
+              "; it shows as pending until you mark it confirmed (board.py rule ... --confirm "
+              f"{rule['id']}) when the user agrees"))
+    return 0
+
+
+# ---------------------------------------------------------------- hand-off
+
+NEXT_STEPS = "## Next steps\n\n(The agent writing this hand-off fills this in: what it was doing, what comes next.)\n"
+
+
+def latest_picks(base: Path, fb: dict) -> dict:
+    """Every pick that still stands: the archived rounds' picks, oldest first, then this round's on top."""
+    out = {k: {} for k in PICK_KINDS}
+    for r in read_archive(base):
+        try:
+            doc = read_json(r["path"])
+        except (OSError, ValueError):
+            continue
+        for k in PICK_KINDS:
+            for key, p in ((doc.get("picks") or {}).get(k) or {}).items() if isinstance(doc, dict) else []:
+                if isinstance(p, dict):
+                    out[k][key] = dict(p, round=p.get("round") or r["round"])
+    for k in PICK_KINDS:
+        out[k].update({key: p for key, p in (fb["picks"].get(k) or {}).items() if isinstance(p, dict)})
+    return out
+
+
+def handoff_text(board: Path, data: dict, files: dict) -> str:
+    base = files["base"]
+    rnd = data.get("round") or "r1"
+    ledger = ledger_now(files, rnd, save=True)
+    fb = load_feedback(files["feedback"])
+    script = Path(__file__).resolve()
+    arch = read_archive(base)
+    own = read_owner(files)
+    L = [f"# Hand-off: {data.get('title') or board.parent.name}", "",
+         f"Written {now()} by board.py handoff from the board's own files; regenerate it rather than edit it "
+         f"(only Next steps is kept). Round **{rnd}**"
+         + (f" (archived: {', '.join(r['round'] for r in arch)})" if arch else "")
+         + (f". Owner: **{own['name']}** since {own.get('at')}" if own else ". Owner: not recorded") + ".", ""]
+    b = data.get("brief") or {}
+    fmt = b.get("format") or {}
+    L.append("## Brief")
+    for label, val in (("Purpose", b.get("purpose")), ("Audience", b.get("audience")),
+                       ("Length", f"{_num(b.get('length')):.1f} s" if b.get("length") else None),
+                       ("Format", f"{fmt.get('w')}x{fmt.get('h')}, {fmt.get('fps')} fps" if fmt.get("w") else None),
+                       ("Tone", b.get("tone")), ("Must", "; ".join(map(str, b.get("must") or []))),
+                       ("Avoid", "; ".join(map(str, b.get("avoid") or []))),
+                       ("Logline", (data.get("treatment") or {}).get("logline"))):
+        if val:
+            L.append(f"- {label}: {one_line(val, 220)}")
+    picks = latest_picks(base, fb)
+    L += ["", "## Picks and decisions"]
+    n0 = len(L)
+    for r in data.get("demos") or []:
+        p = picks["demos"].get(r.get("round"))
+        if p:
+            it = demo_item(data, r.get("round"), p.get("choice"))
+            L.append(f"- Demo pick, round {r.get('round')}: " + (f"MIX: {one_line(p.get('mix'), 160)}" if p.get("choice") == "mix"
+                     else f"{p.get('choice')} {(it or {}).get('name') or ''}".rstrip())
+                     + (f" (note: {one_line(p.get('note'), 120)})" if p.get("note") else ""))
+    for d in data.get("decisions") or []:
+        p = picks["decisions"].get(d.get("id")) or {}
+        opt = next((o for o in d.get("options") or [] if o.get("id") == p.get("choice")), None)
+        ans = (f"OTHER: {one_line(p.get('other'), 140)}" if p.get("choice") == "other" else
+               f"{p.get('choice')} \"{(opt or {}).get('label') or ''}\"" if p.get("choice") else "OPEN, not answered yet")
+        L.append(f"- Decision {d.get('id')} {one_line(d.get('title'), 80)}: {ans}"
+                 + (f" (picked in {p['round']})" if p.get("round") and p.get("round") != rnd else ""))
+    loved = [k for k, p in picks["styles"].items() if p.get("choice") == "love"]
+    if loved:
+        L.append(f"- Styles loved: {', '.join(loved)}")
+    for k, p in picks["tweaks"].items():
+        L.append(f"- Saved live settings {k}: {tweak_view(data, k, p)['words']}")
+    shots = fb["picks"].get("shots") or {}
+    if shots:
+        ok = sorted(s for s, p in shots.items() if (p or {}).get("status") == "ok")
+        ch = sorted(s for s, p in shots.items() if (p or {}).get("status") == "change")
+        L.append(f"- Shots this round: {len(ok)} OK, {len(ch)} to change" + (f" ({', '.join(ch)})" if ch else ""))
+    if len(L) == n0:
+        L.append("- none yet")
+    L += ["", f"## Standing rules ({rule_counts(ledger['rules'])})", ""]
+    L += [f"- {describe_rule(r)}" for r in ledger["rules"]] or ["- none yet"]
+    L += ["", "Every rule holds, pending ones too. Add one from a spec with `board.py rule`; `check` re-lists a "
+          "rule when its shots change."]
+    s = summarize(data, fb, rnd, base, show_all=True, ledger=ledger)
+    groups = (("Needs the agent", lambda t: t["status"] in NEEDS_AGENT or t["needs_reply"]),
+              ("Waits on the user", lambda t: t["status"] in WAITS_USER and not t["needs_reply"]))
+    L += ["", "## Open threads"]
+    for title, pick in groups:
+        ts = [t for t in s["threads"] if pick(t)]
+        L += ["", f"{title} ({len(ts)}):"]
+        for t in ts[:15]:
+            head = t["messages"][0]
+            last = t["messages"][-1]
+            L.append(f"- {t['id']} [{t['status']}] {t['label']}: {one_line(head.get('text'), 140)}"
+                     + (f" (last: {last.get('by')}, {last.get('id')})" if last is not head else "")
+                     + (" (from the chat)" if t.get("source") == "chat" else ""))
+        if len(ts) > 15:
+            L.append(f"- … {len(ts) - 15} more: board.py read {board} --all")
+        if not ts:
+            L.append("- none")
+    closed = sum(1 for t in s["threads"] if t["status"] == "verified")
+    if closed:
+        L.append(f"\nConfirmed and closed this round: {closed}.")
+    L += ["", "## Latest changes"]
+    L += [f"- {describe_change(c)}" for c in ledger["changes"][-8:]] or ["- none yet"]
+    if len(ledger["changes"]) > 8:
+        L.append(f"- ({len(ledger['changes']) - 8} earlier: board.py ledger {board})")
+    tm = data.get("timing") or {}
+    L += ["", "## Files", "", f"- Board folder: `{base}`",
+          "- `board.json` (the agent's), `feedback.json` (the page's), `ledger.json` (changes and rules)"
+          + (", `context.md`" if (base / "context.md").is_file() else "")]
+    grid = (f", {_num(tm.get('bpm')):g} BPM, first downbeat {_num(tm.get('offset')):.3f} s, "
+            f"{int(_num(tm.get('beatsPerBar'), 4) or 4)}/bar (bar 1 beat 1 = the first downbeat)" if tm.get("bpm") else "")
+    L.append(f"- Timing source: board.json `timing` ({tm.get('source') or '?'}, {_num(tm.get('duration')):.2f} s{grid}); "
+             "pass `--timing board.json` to the media scripts")
+    for w in timing_warnings(data, base):
+        L.append(f"  - WARNING: {w}")
+    if tm.get("audio"):
+        L.append(f"- Audio: `{tm['audio']}`")
+    frames = [sh.get("frame") for _, sh in all_shots(data) if sh.get("frame")]
+    if frames:
+        dirs = sorted({str(Path(f).parent.as_posix()) for f in frames})
+        L.append(f"- Frames: {len(frames)} of {len(all_shots(data))} shots, in {', '.join(f'`{d}/`' for d in dirs)}")
+    clock = Clock(data)
+    for r in data.get("demos") or []:
+        items = ", ".join(f"{i.get('id')} `{i.get('live') or i.get('video') or i.get('poster') or '-'}`"
+                          for i in r.get("items") or [] if isinstance(i, dict))
+        sl = r.get("slice") if isinstance(r.get("slice"), dict) else {}
+        span = clock.bars(_num(sl.get("from")), _num(sl.get("to"))) if sl and clock.bpm else None
+        L.append(f"- Demos {r.get('round')}: {items}" + (f" (slice {_num(sl.get('from')):.2f}–{_num(sl.get('to')):.2f} s"
+                 + (f", bars {span[0]}–{span[1]}" if span else "") + ")" if sl else ""))
+    if data.get("cuts"):
+        L.append("- Cuts: " + ", ".join(f"{c.get('id')} `{c.get('video')}`" for c in data["cuts"] if isinstance(c, dict)))
+    if arch:
+        L.append(f"- Archived rounds: {', '.join(r['file'] for r in arch)}")
+    info = running(files)
+    key = read_key(files)
+    L += ["", "## Server", ""]
+    if info:
+        L.append(f"- Running at http://127.0.0.1:{info['port']}/ (pid {info['pid']}). The full address with its key: "
+                 f"`board.py serve` prints it again without restarting anything.")
+    else:
+        L.append("- Not running." + (f" `serve` starts it again on port {key['port']} with the same key, so the "
+                                     "link the user has keeps working (unless that port is taken)." if key.get("port") else ""))
+    py = "python " + str(script)
+    L += ["", "## Resume", "", "```text",
+          f"{py} handoff \"{board}\" --owner <your session name>   # take the folder over",
+          f"{py} serve \"{board}\"", f"{py} read \"{board}\"",
+          f"{py} wait \"{board}\" --name <your session name>", "```", ""]
+    return "\n".join(L)
+
+
+def cmd_handoff(a) -> int:
+    board = Path(a.board).resolve()
+    data = load_board(board)
+    files = board_files(board)
+    if a.owner is not None:
+        name = one_line(a.owner, 60)
+        if name:
+            write_json(files["owner"], {"name": name, "at": now()})
+            update_feedback(files["feedback"], lambda fb: beat(fb, "working", name), bump=False)
+        elif files["owner"].is_file():
+            files["owner"].unlink()
+    out = None if a.out == "-" else (Path(a.out).resolve() if a.out else files["handoff"])
+    nxt = NEXT_STEPS
+    if out and out.is_file():  # keep what the last agent wrote under Next steps
+        old = out.read_text(encoding="utf-8", errors="replace")
+        i = old.find("## Next steps")
+        if i >= 0:
+            nxt = old[i:].rstrip() + "\n"
+    text = handoff_text(board, data, files) + "\n" + nxt
+    if out is None:
+        print(text)
+        return 0
+    out.write_text(text, encoding="utf-8")
+    own = read_owner(files)
+    print(f"wrote {out} ({text.count(chr(10))} lines)" + (f"; the board folder is owned by {own['name']}" if own else "")
+          + ". Fill in its Next steps section before you stop; the next agent reads it first and takes over with "
+          f"board.py handoff {board} --owner <its name>")
     return 0
 
 
@@ -3407,14 +3933,52 @@ def running(files: dict) -> dict | None:
     return info if live and live.get("pid") == info.get("pid") else None
 
 
-def serve_foreground(board: Path, files: dict, port: int) -> int:
+def read_key(files: dict) -> dict:
+    """server.key: the page key and port of this board's last server, so a restart keeps the same address."""
+    try:
+        k = read_json(files["key"])
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(k, dict):
+        return {}
+    out = {}
+    if isinstance(k.get("token"), str) and re.match(r"^[A-Za-z0-9_-]{16,}$", k["token"]):
+        out["token"] = k["token"]
+    if isinstance(k.get("port"), int) and 0 < k["port"] < 65536:
+        out["port"] = k["port"]
+    return out
+
+
+def write_key(files: dict, key: dict) -> None:
+    write_json(files["key"], key)
+    try:
+        os.chmod(files["key"], 0o600)  # only this user reads it (Windows keeps the folder's own permissions)
+    except OSError:
+        pass
+    gi = files["base"] / ".gitignore"  # a board made before 0.2 does not list it yet
+    try:
+        if gi.is_file() and "server.key" not in gi.read_text(encoding="utf-8").split():
+            with open(gi, "a", encoding="utf-8") as f:
+                f.write("server.key\nowner.json\n")
+    except OSError:
+        pass
+
+
+def serve_foreground(board: Path, files: dict, port: int | None) -> int:
     if files["feedback"].is_file():
         try:
             load_feedback(files["feedback"])
         except ValueError as e:
             sys.exit(f"error: {files['feedback']} is not valid JSON ({e}); fix it or move it away first, so no "
                      "feedback is lost")
-    token = secrets.token_urlsafe(18)
+        try:  # a board from before 0.2: its fixed notes' --rule become pending rules now, so the page shows them
+            ledger_now(files, (read_json(board) or {}).get("round") or "r1", save=True)
+        except (OSError, ValueError, AttributeError, TimeoutError):
+            pass
+    key = read_key(files)
+    token = key.get("token") or secrets.token_urlsafe(18)  # the same key as last time, so open pages keep working
+    if port is None:
+        port = key.get("port") or DEFAULT_PORT
     Handler.ctx = {"board": board, "files": files, "token": token, "live_key": secrets.token_urlsafe(12)}
     gone = clean_pending(files["base"], PENDING_AGE)
     if gone:
@@ -3426,6 +3990,7 @@ def serve_foreground(board: Path, files: dict, port: int) -> int:
     actual = httpd.server_address[1]
     url = f"http://127.0.0.1:{actual}/#token={token}"
     info = {"url": url, "port": actual, "pid": os.getpid(), "board": str(board), "started": now()}
+    write_key(files, {"token": token, "port": actual, "at": now()})
     write_json(files["server"], info)
     print(f"serving {url}  (feedback: {files['feedback']})", flush=True)
     try:
@@ -3447,20 +4012,29 @@ def cmd_serve(a) -> int:
     data = load_checked(board)
     files = board_files(board)
     _, warnings = check(data, files["base"])
+    warnings += owner_warnings(files, a.name)
     for w in warnings:
         print(f"warning: {w}")
     if a.foreground:
         return serve_foreground(board, files, a.port)
     info = running(files)
     if info:
-        print(f"already running: {info['url']}  (pid {info['pid']}; reloading the page shows the current board.json)")
+        print(f"already running: {info['url']}  (pid {info['pid']}; the address is unchanged; reloading the page "
+              "shows the current board.json)")
         if a.open:
             import webbrowser
             webbrowser.open(info["url"])
         return 0
-    if files["server"].is_file():
+    before = None
+    if files["server"].is_file():  # a server was started and never stopped: it died, or the computer restarted
+        try:
+            before = read_json(files["server"])
+        except (OSError, ValueError):
+            before = {}
         files["server"].unlink()
-    cmd = [sys.executable, str(Path(__file__).resolve()), "serve", str(board), "--foreground", "--port", str(a.port)]
+    key = read_key(files)
+    port = a.port if a.port is not None else key.get("port") or DEFAULT_PORT
+    cmd = [sys.executable, str(Path(__file__).resolve()), "serve", str(board), "--foreground", "--port", str(port)]
     log = open(files["log"], "ab")
     kw = {"stdin": subprocess.DEVNULL, "stdout": log, "stderr": log, "cwd": str(files["base"]), "close_fds": True}
     if os.name == "nt":
@@ -3478,9 +4052,22 @@ def cmd_serve(a) -> int:
             break
         info = running(files)
         if info:
+            last = (f"http://127.0.0.1:{key['port']}/#token={key['token']}" if key.get("port") and key.get("token")
+                    else None)
+            if before is not None:
+                print(f"The board's previous server (pid {before.get('pid', '?')}, port {before.get('port', '?')}) "
+                      "is gone: it stopped, or the computer restarted. Started it again.")
             print(f"serving {info['url']}  (pid {info['pid']}; feedback: {files['feedback']})")
-            print("Give the user this address as it is: the part after # is the key that lets the page save. "
-                  f"Reloading shows edits to board.json. Stop with: board.py stop {board}")
+            if last and info["url"] == last:
+                print("The address is unchanged: a page the user still has open reconnects by itself (or on "
+                      f"reload), and the link they have still works. Stop with: board.py stop {board}")
+            else:
+                why = ""
+                if last:
+                    why = (f"The address changed: port {port} was taken, so the board is on port {info['port']} now. "
+                           if info["port"] != port else f"The address changed: --port {port} was asked for. ")
+                print(why + "Give the user this address as it is: the part after # is the key that lets the page "
+                      f"save. Reloading shows edits to board.json. Stop with: board.py stop {board}")
             if a.open:
                 import webbrowser
                 webbrowser.open(info["url"])
@@ -3528,6 +4115,8 @@ feedback.json.bak
 uploads/
 server.json
 server.log
+server.key
+owner.json
 board.html
 archive/
 cuts/
@@ -3734,18 +4323,25 @@ def make_video(ffmpeg: str, out: Path, style: str, audio: Path, start: float, le
     cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-f", "image2pipe", "-c:v", "bmp", "-framerate", str(fps),
            "-i", "-", "-ss", f"{start:.3f}", "-t", f"{length:.3f}", "-i", str(audio),
            "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast", "-crf", "26",
-           "-c:a", "aac", "-b:a", "96k", "-shortest", str(out)]
+           "-c:a", "aac", "-b:a", "96k", "-ar", "48000", "-shortest", str(out)]
+    p = None
     try:
-        p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
-        for rgb in example_frames(style, w, h, fps, frames, bpm, start):
-            p.stdin.write(bmp(w, h, rgb))
-        p.stdin.close()
-        err = p.stderr.read().decode("utf-8", "replace")
-        if p.wait() != 0:
+        # stderr to a temporary file, not a pipe: a chatty ffmpeg can never block on a full pipe
+        with tempfile.TemporaryFile() as errf:
+            p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=errf)
+            for rgb in example_frames(style, w, h, fps, frames, bpm, start):
+                p.stdin.write(bmp(w, h, rgb))
+            p.stdin.close()
+            code = p.wait(timeout=120)
+            errf.seek(0)
+            err = errf.read().decode("utf-8", "replace")
+        if code != 0:
             print(f"note: ffmpeg could not make {out.name}: {err.strip()[:300]}", file=sys.stderr)
             return False
         return True
-    except (OSError, BrokenPipeError) as e:
+    except (OSError, subprocess.TimeoutExpired) as e:
+        if p is not None and p.poll() is None:
+            p.kill()  # never leave a stalled ffmpeg behind holding our output pipe
         print(f"note: ffmpeg could not make {out.name}: {e}", file=sys.stderr)
         return False
 
@@ -3783,8 +4379,8 @@ def cmd_example(a) -> int:
     print(f"wrote the example board to {dest}: a {duration:.1f} s click track at {bpm:g} BPM, a treatment, storyboard "
           "frames, demo posters and contact sheets, an inspiration list from the style catalogue, a decision with a "
           "figure, a cost gate (a paid voice), and sample notes: one fixed (with its "
-          "ledger entry), one open with a drawing, quoted words and an attached image, one confirmed as a "
-          "standing rule")
+          "ledger entry and a pending standing rule), one open with a drawing, quoted words and an attached image, "
+          "one confirmed as a standing rule; and a standing rule from a spec")
     if made:
         print(f"made test videos with {ffmpeg}: {', '.join(made)}")
     else:
@@ -3811,9 +4407,12 @@ def main() -> int:
     n.add_argument("--root", default=".", help="the project folder (default: the current folder)")
     c = sub.add_parser("check", help="validate board.json and every path; compare with the last round")
     c.add_argument("board")
+    c.add_argument("--name", help="your session name: warns when another session owns the board folder")
     s = sub.add_parser("serve", help="serve the page on 127.0.0.1 in the background")
     s.add_argument("board")
-    s.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"port to try first (default {DEFAULT_PORT})")
+    s.add_argument("--port", type=int, default=None, help="port to try first (default: the board's last port, "
+                   f"else {DEFAULT_PORT})")
+    s.add_argument("--name", help="your session name: warns when another session owns the board folder")
     s.add_argument("--open", action="store_true", help="open the page in the default browser")
     s.add_argument("--foreground", action="store_true", help="run in this process until stopped")
     w = sub.add_parser("wait", help="block until the user presses I'm done, then print everything new; "
@@ -3842,9 +4441,37 @@ def main() -> int:
     fx.add_argument("--shots", help="the shots changed, comma-separated (default: the notes' shots); the "
                     "ledger records their current v, so bump v in board.json first")
     fx.add_argument("--evidence", nargs="+", metavar="FILE", help="files in the board folder that show the change")
-    fx.add_argument("--rule", help="what the note becomes once the user confirms it: a standing rule")
+    fx.add_argument("--rule", help="the standing rule this fix sets: it holds at once, pending until the user "
+                    "confirms the note")
     fx.add_argument("--attach", nargs="+", metavar="FILE", help="files to attach to each reply (before/after)")
     fx.add_argument("--name", help="your name on the page, such as Claude")
+    nt = sub.add_parser("note", help="record a note the user wrote in the chat on the board, as theirs (it threads, "
+                        "gets fixed and carries rules like a board note; wait does not report it)")
+    nt.add_argument("board")
+    nt.add_argument("text", nargs="?", help="the user's words; - or nothing reads them from stdin")
+    nt.add_argument("--file", help="read the text from this file")
+    nt.add_argument("--target", help="KIND[:ID], such as shot:S04a, scene:sc2, demo:r1:A, decision:d-end, brief "
+                    "(default: general, the whole film)")
+    nt.add_argument("--quote", help="the words on the board the note is about")
+    nt.add_argument("--rule", help="a standing rule the note sets: it holds at once, pending until the user confirms")
+    nt.add_argument("--attach", nargs="+", metavar="FILE", help="files the user gave with it")
+    nt.add_argument("--who", help="the reviewer's name")
+    nt.add_argument("--name", help="your name on the page, such as Claude")
+    ru = sub.add_parser("rule", help="add a standing rule from a spec (it holds at once), --drop or --confirm one, "
+                        "or list them")
+    ru.add_argument("board")
+    ru.add_argument("text", nargs="?", help="the rule, such as \"The hood is a hood, not a hat\"")
+    ru.add_argument("--targets", nargs="+", metavar="KIND[:ID]", help="what it watches (comma-separated or several): "
+                    "shot:S01, scene:sc2, ...; default: the whole film")
+    ru.add_argument("--confirmed", action="store_true", help="the user wrote or approved it in their own words")
+    ru.add_argument("--drop", metavar="ID", help="remove rule ID (a note it came from stays, without a rule)")
+    ru.add_argument("--confirm", metavar="ID", help="mark a spec rule confirmed once the user agrees")
+    ru.add_argument("--name", help="your name, recorded with the rule")
+    ho = sub.add_parser("handoff", help="write handoff.md, a short hand-off another agent resumes from; --owner "
+                        "records which session owns the board folder")
+    ho.add_argument("board")
+    ho.add_argument("--out", help="where to write it (default: handoff.md in the board folder; - prints it)")
+    ho.add_argument("--owner", help="the session that owns the board folder from now on (\"\" clears it)")
     lg = sub.add_parser("ledger", help="print the changes by round and the standing rules")
     lg.add_argument("board")
     lg.add_argument("--json", action="store_true", help="machine-readable output")
@@ -3872,7 +4499,8 @@ def main() -> int:
     e.add_argument("--ffmpeg", help="an ffmpeg with libx264 to make test videos (default: FFMPEG, PATH, imageio-ffmpeg or a project's node_modules)")
     a = ap.parse_args()
     return {"new": cmd_new, "check": cmd_check, "serve": cmd_serve, "wait": cmd_wait, "reply": cmd_reply,
-            "fix": cmd_fix, "ledger": cmd_ledger, "read": cmd_read, "round": cmd_round, "build": cmd_build,
+            "fix": cmd_fix, "ledger": cmd_ledger, "note": cmd_note, "rule": cmd_rule, "handoff": cmd_handoff,
+            "read": cmd_read, "round": cmd_round, "build": cmd_build,
             "import": cmd_import, "stop": cmd_stop, "example": cmd_example}[a.cmd](a)
 
 

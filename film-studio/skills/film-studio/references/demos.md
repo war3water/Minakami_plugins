@@ -12,7 +12,9 @@ moment in different styles, played side by side on the board.
 - Every direction fits the brief's tone and audience; say in one line why. Include one safe direction the
   user will surely accept and at least one bolder one.
 - When the user has not fixed the making method, span it (`art-resources.md`): for example two code-only,
-  one code plus generated images, one 3D rendered.
+  one code plus generated images, one 3D rendered. With animated characters, the technique is part of the
+  method: cut-out, limited animation or full frame-by-frame look and cost very different (`techniques.md`).
+  A demo in a technique new to this film doubles as its test shot.
 - Name each demo with a letter and two words ("C · Riso Collage"); the letters stay fixed through the rounds.
 
 ## The slice and the mini-script

@@ -9,6 +9,15 @@ All times are **seconds from the start of the film** (floats). The page converts
 timing has a tempo, and to frame numbers with `format.fps`. All paths are relative to the folder that holds
 `board.json` and must stay inside it.
 
+**Bars count from 1**, everywhere a bar is shown (the page, `read`, the media scripts, their JSON): bar 1 beat 1
+is the first downbeat, `timing.offset`; bar 0 is a pickup before it. A bar range such as "bars 11–18" includes
+both ends, so a slice from bar 11's downbeat to bar 19's is "bar 11–18" on the page. In code, use
+`_media.Grid(timing).bar_time(bar, beat=1)` (or `Clock.bar_time` in board.py) rather than counting by hand.
+
+**One timing.** `board.json`'s `timing` is the one beat grid. Give the media scripts `--timing board.json`; a
+`timing*.json` left next to it on another grid (an untrimmed track, an old analysis) is a trap, and `check`
+warns about it.
+
 ## Folder
 
 ```text
@@ -25,7 +34,10 @@ timing has a tempo, and to frame numbers with `format.fps`. All paths are relati
   reference/        a reference video's analysis: shot thumbnails and a contact sheet (analyze_reference.py)
   cuts/             animatics and review cuts
   archive/          one <round>.json per finished round: its feedback and a copy of board.json
-  .gitignore        keeps feedback, uploads, archive and big media out of commits
+  handoff.md        the hand-off another agent session resumes from (`board.py handoff`)
+  owner.json        which agent session owns the folder (`handoff --owner`)
+  server.key        the page key and port of the last server, so a restart keeps the address (private)
+  .gitignore        keeps feedback, uploads, archive, server files and big media out of commits
 ```
 
 ## board.json
@@ -43,6 +55,7 @@ timing has a tempo, and to frame numbers with `format.fps`. All paths are relati
     "idea": "The one idea the film leaves behind",
     "arc": [{"part": "Hook", "what": "DFS on paper, then struck out", "from": 0, "to": 14.6}],  // from/to optional (s)
     "tone": "Concise, postmodern",
+    "world": "Optional: the world's rules (what may be impossible; what stays physical)",
     "why": "Why this answers the brief"
   },
 
@@ -183,11 +196,18 @@ timing has a tempo, and to frame numbers with `format.fps`. All paths are relati
   ],
 
   "reports": [                         // optional: work the user should check, newest first
-    {"id": "rep-1", "title": "Storyboard v2", "text": "What changed and why", "round": "r2",
-     "before": "board/S04a_v1.png", "after": "board/S04a.png"}
+    {"id": "rep-1", "title": "Storyboard v2", "text": "## What changed\n\n- **S04a**: the reveal is on the snare",
+     "round": "r2", "before": "board/S04a_v1.png", "after": "board/S04a.png"}
   ]
 }
 ```
+
+**Markdown in agent text.** The page renders a safe subset of Markdown (`#` headings, `**bold**`, `*italics*`,
+`` `code` ``, `-` and `1.` lists, `[links](url)` to web pages or files in the board folder, paragraphs and line
+breaks) in what the agent writes for the user to read: a report's `text`, a decision's `plain`, a demo's `idea`,
+a demo round's `slice.why` and `recommendation`, a ledger change's `text`, and the agent's replies (which keep
+their `[image #n]` chips). It is drawn from text, never parsed as HTML, so markup in the text shows as text and
+nothing in it runs. Other fields, and the user's own notes, show as written.
 
 Required: `title`, `brief.purpose`, `brief.format`, `timing.source`, `timing.duration`. Everything else may be
 absent; the page hides a section with nothing in it. Ids are unique within their list; shot ids are unique
@@ -295,7 +315,11 @@ and warns when a shot changed without a new `v`.
         {"status": "fixed", "by": "Claude", "at": "…", "round": "r2", "change": "c4", "reply": "n9"}
       ],                                         // optional in an entry: "who" (the user's name), "change" (the
                                                  // ledger entry), "reply" (the note posted with the change)
-      "rule": "The mascot lands on the snare",   // optional: the standing rule this note becomes once confirmed
+      "rule": "The mascot lands on the snare",   // optional: the standing rule this note sets (fix --rule, note --rule);
+                                                 // it holds at once, see ledger.json; "rule_dropped": true once
+                                                 // `rule --drop` removed it
+      "source": "chat",                          // set by `board.py note`: the user wrote it in the chat and the agent
+                                                 // put it on the board for them (by "user"; wait does not report it)
       "params": {"speed": 1.4, "accent": "#0a84ff"},  // optional: the live demo's knobs when the note was sent
                                                  // from it ("Note with these settings"); at most 50 values, each a
                                                  // number, a string of at most 200 characters or true/false
@@ -345,7 +369,7 @@ option id or `"other"`. So `mix` and `other` are reserved and `check` refuses th
 | `fixed` | agent (`fix`) | changed; the reply says what and where; waits for the user to check |
 | `answered` | agent (`reply --status answered`) | a question, answered; waits for the user |
 | `wontdo` | agent (`reply --status wontdo`) | not done, with the reason; waits for the user |
-| `verified` | user (Confirm) | done; with a `rule`, it becomes a standing rule |
+| `verified` | user (Confirm) | done; its standing rule becomes `confirmed` (without a `rule`, the note's own text becomes one) |
 | `reopened` | user (Reopen) | not right yet; treated like `open` |
 
 Only the user closes a note (Confirm); a user may also close their own open note at any time. Note ids are never
@@ -370,18 +394,33 @@ shows that thread as needing the agent.
      "targets": [{"kind": "shot", "id": "S04a", "v": 3}],
      "evidence": ["board/S04a.png", "cuts/v3.mp4"]}  // files in the board folder that show it
   ],
-  "rules": [                                     // standing rules: confirmed notes that later work must keep
-    {"note": "n7", "text": "The mascot lands on the snare", "round": "r2", "at": "…",
-     "targets": [{"kind": "shot", "id": "S04a"}]}
-  ]
+  "rules": [                                     // standing rules: what later work must keep
+    {"id": "R3", "state": "pending",             // "pending" | "confirmed"; ids are never reused
+     "note": "n7", "text": "The mascot lands on the snare", "round": "r2", "at": "…", "by": "Claude",
+     "targets": [{"kind": "shot", "id": "S04a"}]},
+    {"id": "R4", "state": "confirmed", "confirmed": "…",   // no "note": a rule from a spec (`board.py rule`)
+     "text": "The hood is a hood, not a hat", "round": "r2", "at": "…", "by": "Claude", "targets": []}
+  ],
+  "rule_seq": 4                                  // the highest rule number ever given
 }
 ```
 
-A rule is added when the user confirms a note that carries a `rule` (or, without one, the note's own text), and
-removed if the note is reopened (or deleted). Its targets are the note's target and shot plus the targets of
-the changes that fixed it, without versions. When a shot with a rule changes again (or a scene it names holds a
-changed shot), `check` lists the rules to check again before the next round goes out: this is how a fix stays
-fixed. A change's targets are the `--shots` given to `fix` at their current `v` (so bump `v` before `fix`);
+A rule holds from the moment it is written, and every one is checked and listed the same way, pending or
+confirmed. `fix --rule` and `note --rule` make a note's rule at once, `pending`; it becomes `confirmed` when the
+user confirms the note, and goes back to `pending` if they reopen it (the fix was not right; the rule still
+holds). A note confirmed without a `rule` makes a confirmed rule of its own text, which goes again if the note is
+reopened. A rule goes away when its note is deleted or the agent drops it (`rule --drop`; the note stays, and
+does not make a rule again). `board.py rule` adds a rule from a spec (a design spec, a character sheet, the
+user's own words in the chat) with no note: `pending` until marked `--confirmed` (or `--confirm ID` later).
+Rules of notes a round archived stay. A ledger from before 0.2 loads as it was, each rule given the next id and
+the state `confirmed`; a fixed note whose `rule` never became a rule gets its pending rule on the next `read`,
+`ledger`, `handoff` or `serve`.
+
+A note rule's targets are the note's target and shot plus the targets of the changes that fixed it, without
+versions; a spec rule's are the `--targets` given, none meaning the whole film. When a shot with a rule changes
+again (or a scene it names holds a changed shot), `check` lists the rules to check again before the next round
+goes out, with their state; a rule on the whole film is listed whenever any shot changed. This is how a fix
+stays fixed. A change's targets are the `--shots` given to `fix` at their current `v` (so bump `v` before `fix`);
 without `--shots`, the shots the notes are on; without those, the notes' own targets.
 
 ## archive/{round}.json
@@ -398,12 +437,15 @@ compare a shot's frame or a cut between rounds; `check` uses the last copy to fi
 | Command | Does |
 |---|---|
 | `board.py new <slug> [--assets <files…>] [--root DIR]` | creates `.film-studio/<slug>/` in the current folder with a starter `board.json`, `context.md`, `.gitignore`, and copies the given files into `assets/` |
-| `board.py check <board.json>` | validates the data and every path (the treatment, reference analyses, inspiration ids when the catalogue is there, live pages inside `demos/`, params, cost gates); compares with the last round's copy: shots changed without a new `v`, standing rules on changed shots, open notes whose target is gone; prints errors (must fix) and warnings (act on) |
-| `board.py serve <board.json> [--port N] [--open] [--foreground]` | serves the page on 127.0.0.1 in the background, prints the address with its `#token=`; renders from board.json on every load; serves media and uploads with byte ranges so videos seek (an upload that is not a known media or text type, and any page or script, is only downloaded) |
+| `board.py check <board.json> [--name N]` | validates the data and every path (the treatment, reference analyses, inspiration ids when the catalogue is there, live pages inside `demos/`, params, cost gates); compares with the last round's copy: shots changed without a new `v`, standing rules (pending and confirmed) on changed shots, open notes whose target is gone; warns when a `timing*.json` in the folder is on another beat grid than board.json, and when another session owns the folder (`--name` differs from `owner.json`, or another name acted on the board since); prints errors (must fix), warnings (act on) and the number of standing rules. It only reads |
+| `board.py serve <board.json> [--port N] [--open] [--foreground] [--name N]` | serves the page on 127.0.0.1 in the background, prints the address with its `#token=`; renders from board.json on every load; serves media and uploads with byte ranges so videos seek (an upload that is not a known media or text type, and any page or script, is only downloaded). It reuses the board's last port (unless `--port`) and the same key from `server.key`, so the user's link keeps working; when the last server died it says so, and says whether the address is unchanged or changed (its port was taken) |
 | `board.py wait <board.json> [--timeout S] [--name N] [--each]` | blocks until the user presses I'm done, then prints everything new since the agent last looked (style picks, saved live settings as differences from the defaults, and new notes with their live settings); the page says the notes are read when I'm done is pressed. `--each` returns on every new note, pick, confirm or reopen, and the page shows the agent reading along |
 | `board.py reply <board.json> <note id> <text or -> [--status doing\|answered\|wontdo] [--attach FILES…]` | posts an agent reply under a note and, with `--status`, moves the note on; `--attach` adds files (before/after images) |
-| `board.py fix <board.json> <note ids> <text or -> [--shots IDS] [--evidence FILES…] [--rule TEXT] [--attach FILES…]` | the change for one or more notes (ids comma-separated; a pick whose note asked for the change is `pick:demos:<round>` or `pick:decisions:<id>`, marked `handled` with the change id): replies under each, sets them `fixed`, adds a ledger entry with the shots' current versions, all in one locked write; `--rule` is what the note becomes once confirmed |
-| `board.py ledger <board.json> [--json]` | prints the changes by round and the standing rules |
+| `board.py fix <board.json> <note ids> <text or -> [--shots IDS] [--evidence FILES…] [--rule TEXT] [--attach FILES…]` | the change for one or more notes (ids comma-separated; a pick whose note asked for the change is `pick:demos:<round>` or `pick:decisions:<id>`, marked `handled` with the change id): replies under each, sets them `fixed`, adds a ledger entry with the shots' current versions, all in one locked write; `--rule` makes a standing rule at once, pending until the user confirms the note |
+| `board.py note <board.json> <text or -> [--file F] [--target KIND[:ID]] [--quote Q] [--rule TEXT] [--attach FILES…] [--who NAME]` | records a note the user wrote in the chat as theirs (`by: "user"`, `source: "chat"`), on `--target` (`shot:S04a`, `scene:sc2`, `demo:r1:A`, `decision:d-end`, `brief`, `timing`; default `general`, the whole film) with `--quote` as its quoted words; it threads, is fixed and carries rules like any note, shows on the page marked "from the chat", and `wait` does not report it as new |
+| `board.py rule <board.json> [<text> [--targets KIND[:ID]…] [--confirmed] \| --drop ID \| --confirm ID]` | adds a standing rule from a spec, holding at once (`--targets` comma-separated or several; none = the whole film; `--confirmed` when the user wrote or approved it); `--drop` removes one; `--confirm` marks a spec rule confirmed; with nothing, lists the rules |
+| `board.py handoff <board.json> [--out FILE] [--owner NAME]` | writes `handoff.md` (`--out -` prints it): the brief in short, the round, picks and decisions across rounds, every standing rule with its state, open threads by status, the latest changes, the file map (folder, timing source, audio, frames, demos with their bars, cuts), the server's state and the commands to resume, and a Next steps section the agent fills in (kept when it is written again). `--owner` records the session that owns the folder in `owner.json` (`""` clears it) |
+| `board.py ledger <board.json> [--json]` | prints the changes by round and the standing rules with their ids and states |
 | `board.py read <board.json> [--round R] [--all] [--json]` | prints the picks (with the style picks by love / maybe / no, saved live settings and cost gates), the done state and the threads that need the agent (open, reopened, doing), grouped by target in film order, with each attachment's path, the drawing's shapes and the quoted words; `--all` adds the rest (fixed, answered, wontdo, verified) |
 | `board.py round <board.json> <name>` | archives the current round's feedback with a copy of board.json and its frame hashes, closes the verified threads, carries every other thread over with its history, leaves the ledger as it is, and sets `round` to the new name |
 | `board.py build <board.json> --mode static [--out F] [--no-inline-audio]` | writes a standalone `board.html` (data, fonts, the style catalogue and the track inlined; media next to it; feedback and attached files kept in the browser with Download feedback.json) |
@@ -440,6 +482,9 @@ text) keeps the id it got then; a different note under an id this board already 
 
 On the page, the Film tab plays the boards, every cut and the newest demo round's videos on one timeline (a
 demo sits at its slice, so its look is seen between the shots around it); the Safe area button (G) draws the
-action-safe and title-safe guides over every picture.
+action-safe and title-safe guides over every picture. The top bar's "Note on the film" writes a note on the
+whole film (target `general`, no anchor, so `read` lists it under General). The Changes tab lists every
+standing rule with its id, state (Pending or Confirmed), its note or "From a spec", and its targets; a thread
+shows the rule its note made.
 
 Python 3.8+, standard library only. MP4 playback needs Edge or Chrome (not a bare Chromium build without H.264).

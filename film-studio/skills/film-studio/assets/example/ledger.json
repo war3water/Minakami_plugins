@@ -5,7 +5,13 @@
      "notes": ["n1"], "targets": [{"kind": "shot", "id": "S03a", "v": 2}], "evidence": ["board/S03a.svg"]}
   ],
   "rules": [
-    {"note": "n4", "text": "The team name stays on screen for at least two seconds", "round": "r1",
-     "targets": [{"kind": "shot", "id": "S03b"}], "at": "2026-11-26T10:15:00Z"}
-  ]
+    {"id": "R1", "state": "confirmed", "note": "n4", "text": "The team name stays on screen for at least two seconds",
+     "round": "r1", "targets": [{"kind": "shot", "id": "S03b"}], "at": "2026-11-26T10:15:00Z",
+     "confirmed": "2026-11-26T10:15:00Z"},
+    {"id": "R2", "state": "pending", "note": "n1", "text": "The figure lands on the kick at 16.50 s", "round": "r1",
+     "targets": [{"kind": "shot", "id": "S03a"}], "at": "2026-11-26T10:07:00Z", "by": "Claude"},
+    {"id": "R3", "state": "confirmed", "text": "The title type stays in the title-safe area in every shot",
+     "round": "r1", "targets": [], "at": "2026-11-26T09:30:00Z", "by": "Claude", "confirmed": "2026-11-26T09:30:00Z"}
+  ],
+  "rule_seq": 3
 }
