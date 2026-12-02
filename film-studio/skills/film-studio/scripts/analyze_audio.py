@@ -14,9 +14,11 @@ What it measures
   downbeat  which beat of the bar is beat 1: low-band (kick) accents, chord changes and section changes
             (which land on bar lines) vote; the offset is the first downbeat at or after the music starts.
   bars      per-bar energy, low-band (<150 Hz) energy, high-band energy and onset count.
-  sections  novelty between per-bar feature windows, boundaries snapped to 4-bar phrases (silence
-            boundaries may fall anywhere), each named by character with energy 1..3.
-  hits      section starts (drops strongest), stops, big kicks after a gap, and impacts (a beat far louder and
+  sections  novelty between per-bar feature windows, boundaries snapped to 4-bar phrases; silence and big
+            changes (a sustained level jump, the bass coming in or out) may fall on any bar line. Each section
+            is named by character with energy 1..3.
+  hits      section starts (drops strongest), the stop (its last hit before the tail), big kicks after a gap,
+            and impacts (a beat far louder and
             brighter than its neighbours: a crash, a slam, a stinger).
 
 Output: the board `timing` object ({source, audio, duration, bpm, offset, beatsPerBar, sections, hits}) plus
@@ -398,6 +400,16 @@ def segment(rows, phrase=4, origin=0, min_len=4, silent_db=-30.0):
             fixed.add(b)
             stop = b
             break
+    # a big change counts wherever it falls: short and edited tracks (a 15 s spot, a 6-bar intro) often put
+    # their drop off the 4-bar grid, and snapping it away loses the moment the film most needs
+    L = np.array([r['low'] for r in rows])
+    for b in range(2, n - 1):
+        if any(abs(b - f) <= 1 for f in fixed) or nov[b] < max(nov[b - 1], nov[b + 1]):
+            continue
+        de = E[b:b + 2].mean() - E[b - 2:b].mean()
+        dl = L[b:b + 2].mean() - L[b - 2:b].mean()
+        if abs(de) >= 6 or (abs(dl) >= 15 and max(L[b:b + 2].mean(), L[b - 2:b].mean()) >= -20):
+            fixed.add(b)
     bounds = set(fixed)
     cands = [b for b in range(2, n - 1) if (b - origin) % phrase == 0 and all(abs(b - f) > 1 for f in fixed)]
     if cands:
@@ -521,7 +533,25 @@ def find_hits(secs, rows, starts, blen, F, onsets, beat, t_of_bar, grid=None):
         la = float(seg_mean(low, t, t + blen))
         jump = (after - before) + 0.5 * (la - lb)
         if s['silent'] or s.get('stop'):
-            hits.append({'t': round(t, 3), 'label': 'Stop' if i == len(secs) - 1 else 'Cut to silence',
+            ts = t
+            if s.get('stop'):
+                # the stop is the last hit before the tail (a crash, a final chord), not where the tail has faded:
+                # a beat in the two bars before whose attack stands well above the moment before it, followed only
+                # by a tail with no attack of its own. Music that plays on to the end has no such beat: keep t.
+                def attack(b):
+                    i0 = int(b * FR)
+                    if i0 >= len(tot):
+                        return -1e9
+                    return float(tot[max(0, i0 - 3):i0 + int(0.12 * FR)].max()) - float(seg_mean(tot, b - 0.2, b - 0.03))
+                beats_back = [t - k * beat for k in range(1, int(2 * blen / beat) + 1) if t - (k + 1) * beat > 0]
+                later = -1e9  # the strongest attack after the beat being looked at
+                for b in beats_back:  # latest first
+                    j = attack(b)
+                    if j >= 8 and later < 3 and float(seg_mean(tot, t - beat, t)) < float(seg_mean(tot, b, b + beat)) - 3:
+                        ts = b
+                        break
+                    later = max(later, j)
+            hits.append({'t': round(ts, 3), 'label': 'Stop' if i == len(secs) - 1 else 'Cut to silence',
                          'strength': 2, '_j': abs(jump)})
             continue
         if s['name'].startswith(('Drop', 'Peak')) and '(cont.)' not in s['name']:
@@ -773,7 +803,7 @@ def summary(T):
     out = []
     out.append('%s  (%.3f s)' % (os.path.basename(T['audio']), T['duration']))
     if music:
-        out.append('tempo %.3f BPM   first downbeat %.3f s   %d/bar   bar %.4f s = %.2f frames at %g fps'
+        out.append('tempo %.3f BPM   first downbeat (bar 1 beat 1) %.3f s   %d/bar   bar %.4f s = %.2f frames at %g fps'
                    % (T['bpm'], T['offset'], T['beatsPerBar'], A['barSeconds'], A['barFrames'], A['fps']))
     else:
         out.append('source: free (no beat grid). Best tempo guess %.2f BPM, offset %.3f s' % (tp['bpm'], tp['offset']))

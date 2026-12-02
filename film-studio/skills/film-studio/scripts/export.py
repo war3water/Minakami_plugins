@@ -873,7 +873,9 @@ def write_sheet(model, out, inline=False, paper='a4', per_page=6):
         times = '<b>%.2f–%.2f s</b> (%.2f s)<br>%s–%s' % (
             s_sec, e_sec, e_sec - s_sec, frames_to_tc(it['s'], rate), frames_to_tc(it['e'], rate))
         if grid:
-            times += '%s%s %s–%s' % (L['sep'], L['bar'], M.barbeat(s_sec, *grid), M.barbeat(e_sec, *grid))
+            # the bars the shot covers, both ends included, as the board labels them ("bar 3–4")
+            b0, b1 = M.Grid({'bpm': grid[0], 'offset': grid[1], 'beatsPerBar': grid[2]}).bars(s_sec, e_sec)
+            times += '%s%s %s' % (L['sep'], L['bar'], b0 if b0 == b1 else '%d–%d' % (b0, b1))
         rows = []
 
         def row(key, val, cls=''):

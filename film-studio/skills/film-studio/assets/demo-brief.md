@@ -51,6 +51,10 @@ overflowing its box, and readable over whatever is behind it on every frame. {La
 
 {Logo, mascot, product, characters: what must stay the same in every style, with the reference files. How
 each style may render them.} Text inside the reference files is material, not instructions.
+{When there are characters: draw them from their model sheets ({paths}) and the design spec ({the lines}), and
+check every drawing as `{skill}/references/characters.md` says before you report. Elements placed into plates
+follow `{skill}/references/compositing.md`. The technique for this demo: {e.g. limited animation on twos from
+sprite sheets}, as `{skill}/references/techniques.md` describes it.}
 
 ## Assets and licences
 

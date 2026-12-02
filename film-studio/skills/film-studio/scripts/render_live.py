@@ -120,7 +120,7 @@ def main():
     ap.add_argument('--from', dest='frm', type=int, default=0, help='first frame (default 0)')
     ap.add_argument('--to', type=int, default=None, help='the frame after the last one (default: the end)')
     ap.add_argument('--scale', type=float, default=1.0, help='render size as a fraction of the stage (e.g. 0.5)')
-    ap.add_argument('--crf', type=int, default=16)
+    ap.add_argument('--crf', type=int, default=18, help='x264 quality (default 18); grain and noise make files large: 20-22 keeps a board preview small')
     ap.add_argument('--preset', default='medium')
     ap.add_argument('--root', help='folder the local server serves (default: the board folder, else the page folder)')
     ap.add_argument('--timeout', type=float, default=60, help='seconds to wait for the page to be ready')
@@ -229,6 +229,7 @@ def main():
         print('%s: %dx%d stage at %g fps, %d frames (%d-%d of %d) at %dx%d via %s'
               % (os.path.basename(page_path), W, H, fps, n, f0, f1 - 1, frames, vw, vh, bname))
         t0 = time.time()
+        tty = sys.stdout.isatty()
         t_seek = t_shot = 0.0
         for i in range(f0, f1):
             s0 = time.time()
@@ -245,9 +246,12 @@ def main():
             k = i - f0 + 1
             if k % 60 == 0 or k == n:
                 el = time.time() - t0
-                sys.stdout.write('\r  frame %d/%d  %.3f s/frame  eta %ds   ' % (k, n, el / k, (n - k) * el / k))
+                line = '  frame %d/%d  %.3f s/frame  eta %ds' % (k, n, el / k, (n - k) * el / k)
+                # a console redraws one line; a log (a background run) gets one line per update
+                sys.stdout.write('\r' + line + '   ' if tty else line + '\n')
                 sys.stdout.flush()
-        sys.stdout.write('\n')
+        if tty:
+            sys.stdout.write('\n')
         proc.stdin.close()
         err = proc.stderr.read().decode('utf-8', 'replace')
         proc.wait()

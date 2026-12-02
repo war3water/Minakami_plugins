@@ -23,6 +23,14 @@ The user's words about the style: {quotes from their notes}.
 - Texture, light, materials: {…}
 - How 3D, photos or generated art are treated so they match the style: {…}
 - Fixed identities and how they are drawn: {logo, mascot, product, characters}
+- Making method, from the style's construction (`references/techniques.md`): {layers per frame; technique per
+  kind of shot, e.g. limited animation on twos for the lead, motion design for type; where full animation is
+  spent}
+- Characters (`references/characters.md`): {model sheets and their paths; the design spec, every line also a
+  standing rule on the board; one hand for the whole cast; palette contract: who may carry saturation and the
+  accent}
+- The world's rules: {what may be impossible; what stays physical and causal}; elements from different sources
+  placed into the scene by `references/compositing.md`
 - End card: {what is on it, when it lands, how long it holds, how it moves}
 
 ## Motion and timing
@@ -65,4 +73,6 @@ The user's words about the style: {quotes from their notes}.
 
 Beat check read against the film's timing (music), every word readable on every frame (`textcheck.py`) and fitting in every
 language, stills and contact sheet reviewed, colour range `yuv420p` limited BT.709, audio in sync and at
-the loudness target.
+the loudness target. Characters on model and anatomically right in every drawing, composites sitting in their
+plates, continuity with the neighbouring shots, every standing rule on the board still true, and nothing changed
+that no note asked for.

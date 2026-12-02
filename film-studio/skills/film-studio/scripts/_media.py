@@ -1,6 +1,10 @@
 """Shared helpers for the film-studio media scripts: find ffmpeg, probe and decode media through pipes,
 and convert between seconds, frames and bar.beat.
 
+Bars and beats are counted from 1 wherever a person or an agent sees them, as on the board: bar 1 beat 1 is the
+first downbeat (timing.offset); bar 0 is a pickup before it. A bar range such as "bars 11-18" includes both ends.
+Grid(timing).bar_time(bar, beat=1) gives the time of a bar; only internal indices (beat_time's k) start at 0.
+
 Works with a full ffmpeg and with Remotion's bundled one, which has no rawvideo/f32le muxer and no
 select/tile filters: audio comes back as 16-bit WAV on stdout, video as raw frames through image2pipe.
 
@@ -45,7 +49,8 @@ def utf8_stdout():
     """Print non-ASCII file names on any console instead of crashing."""
     for s in (sys.stdout, sys.stderr):
         try:
-            s.reconfigure(encoding='utf-8', errors='replace')
+            # line-buffered, so an agent tailing a background run's log sees each line as it is printed
+            s.reconfigure(encoding='utf-8', errors='replace', line_buffering=True)
         except Exception:
             pass
 
@@ -257,18 +262,56 @@ def beat_len(bpm):
 
 
 def beat_time(k, bpm, offset):
-    """Time of beat k (0 = the first downbeat)."""
+    """Time of beat index k, counted from 0 = the first downbeat (an internal index; people count from 1)."""
     return offset + k * 60.0 / bpm
 
 
 def bar_time(bar, bpm, offset, bpb=4, beat=1):
-    """Time of bar `bar` beat `beat` (both 1-based)."""
+    """Time of bar `bar` beat `beat`, both counted from 1: bar_time(1, ...) is the first downbeat, `offset`."""
     return offset + ((bar - 1) * bpb + (beat - 1)) * 60.0 / bpm
 
 
 def bar_of(t, bpm, offset, bpb=4):
     """1-based bar number holding time t (bar 0 and below = before the first downbeat)."""
     return int(math.floor((t - offset) / (bpb * 60.0 / bpm) + 1e-9)) + 1
+
+
+class Grid:
+    """A timing's beat grid, with bars counted from 1 as on the board (bar 1 beat 1 = the first downbeat).
+
+        g = Grid.load('board.json')      # or Grid(board['timing']), or Grid({'bpm': 120, 'offset': 0.5})
+        g.bar_time(11)                   # seconds of bar 11's downbeat
+        g.bar_time(11, beat=3)           # bar 11 beat 3
+        g.bar_of(21.3)                   # the bar holding 21.3 s
+        g.bars(20.5, 36.5)               # (11, 18): the bars a span covers, both ends included
+        g.barbeat(21.3)                  # '11.2'
+    """
+
+    def __init__(self, timing):
+        self.bpm = float(timing.get('bpm') or 0)
+        self.offset = float(timing.get('offset') or 0.0)
+        self.bpb = int(timing.get('beatsPerBar') or 4)
+        if self.bpm <= 0:
+            raise ValueError('the timing has no bpm, so it has no bars')
+
+    @classmethod
+    def load(cls, path):
+        return cls(load_timing(path))
+
+    def bar_time(self, bar, beat=1):
+        return bar_time(bar, self.bpm, self.offset, self.bpb, beat)
+
+    def bar_of(self, t):
+        return bar_of(t, self.bpm, self.offset, self.bpb)
+
+    def bars(self, t0, t1):
+        """(first, last) bar of the span [t0, t1), both counted from 1 and included: a span from bar 11's
+        downbeat to bar 19's is (11, 18), which the board shows as "bar 11-18"."""
+        eps = 1e-3
+        return self.bar_of(t0 + eps), self.bar_of(max(t0, t1 - eps))
+
+    def barbeat(self, t, snap=0.12):
+        return barbeat(t, self.bpm, self.offset, self.bpb, snap)
 
 
 def barbeat(t, bpm, offset, bpb=4, snap=0.12):
@@ -314,14 +357,42 @@ def timecode(t):
 
 def load_timing(path):
     """Read a timing object from timing.json or from a board.json (its 'timing' key)."""
+    return load_timing_source(path)[0]
+
+
+def load_timing_source(path):
+    """(timing, where it came from in words): a board.json's 'timing', or a separate timing file."""
     with open(path, 'r', encoding='utf-8') as f:
         j = json.load(f)
+    name = os.path.basename(path)
+    where = '%s (a separate timing file)' % name
     if isinstance(j, dict) and isinstance(j.get('timing'), dict):
-        j = j['timing']
+        j, where = j['timing'], "%s's timing" % name
     if not isinstance(j, dict):
         sys.stderr.write('%s holds no timing object\n' % path)
         sys.exit(2)
-    return j
+    return j, where
+
+
+def board_beside(path):
+    """The board.json in a timing file's folder or the folder above, or None: the board's timing is the source."""
+    d = os.path.dirname(os.path.abspath(path))
+    for cand in (os.path.join(d, 'board.json'), os.path.join(os.path.dirname(d), 'board.json')):
+        if os.path.isfile(cand) and os.path.abspath(cand) != os.path.abspath(path):
+            return cand
+    return None
+
+
+def grid_differs(a, b):
+    """Words for how two timing objects' grids differ (bpm, first downbeat, beats per bar); [] when they agree."""
+    out = []
+    if abs(float(a.get('bpm') or 0) - float(b.get('bpm') or 0)) > 0.005:
+        out.append('bpm %g vs %g' % (float(a.get('bpm') or 0), float(b.get('bpm') or 0)))
+    if abs(float(a.get('offset') or 0) - float(b.get('offset') or 0)) > 0.0015:
+        out.append('first downbeat %.3f s vs %.3f s' % (float(a.get('offset') or 0), float(b.get('offset') or 0)))
+    if int(a.get('beatsPerBar') or 4) != int(b.get('beatsPerBar') or 4):
+        out.append('%d vs %d beats per bar' % (int(a.get('beatsPerBar') or 4), int(b.get('beatsPerBar') or 4)))
+    return out
 
 
 def write_json(path, obj):
@@ -360,7 +431,9 @@ def h264_args(crf=18, preset='medium', vf=None):
 
 
 def aac_args(bitrate='192k'):
-    return ['-c:a', 'aac', '-b:a', bitrate]
+    # 48 kHz, the video standard; it also keeps ffmpeg 9.1's AAC encoder from stalling silently on some
+    # bitrate and sample-rate pairs (96k from a 22.05 kHz mono source never finished)
+    return ['-c:a', 'aac', '-b:a', bitrate, '-ar', '48000']
 
 
 def count_frames(path, ffmpeg):

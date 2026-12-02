@@ -22,20 +22,31 @@ trailer, an explainer with voiceover, a music-driven motion piece, a social cut-
    writes stills to study. Give it your own earlier film and it can match that look closely: it writes a style
    profile, builds a demo from it and measures how close the demo comes ("18 of 21 measures close"). Someone
    else's film lends only its general qualities. Have no look in mind and it shows a catalogue of 30
-   original styles as small live previews to mark love, maybe or no.
+   original styles as small live previews to mark love, maybe or no. Words the film hangs on ("loop",
+   "hand-drawn", "absurd") are restated as concrete definitions for you to confirm, and a technique it can't
+   do yet is said out loud, never quietly swapped for a nearer one.
 2. **Finds the timing.** From a music track, a script reads the tempo, the first downbeat, the sections and the
    strongest hits; from a voiceover, the lines are timed (with a free offline draft voice when there is no
    recording yet); without either, it works from a shot list.
-3. **Writes the treatment, then the storyboard.** A logline, the one idea and the arc first; then one picture per shot, cuts on the downbeats, every hit on a beat, the strongest
-   image on the biggest hit, and every figure taken from a facts list with its source: the film never shows an
-   invented number. Key shots get drawn frames, and an animatic times them to the track from the first round.
+3. **Writes the treatment, then the storyboard.** A logline, the one idea and the arc first, and for a film
+   that bends reality, the rules of its world. Then one picture per shot, the strongest image on the biggest
+   hit, the picture's relation to the music chosen for this film (and explained), and every figure taken from
+   a facts list with its source: the film never shows an invented number. Characters get a model sheet and a
+   design spec that become rules on the board at once; every scene gets a layout so the shots stay
+   continuous; drawn or generated elements are placed into photo plates with measured scale, contact shadows
+   and matching light. Frames look like stills from the film, built from layers, and an animatic times them
+   to the track from the first round.
 4. **Builds 3–5 style demos.** Each demo is a real 8–12 s render of the same moment with the real audio, made
    by parallel builders from one shared brief, and finished and checked before you see it: a small type
    system, every word readable over the picture on every frame (a text check), consistent texture, stills, a
    contact sheet, a beat check, and draft sound (hits, risers and whooshes placed on the picture's moments,
    mixed to a loudness target). Each card says how the demo was made, what it costs to render the full film and what could go wrong.
    Code-drawn demos also play live on the board with a few knobs (colour, pace, density, type) you can turn
-   while it plays. Nothing paid is generated before you approve its cost on the board.
+   while it plays. The making technique follows the style: motion design, cut-out, limited or full
+   frame-by-frame animation (with a toolkit that cleans sprite sheets, audits every cell and locks drawings to
+   beats), 3D, collage or footage, the cheapest one that sells each shot, built up in reviewed passes.
+   Every picture passes the agent's own check (anatomy, objects, composites, continuity) before you see it.
+   Nothing paid is generated before you approve its cost on the board.
 5. **Locks** the picked style into a style brief, the contract for the build, and lists every choice you have
    not seen. It exports a storyboard PDF for clients, FCPXML, OTIO or EDL for an editor, and subtitles (SRT,
    or VTT for web players and social uploads).
@@ -58,8 +69,10 @@ A local page served from 127.0.0.1 (or one standalone file):
 
 Notes go anywhere: pause any video and draw on the frame (pen, arrows, shapes, text; numbered so your words can
 point at them), select any text, or click any element. Paste or attach images and files; they appear in your
-sentence as `[image #1]`. The agent answers in the thread while it reads along, and the round switcher shows
-the board as it was in any earlier round. **I'm done** tells it to read everything.
+sentence as `[image #1]`. Notes save as you go and reach the agent together when you press **I'm done**
+(or, if you ask, it reads along and answers note by note). A revision changes what your notes asked and keeps
+the rest; the round switcher shows the board as it was in any earlier round. Long productions hand off
+between sessions with a generated hand-off file.
 
 ## Install
 

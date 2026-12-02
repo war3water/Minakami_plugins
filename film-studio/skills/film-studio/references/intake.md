@@ -33,6 +33,23 @@ request is clear and only details are open, build on your defaults and put those
   later";
 - the art question from `art-resources.md`.
 
+**Pin down the words the film hangs on.** Some words decide the structure or the method and read more than
+one way:
+- "loop": the last image leads into the first, or the film repeats in laps?
+- "episodic": separate chapters, or one arc with stops?
+- "hand-drawn": drawn frame by frame, or drawn parts moved by code?
+- "absurd", "surreal", "minimal", "cinematic", "one take".
+
+Restate each in concrete terms, with your reading as the default ("loop: the last shot leads into the first,
+so it can play on repeat; one pass, not three laps"), and get it confirmed before you build on it. Guessing
+wrong rebuilds the story; a question costs a minute. When it is a structural word, put the reading on the
+treatment card; when it names a technique, check it against `techniques.md`.
+
+**Research what the film depends on.** When the film rests on material you only half know (a reference work's
+style, a subculture, a meme, a real person, a craft), study it from several sources before designing. Find what
+makes it work: its signifiers, rhythm, construction and numbers. Turn that into rules for the design and the
+motion. A surface copy from memory or from one source comes out off-model, and the user notices first.
+
 Everything else becomes an assumption, written into the brief and shown on the board's Brief tab (prefix it
 "Assumed:" in `brief.notes` or in a decision card), or a decision card with options and your recommendation.
 The user corrects assumptions on the board faster than they answer questions in the chat.

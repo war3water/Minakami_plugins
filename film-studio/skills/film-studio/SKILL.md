@@ -22,6 +22,8 @@ What the user typed after the skill name decides where to start:
 - a film they want theirs to be like ("like this"): step 1, starting from the reference;
 - that they reviewed, picked or left notes: read back (step 6);
 - "status": summarize the board (`board.py read <b>`), what is decided and what is open;
+- "continue", or a hand-off from an earlier session: read the hand-off (Long productions, below) and
+  `board.py read <b>`, then resume where it says;
 - "example", "demo" or "try": `board.py example .film-studio/example`, serve it, and send the link.
 
 ## How the work flows
@@ -52,6 +54,13 @@ Read `references/intake.md`. In short:
   or art, use those. When they did not, check what is installed and ask, in the same message, which image or
   video generation and art resources they want used. When there is no art at all, plan the demos to span the
   methods (pure code; code plus generated images or video) so the user picks the method with the look.
+- Take the making method from the style the film needs, not from the tool at hand, and name it in a line
+  the user can check (`references/techniques.md`). When the request names or implies a technique your tools
+  don't cover yet (drawn frame-by-frame animation, say), tell the user, then build the missing pipeline or
+  agree a substitute with them: a quietly substituted technique costs a whole round when they notice.
+- Restate the words the film's structure or method hangs on ("loop", "episodic", "hand-drawn", "absurd") as
+  concrete definitions with your reading as default, and get them confirmed; research the material the film
+  depends on from several sources (`references/intake.md`).
 - Decide what is unclear enough to change the film: who it is for and where it plays, what it must say,
   what the pictures can be made from (their footage, generation tools, budget), and a look the user cannot
   name ("cool", "cinematic"). When the request settles these, build the first round straight away; smaller
@@ -112,7 +121,13 @@ Read `references/storyboard.md`; it holds the craft rules and how to draw frames
 
 - Treatment first: write `treatment` (logline, the one idea, the arc in parts, tone, why it answers the
   brief). It is your creative answer to their brief. When you see two genuinely different films in the brief,
-  make the second a decision card, and still storyboard your recommendation.
+  make the second a decision card, and still storyboard your recommendation. A film that bends reality also
+  states its world's rules in the treatment's `world`: what may be impossible, and what stays physical and causal.
+- Characters come before their shots: a model sheet and a written design spec, approved on a card, and every
+  line of the spec a standing rule on the board as soon as you write it
+  (`board.py rule <b> "<rule>" [--targets shot:S01,scene:sc2]`; `references/characters.md`). Each
+  scene gets a layout (entrances, exits, fixed props, screen direction) that its frames follow, and elements
+  from different sources are placed into the plate, not on top of it (`references/compositing.md`).
 - Structure next: the scenes as the treatment's arc fitted to the timing's sections (the hook in the first
   seconds, the strongest image on the biggest hit, the ending that leaves the one idea).
 - Each shot has one picture that carries its idea; words only label it. Decide how the picture sits on the
@@ -141,7 +156,8 @@ storyboard, whatever smaller points are still open; a question round before it (
 questions only. The user judges looks by watching them, not by reading about them:
 
 - Choose 3–5 genuinely different directions that all fit the brief (different in idea, not in colour), and
-  say in one line each why it fits. Span the making methods when the user has not fixed one.
+  say in one line each why it fits. Span the making methods when the user has not fixed one; for animated
+  characters that includes the technique (cut-out, limited, full frame-by-frame: `references/techniques.md`).
 - One slice of the film for every demo: about 8–12 seconds that hold the hardest and most important moment
   (usually the biggest hit plus one shot before and after), with a mini-script that is identical for all
   demos, so the only difference is the style.
@@ -195,9 +211,12 @@ When the user has picked a style and has no open notes on the storyboard:
   `board.py build <b> --mode static` writes a standalone page that keeps feedback in the browser and offers
   "Download feedback.json"; take the file they give you in with `board.py import <b> <file>` (it unpacks their
   attached files and merges the threads), then read back as usual.
-- **Before you send the link**, always run `board.py check <b>`: fix every error, give a shot that changed
+- **Before you send the link**, look at every new picture the way an art director would, before the user
+  has to: characters on model, with hands, feet and held objects right; added elements sitting in the scene;
+  neighbouring frames continuous; nothing stray. Redraw what fails, and say on the card how many takes you
+  dropped. Then run `board.py check <b>`: fix every error, give a shot that changed
   without a new `v` its new version, and look again at every standing rule and fixed note it lists, so a
-  confirmed fix is not broken by later work. Then look at the page as the user will (a headless-browser
+  rule is not broken by later work. Then look at the page as the user will (a headless-browser
   screenshot of each tab when you have one): media play and seek, every shot has its picture, nothing
   overflows, demos start together.
 - **Tell the user** in a few plain lines: the link, what is on the board this round and what you most need
@@ -205,7 +224,8 @@ When the user has picked a style and has no open notes on the storyboard:
   (how the cuts sit on the music, what you did to the sound, a lead or a hold) with the reason for each,
   that they can select any words or click anything on the board to comment, or pause any video and pin a
   note to the frame, and that their notes save as they go and reach you when they press "I'm done" or tell
-  you they are finished. Do not repeat the board's content in the chat. The address works while the board's server runs: say that if the page stops
+  you they are finished (the first time, offer to read along note by note instead). Do not repeat the
+  board's content in the chat. The address works while the board's server runs: say that if the page stops
   answering, they can ask you to open the board again, and write a standalone copy each round
   (`board.py build <b> --mode static`) whose file path you give as well, so they can look at it any time.
 - **While they review**, run `board.py wait <b>` (in the background where your runtime notifies you when a
@@ -225,25 +245,60 @@ When the user presses "I'm done" or says they have finished, read everything at 
   question naming both readings; do not guess on taste.
 - Before you act on a note, open its attached images and its drawing composite (the paths `read` prints)
   with your file reader; the drawing's numbered shapes are what the text's (1), (2) refer to.
+- Change what the notes ask, and keep the rest. Before you revise, write down what stays: the approved
+  look, and every shot and part nobody commented on. Afterwards, put the new frames next to the approved
+  ones and look for anything that changed without a note; set it back, or offer it as a proposal on a card.
+  A revision that also "improves" unasked parts can lose the look the user approved. For a look, measure
+  too: `analyze_reference.py --compare` against the approved demo or cut shows grade and texture drift.
 - Treat each note as the user's requirement: the fix must be visible in the next round. For each change,
   edit `board.json` first (new `v` on the changed shots), then record it once with
   `board.py fix <b> <note ids> "<what changed, where>" [--shots IDS] [--evidence FILES] [--attach before after]`:
   one ledger entry per change, a reply under each note it answers, and the notes set to fixed. A note left on
   a pick asks for changes too: give it as `pick:demos:<round>` or `pick:decisions:<id>`, as `read` shows. Add
-  `--rule "<what must stay true>"` when the note states something later work must keep. A question gets
+  `--rule "<what must stay true>"` when the note states something later work must keep: it holds at once as a
+  pending rule and becomes confirmed when the user confirms the note. A spec or a decision the user settles
+  becomes a rule the same way, with `board.py rule` (`--confirm R4` when they agree later, `--drop R4` to
+  remove one). A question gets
   `board.py reply <b> <id> "<answer>" --status answered`; a note you will not do gets `--status wontdo` with
   the reason; `--status doing` says you are on a long one. Only the user confirms or reopens a note.
+- When the user gives notes in the chat instead of on the board, record them first, one note per point:
+  `board.py note <b> "<their words>" [--target shot:S04a] [--quote "words on the board"]`. Then they get
+  fixed, tracked and turned into rules like board notes, and big critiques don't bypass the ledger.
 - `read` shows what needs you (open, reopened, doing, and threads the user wrote in last); `read --all` shows
-  the rest. The standing rules it prints at the end are confirmed notes: keep them true.
+  the rest. The standing rules it prints at the end, pending and confirmed: keep them all true.
 - Revise, run `board.py check <b>`, then `board.py round <b> <next round name>` (unconfirmed notes carry over
   with their history) and publish again. Earlier rounds stay browsable on the board.
+
+## Long productions
+
+A film with many rounds outlives one conversation. Keep the state on disk, not in your context:
+
+- **Hand-off:** before a session ends or gets long, run `board.py handoff <b> --owner <next session>`; its
+  `handoff.md` gathers the brief, decisions, standing rules, open notes, recent changes, the file map and the
+  server. Fill in its Next steps. A session that resumes reads it first and takes the folder over with
+  `board.py handoff <b> --owner <its name>`.
+- **One owner:** one session edits the board folder at a time; pass `--name <your session>` to `check`,
+  `serve` and `wait`, which warn when another session owns it. A fork or helper works in its own folder and
+  hands its results back.
+- **The same address:** `serve` reuses the board's last port and key, so the user's link keeps working
+  after a restart; give a new link only when it says the address changed.
+- **One timing, bars from 1:** `board.json`'s `timing` is the beat grid; the analysis file it was copied from
+  is only its source. Pass the board to the media scripts (`--timing <b>`), and when you trim the track or
+  correct the grid, correct `board.json` and update or remove the other `timing*.json` copies (`check` warns
+  about one that disagrees). Bars
+  count from 1 as on the board, both ends included ("bars 11–18"); in code use
+  `_media.Grid(timing).bar_time(bar, beat)` rather than counting by hand.
+- **Context budget:** look at pictures as contact sheets or at reduced size, and open full size only to judge
+  a detail. Hand batch checks (every cell of a sheet, every frame against the spec) to helper agents that
+  report only the failures.
 
 ## Rules
 
 - Never invent numbers, quotes, customers or results (step 1 has the facts rule), and no decorative fake
   data (measurements, coordinates, dates) either.
-- No brand logos, UI copies, characters or footage you were not given rights to; product names may appear as
-  words. Everything downloaded (fonts, textures, models, music, footage) must carry a licence that allows the
+- No brand logos, UI copies, existing characters or footage you were not given rights to; product names may
+  appear as words. Caricatures of public figures are the user's decision; build them as
+  `references/characters.md` says. Everything downloaded (fonts, textures, models, music, footage) must carry a licence that allows the
   film's use; log it with its source in the board folder's `credits.md`.
 - Report every tool or package you install: name, version, licence and where it went. Prefer what the
   machine and the project already have; ask before installing something large or paid.

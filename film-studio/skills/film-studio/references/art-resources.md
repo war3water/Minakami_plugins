@@ -40,10 +40,14 @@ describe the picture, not the user or their company, unless the user agrees.
 
 ## Using generated art well
 
-- Fix a character or product look once (a reference sheet: front, side, expressions) and generate every shot
-  from it, so it stays the same across the film.
+- Fix a character or product look once and generate every shot from it, so it stays the same across the
+  film. For characters this means a model sheet with a written spec, drawn in one hand for the whole cast
+  (`characters.md`).
+- The generator's default look (even detail, airbrushed shading, coloured rim light) is not the film's style.
+  Build frames from layers in the target style's construction (`techniques.md`).
 - Generate at the size the film needs, or larger; check edges, hands, text and logos in every image (generated
   text is usually wrong: set text in code instead).
 - Keep every prompt, seed and output in the board folder (`assets/gen/`) and log the tool and its terms in
   `credits.md`, so a shot can be regenerated and its rights checked later.
-- Art that must move (blinks, lip shapes, poses) needs frames made to match: same framing, same light.
+- Art that must move (blinks, lip shapes, poses, a whole action) needs frames made to match: same framing,
+  same light. Ask for an action as a sprite sheet and clean it with `scripts/drawn.py` (`techniques.md`).

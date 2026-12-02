@@ -52,6 +52,7 @@ a { color: inherit; text-underline-offset: 2px; }
 .mono, .tc { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .muted { color: var(--muted); }
 .small { font-size: 12.5px; }
+.pre { white-space: pre-line; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- header and tabs */
@@ -589,6 +590,20 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
 .change-head .cid { font-size: 12px; color: var(--muted); }
 .change-head .who { font-weight: 600; font-size: 13px; color: var(--info); }
 .change-text { max-width: 80ch; }
+.md { white-space: normal; }
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md p { margin: 0 0 .55em; }
+.md ul, .md ol { margin: .2em 0 .55em; padding-left: 1.4em; }
+.md li { margin: .1em 0; }
+.md .md-h { margin: .7em 0 .3em; font-size: 14px; color: var(--ink); }
+.md h5.md-h { font-size: 13px; }
+.md code { font-family: var(--mono); font-size: .9em; padding: 0 3px; border-radius: 3px; background: var(--inset); }
+.md a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.rule-state { margin-right: 2px; }
+.rule-id { font-size: 11.5px; color: var(--muted); }
+.rule-line { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; margin: 6px 0 0; font-size: 12.5px; color: var(--ink-2); }
+.chat-tag { font-size: 11px; color: var(--muted); border: 1px solid var(--line-2); border-radius: 9px; padding: 0 6px; }
 .change-links { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .nchip { appearance: none; display: inline-flex; gap: 6px; align-items: center; height: 22px; padding: 0 3px 0 7px; border: 1px solid var(--line-2); border-radius: 11px; background: var(--raised); cursor: pointer; font-size: 11.5px; color: var(--ink); }
 .nchip:hover { border-color: var(--ink-2); }
@@ -735,7 +750,13 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
   .style-card .sbody { padding: 8px 9px 10px; gap: 6px; }
   .seg.sty > button { padding: 0 7px; }
   .knob-list { grid-template-columns: minmax(0, 1fr); }
+  /* phones: the header wraps instead of pushing I'm done off the screen */
+  .title { flex-basis: 100%; }
+  .agent { white-space: normal; flex: 1 1 100%; }
+  .actions { flex-wrap: wrap; margin-left: 0; width: 100%; }
+  .actions .grow { display: none; }
 }
+html, body { overflow-x: hidden; }
 </style>
 </head>
 <body>
@@ -747,6 +768,7 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
       <span class="save-state" id="save-state"></span>
       <button class="btn" id="download" type="button" hidden></button>
       <button class="btn quiet" id="comment-mode" type="button"></button>
+      <button class="btn quiet" id="film-note" type="button"></button>
       <button class="btn icon quiet" id="theme" type="button"></button>
       <span class="grow"></span>
       <button class="btn solid" id="done" type="button"></button>
@@ -888,7 +910,9 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
     f_needs: "Needs you", f_open: "Open", f_done: "Done", f_all: "All", all_rounds: "All", reviewer: "By", everyone: "Everyone",
     empty_needs: "Nothing waits for you.", empty_open: "No open notes.", empty_done: "Nothing confirmed yet.",
     inbox_count_title: "{needs} waiting for you, {open} open", brief_notes_h: "Notes on the brief", loading: "Loading…", archived: "archived",
-    rules_h: "Standing rules", rules_sub: "Confirmed notes that later work must keep", no_rules: "None yet. A note you confirm becomes a rule here.",
+    rules_h: "Standing rules", rules_sub: "What later work must keep. A rule holds from the moment it is written; a pending one becomes confirmed when you confirm its note", no_rules: "None yet. A rule the agent sets, or a note you confirm, shows here.",
+    rule_pending: "Pending", rule_confirmed: "Confirmed", rule_spec: "From a spec", whole_film: "Whole film", rule_line: "Standing rule {id}",
+    film_note: "Note on the film", film_note_title: "Write a note on the whole film or this round", film_note_label: "The whole film", from_chat: "from the chat", from_chat_title: "Written in the chat; the agent put it on the board for you",
     rule_from: "Rule from {id}", n_changes: "{n} change(s)", no_changes: "No changes recorded yet. When the agent fixes a note it shows up here.",
     since_h: "Since {r}", since_sub: "board.json now against the copy archived with {r}", no_board_copy: "{r} was archived without a copy of the board.",
     nothing_since: "Nothing in the board changed since {r}.", shots_added: "Shots added", shots_removed: "Shots removed", cuts_added: "Cuts added",
@@ -931,7 +955,9 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
     f_needs: "待你处理", f_open: "未完成", f_done: "已完成", f_all: "全部", all_rounds: "全部", reviewer: "提出人", everyone: "所有人",
     empty_needs: "没有等你处理的批注。", empty_open: "没有未完成的批注。", empty_done: "还没有确认的批注。",
     inbox_count_title: "{needs} 条等你处理，{open} 条未完成", brief_notes_h: "关于简报的批注", loading: "正在加载…", archived: "已归档",
-    rules_h: "长期规则", rules_sub: "已确认的批注，后续修改必须保持", no_rules: "还没有。你确认的批注会成为这里的规则。",
+    rules_h: "长期规则", rules_sub: "后续修改必须保持。规则一写下就生效；待确认的规则在你确认对应批注后变为已确认", no_rules: "还没有。助手设定的规则或你确认的批注会显示在这里。",
+    rule_pending: "待确认", rule_confirmed: "已确认", rule_spec: "来自规格说明", whole_film: "整部影片", rule_line: "长期规则 {id}",
+    film_note: "批注整片", film_note_title: "为整部影片或本轮写一条批注", film_note_label: "整部影片", from_chat: "来自对话", from_chat_title: "在对话中写下，由助手替你记到看板上",
     rule_from: "来自 {id} 的规则", n_changes: "{n} 项改动", no_changes: "还没有记录改动。助手修改批注后会显示在这里。",
     since_h: "自 {r} 以来", since_sub: "当前 board.json 与 {r} 归档副本的对比", no_board_copy: "{r} 归档时没有保存分镜副本。",
     nothing_since: "自 {r} 以来分镜没有变化。", shots_added: "新增镜头", shots_removed: "删除镜头", cuts_added: "新增剪辑",
@@ -941,7 +967,7 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
   });
   // v0.3 words: treatment, reference analysis, inspiration, live demos, cost gates
   Object.assign(EN, {
-    treatment: "Treatment", f_treatment: "Treatment", t_idea: "The one idea", t_arc: "Arc", t_tone: "Tone", t_why: "Why it fits",
+    treatment: "Treatment", f_treatment: "Treatment", t_idea: "The one idea", t_arc: "Arc", t_tone: "Tone", t_world: "The world's rules", t_why: "Why it fits",
     ref_h: "Reference · {label}", ref_shots: "{n} shots", ref_avg: "avg {s} s", ref_median: "median {s} s", ref_cpm: "{n} cuts/min", ref_bpm: "{n} BPM",
     ref_onbeat: "{p}% of cuts on a beat", ref_len: "{s} s · {fps} fps", ref_shot: "Reference {label}, shot {n}", ref_note: "Note on this shot", palette: "Palette",
     ref_hint: "Click a shot to see it; the left edge marks a cut on the beat.",
@@ -963,7 +989,7 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
     cost_sum_h: "Paid generation", cost_sum: "approved of {b} asked · {n} of {m} approved", cost_none: "Nothing approved yet"
   });
   Object.assign(ZH, {
-    treatment: "创意方案", f_treatment: "创意方案", t_idea: "核心想法", t_arc: "结构", t_tone: "调性", t_why: "为什么合适",
+    treatment: "创意方案", f_treatment: "创意方案", t_idea: "核心想法", t_arc: "结构", t_tone: "调性", t_world: "世界规则", t_why: "为什么合适",
     ref_h: "参考 · {label}", ref_shots: "{n} 个镜头", ref_avg: "平均 {s} 秒", ref_median: "中位 {s} 秒", ref_cpm: "每分钟 {n} 刀", ref_bpm: "{n} BPM",
     ref_onbeat: "{p}% 的剪切落在拍点", ref_len: "{s} 秒 · {fps} fps", ref_shot: "参考 {label}，第 {n} 个镜头", ref_note: "批注这个镜头", palette: "色板",
     ref_hint: "点击镜头查看；左边的色条表示这一刀落在拍点上。",
@@ -988,6 +1014,7 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
   var T = ZH_UI ? ZH : EN;
   function fill(s, o) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return o && o[k] != null ? o[k] : m; }); }
   // ------------------------------------------------------------------ helpers
+  var AUTOMATED = !!navigator.webdriver;  // a browser driven by Playwright or similar: the agent's own check
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
     if (attrs) Object.keys(attrs).forEach(function (k) {
@@ -997,6 +1024,7 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
       else if (k === "text") n.textContent = v;
       else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), v);
       else if (v === true) n.setAttribute(k, "");
+      else if (k === "loading" && AUTOMATED) return;  // a headless check sees every picture in a full-page shot
       else n.setAttribute(k, v);
     });
     [].concat(kids == null ? [] : kids).forEach(function (c) {
@@ -1116,7 +1144,12 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
   // the frame of the next (or previous) beat that is not the frame we are on; base = film time of local 0
   function beatFrame(t, dir, base) { var f = frameOf(t - base), b = nextBeat(t, dir), guard = 0; while (frameOf(b - base) === f && guard++ < 4) b = nextBeat(b, dir); return frameOf(b - base); }
   function span(a, b) {
-    if (BPM) { var n = (b - a) / BEAT / BPB; var r = Math.round(n * 4) / 4; return fill(T.bars_n, { n: r % 1 ? r.toFixed(2).replace(/0$/, "") : r }); }
+    if (BPM) {
+      // whole and quarter bars read as such; anything else shows its real length (6.67, not 6.75)
+      var n = (b - a) / BEAT / BPB, r = Math.round(n * 4) / 4;
+      if (Math.abs(n - r) > 0.02) r = Math.round(n * 100) / 100;
+      return fill(T.bars_n, { n: r % 1 ? r.toFixed(2).replace(/0$/, "") : r });
+    }
     return fill(T.secs_n, { n: (b - a).toFixed(1) });
   }
   function where(t) { return tc(t) + (BPM ? " · " + T.bar + " " + barBeat(t) : "") + " · " + T.frame + " " + frameOf(t); }
@@ -1172,6 +1205,18 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
   function localStatus(root, status) {
     root.status = status;
     root.history = arr(root.history).concat([{ status: status, by: "user", at: nowIso(), round: LIVE_ROUND }]);
+  }
+  // a note's standing rule follows the note, as board.py keeps it: a `rule` holds at once, pending until the note is
+  // confirmed; a confirmed note without one makes a rule of its own text, which goes again if it is reopened
+  function syncRule(root) {
+    var rules = LIVE.ledger.rules, have = rules.filter(function (r) { return r.note === root.id; })[0];
+    var verified = statusOf(root) === "verified", text = root.rule_dropped ? null : (root.rule || (verified ? root.text : null));
+    if (!text) { LIVE.ledger.rules = rules.filter(function (r) { return r !== have; }); return; }
+    if (!have) {
+      var n = rules.reduce(function (m, r) { var k = /^R(\d+)$/i.exec(r.id || ""); return k ? Math.max(m, +k[1]) : m; }, +LIVE.ledger.rule_seq || 0) + 1;
+      have = { id: "R" + n, note: root.id, round: ROUND, at: nowIso() }; LIVE.ledger.rule_seq = n; rules.push(have);
+    }
+    have.text = text; have.state = verified ? "confirmed" : "pending"; have.targets = ruleTargets(root);
   }
   function ruleTargets(root) {
     var out = [], seen = {};
@@ -1291,7 +1336,7 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
     LIVE.notes = migrate(arr(base.notes).slice()); LIVE.picks = base.picks || LIVE.picks; LIVE.done = base.done || null;
     PICK_KINDS.forEach(function (k) { LIVE.picks[k] = LIVE.picks[k] || {}; });
     var led = B._ledger || base.ledger || {};
-    LIVE.ledger = { changes: arr(led.changes), rules: arr(led.rules) };
+    LIVE.ledger = { changes: arr(led.changes), rules: arr(led.rules), rule_seq: +led.rule_seq || 0 };
     try { kept = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { lasting = false; }
     if (kept) {   // what this browser kept, on top of the feedback the page was built with
       arr(kept.notes).forEach(function (n) {
@@ -1366,9 +1411,7 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
           var atts = cleanAtts(attachments); if (atts.length) rep.attachments = atts;
           LIVE.notes.push(rep);
         }
-        var rules = LIVE.ledger.rules.filter(function (r) { return r.note !== root.id; });
-        if (status === "verified") rules.push({ note: root.id, text: root.rule || root.text || "", round: ROUND, targets: ruleTargets(root) });
-        LIVE.ledger.rules = rules;
+        syncRule(root);
         persist(); return Promise.resolve(root);
       },
       pick: function (kind, k, doc) {
@@ -1440,6 +1483,11 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
   commentBtn.appendChild(icon("cursor")); commentBtn.appendChild(document.createTextNode(T.comment));
   commentBtn.title = T.comment_mode_title;
   commentBtn.addEventListener("click", function () { setClickMode(!clickMode); });
+  // a note on the whole film (or this round), the same "general" target as the Inbox's general note
+  var filmNoteBtn = document.getElementById("film-note");
+  filmNoteBtn.appendChild(icon("note")); filmNoteBtn.appendChild(document.createTextNode(T.film_note));
+  filmNoteBtn.title = T.film_note_title;
+  filmNoteBtn.addEventListener("click", function () { setClickMode(false); popComposer({ target: { kind: "general" }, label: T.film_note_label }); });
   function banner(text, cls, extra) {
     var b = el("div", { class: "banner " + (cls || "") }, [el("span", { text: text })].concat(extra || []));
     document.getElementById("banners").appendChild(b); return b;
@@ -1931,6 +1979,61 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
     if (last < s.length) plain(s.slice(last));
     return frag;
   }
+  // agent-written text (reports, replies, descriptions) in a small, safe Markdown: # headings, **bold**,
+  // *italics*, `code`, - and 1. lists, [links](url), paragraphs. It is built from text nodes and never parsed as
+  // HTML, so nothing in the text can run or inject markup; `plain` draws the plain runs (richText adds file tokens)
+  var MD_INLINE = /`([^`\n]+)`|\*\*(?=\S)([^*\n]+?)\*\*|__(?=\S)([^_\n]+?)__|\*(?=[^\s*])([^*\n]+?)\*|(^|[^A-Za-z0-9_])_(?=[^\s_])([^_\n]+?)_(?![A-Za-z0-9_])|\[([^\]\n]+)\]\(([^()\s]+)\)/g;
+  function textNode(str) { return document.createTextNode(str); }
+  function mdHref(u) {
+    u = String(u || "").trim();
+    if (/^(https?:|mailto:)/i.test(u)) return u;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(u) || /^[\\/]/.test(u)) return null;   // javascript:, data:, file:, //host, /abs
+    return media(u);   // a file in the board folder
+  }
+  function mdInline(str, plain) {
+    var frag = document.createDocumentFragment(), re = new RegExp(MD_INLINE.source, "g"), last = 0, m;
+    function put(t) { if (t) frag.appendChild(plain(t)); }
+    function wrap(tag, inner) { var e = el(tag); e.appendChild(mdInline(inner, plain)); frag.appendChild(e); }
+    while ((m = re.exec(str))) {
+      var at = m.index + (m[5] !== undefined ? m[5].length : 0);   // the character before an _italic_ is text
+      put(str.slice(last, at));
+      if (m[1] !== undefined) frag.appendChild(el("code", { text: m[1] }));
+      else if (m[2] !== undefined || m[3] !== undefined) wrap("strong", m[2] !== undefined ? m[2] : m[3]);
+      else if (m[4] !== undefined || m[6] !== undefined) wrap("em", m[4] !== undefined ? m[4] : m[6]);
+      else {
+        var href = mdHref(m[8]);
+        if (href) { var a = el("a", { href: href, target: "_blank", rel: "noopener noreferrer" }); a.appendChild(mdInline(m[7], plain)); frag.appendChild(a); }
+        else put(m[0]);
+      }
+      last = re.lastIndex;
+    }
+    put(str.slice(last));
+    return frag;
+  }
+  function md(text, plain) {
+    plain = plain || textNode;
+    var box = el("div", { class: "md" }), para = null, list = null;
+    String(text == null ? "" : text).replace(/\r\n?/g, "\n").split("\n").forEach(function (ln) {
+      var h = /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/.exec(ln), ul = /^\s*[-*+\u2022]\s+(.*)$/.exec(ln), ol = /^\s*(\d{1,4})[.)]\s+(.*)$/.exec(ln);
+      if (!ln.trim()) { para = null; list = null; return; }
+      if (h) { para = null; list = null; var he = el(h[1].length <= 2 ? "h4" : "h5", { class: "md-h" }); he.appendChild(mdInline(h[2], plain)); box.appendChild(he); return; }
+      if (ul || ol) {
+        para = null;
+        var tag = ul ? "UL" : "OL";
+        if (!list || list.tagName !== tag) { list = el(tag.toLowerCase()); if (ol && +ol[1] !== 1) list.setAttribute("start", ol[1]); box.appendChild(list); }
+        var li = el("li"); li.appendChild(mdInline(ul ? ul[1] : ol[2], plain)); list.appendChild(li); return;
+      }
+      if (list && /^\s{2,}\S/.test(ln)) { list.lastChild.appendChild(textNode(" ")); list.lastChild.appendChild(mdInline(ln.trim(), plain)); return; }
+      list = null;
+      if (!para) { para = el("p"); box.appendChild(para); } else para.appendChild(el("br"));
+      para.appendChild(mdInline(ln, plain));
+    });
+    return box;
+  }
+  // an agent's message: Markdown, with [image #n] / [file #n] tokens as chips in the plain runs
+  function mdRich(text, atts, opts) { return md(text, function (t) { return richText(t, atts, opts); }); }
+  // the words a Markdown field shows, for finding a quoted anchor in it
+  function mdPlain(text) { return md(text).textContent; }
   function attToken(a, opts) {
     var label = shortName(a.name || (attIsImage(a) ? "image" : "file") + " " + a.n, 24);
     var title = tokenOf(a) + " " + (a.name || "") + (a.size ? " · " + fmtSize(a.size) : "");
@@ -2649,11 +2752,13 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
     if (tg.kind === "demo") { var r = DEMOS.filter(function (d) { return d.round === tg.round; })[0]; return r && arr(r.items).filter(function (i) { return i.id === tg.id; })[0]; }
     return null;
   }
+  var MD_FIELDS = { "report.text": 1, "decision.plain": 1, "demo.idea": 1, "change.text": 1 };
   function fieldText(tg, field) {
     if (!field) return null;
-    if (/^reply:/.test(field)) { var n = noteById(field.slice(6)); return n ? String(n.text || "") : null; }
+    if (/^reply:/.test(field)) { var n = noteById(field.slice(6)); return n ? (n.by !== "user" ? mdPlain(n.text) : String(n.text || "")) : null; }
     var o = tg && tg.kind === "brief" && /^(treatment|inspiration)\./.test(field) ? B : objFor(tg); if (!o) return null;
     var parts = field.split("."); for (var i = 0; i < parts.length && o != null; i++) o = o[parts[i]];
+    if (o != null && MD_FIELDS[(tg && tg.kind) + "." + field]) return mdPlain(o);
     return o == null ? null : Array.isArray(o) ? o.join(" ") : String(o);
   }
   function locate(txt, a) {
@@ -2731,6 +2836,7 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
         i === 0 && opts.showTarget ? el("span", { class: "oncut", text: targetLabel(tg)[0] }) : null,
         i === 0 && m.region ? el("span", { text: "▭ " + T.box }) : null,
         i === 0 ? versionBadge(root) : null,
+        m.source === "chat" ? el("span", { class: "chat-tag", title: T.from_chat_title, text: T.from_chat }) : null,
         i === 0 && root.round && root.round !== (VIEW ? VIEW.round : LIVE_ROUND) ? el("span", { text: fill(T.from_round, { r: root.round }) }) : null,
         el("span", { class: "time", text: clock_t(m.at) })]);
       var kids = [head];
@@ -2744,11 +2850,13 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
       }
       if (i === 0) { var mt = markupThumb(root); if (mt) kids.push(mt); }
       var txt = el("div", assign({ class: "msg-text" }, agent ? F("reply", m.id, "text") : null));
-      txt.appendChild(richText(m.text, m.attachments, { draw: ro ? null : drawCtx }));
+      txt.appendChild(agent ? mdRich(m.text, m.attachments, { draw: ro ? null : drawCtx }) : richText(m.text, m.attachments, { draw: ro ? null : drawCtx }));
       kids.push(txt);
       var strip = attStrip(m, { draw: ro ? null : drawCtx }); if (strip) kids.push(strip);
       th.appendChild(el("div", { class: "msg" + (i ? " reply" : "") + (agent ? " from-agent" : "") }, kids));
     });
+    var rl = arr(ledger().rules).filter(function (r) { return r.note === root.id; })[0];
+    if (rl) th.appendChild(el("div", { class: "rule-line" }, [ruleState(rl), el("b", { text: fill(T.rule_line, { id: rl.id || "" }) }), el("span", { text: rl.text || "" })]));
     var hl2 = histLine(root); if (hl2) th.appendChild(hl2);
     var acts = el("div", { class: "thread-actions" });
     if (!ro) {
@@ -3106,7 +3214,7 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
           p.what ? el("p", assign({ text: String(p.what) }, TF("arc." + x.i + ".what"))) : null]);
       })));
     }
-    kv([[T.t_tone, "tone"], [T.t_why, "why"]]);
+    kv([[T.t_tone, "tone"], [T.t_world, "world"], [T.t_why, "why"]]);
     return card;
   }
   // a demo made to match a reference: how many measures are close, and the rows (analyze_reference.py --compare)
@@ -3323,7 +3431,7 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
           el("img", { src: media(p), alt: label, loading: "lazy", class: "zoomable", onclick: function () { lightbox({ src: media(p), caption: (r.title || r.id) + " · " + label, draw: { target: { kind: "report", id: r.id } } }); } }), el("figcaption", { class: "lbl", text: label })]) : null; };
         var tg = { kind: "report", id: r.id };
         v.appendChild(el("article", assign({ class: "panel report" }, F("report", r.id)), [el("div", {}, [el("h3", assign({ text: r.title || r.id }, F("report", r.id, "title"))),
-          r.text ? el("p", assign({ class: "muted", text: r.text }, F("report", r.id, "text"))) : null]),
+          r.text ? el("div", assign({ class: "muted" }, F("report", r.id, "text")), [md(r.text)]) : null]),
           fig(r.before, T.before), fig(r.after, T.after), el("div", { class: "report-notes" }, [notesBlock(tg, T.add_note, { quiet: true })])]));
       });
     }
@@ -3340,7 +3448,7 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
         el("div", {}, [el("h3", { text: T.must }), el("ul", {}, arr(BRIEF.must).map(function (x, i) { return el("li", assign({ text: x }, F("brief", null, "must." + i))); }))]),
         el("div", {}, [el("h3", { text: T.avoid }), el("ul", {}, arr(BRIEF.avoid).map(function (x, i) { return el("li", assign({ text: x }, F("brief", null, "avoid." + i))); }))])]));
     }
-    if (BRIEF.notes) left.appendChild(el("p", assign({ class: "muted", text: BRIEF.notes }, F("brief", null, "notes"))));
+    if (BRIEF.notes) left.appendChild(el("p", assign({ class: "muted pre", text: BRIEF.notes }, F("brief", null, "notes"))));
     if (arr(BRIEF.references).length) {
       left.appendChild(el("div", {}, [el("h3", { text: T.references, style: "font-size:14px;margin-bottom:6px" }), el("div", { class: "refs" }, arr(BRIEF.references).map(function (r) {
         var p = r.path || r.url || "";
@@ -3939,9 +4047,9 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
       el("div", { class: "slice" }, [
         el("div", { class: "section-head" }, [el("h2", { text: T.slice + (BPM ? "  " + T.bar + " " + barAt(SL.from + 0.12) + "–" + barAt(SL.to - 0.12) : "") }),
           el("span", { class: "tc muted small", text: tc(SL.from) + "–" + tc(SL.to) + "  (" + span(SL.from, SL.to) + ")" })]),
-        SL.why ? el("p", { text: SL.why }) : null,
+        SL.why ? md(SL.why) : null,
         R.script ? el("p", { class: "muted" }, [el("span", { text: T.script + ": " }), el("span", { text: R.script })]) : null,
-        R.recommendation ? el("p", {}, [el("span", { class: "chip rec", text: T.recommendation }), " ", R.recommendation]) : null,
+        R.recommendation ? el("div", {}, [el("span", { class: "chip rec", text: T.recommendation }), md(R.recommendation)]) : null,
         R.brief ? el("p", { class: "small" }, [el("a", { href: media(R.brief), target: "_blank", rel: "noopener", text: T.demo_brief })]) : null]),
       el("div", { class: "ctrls" }, [DEMOS.length > 1 ? el("span", { class: "lbl", text: T.round_label }) : null, DEMOS.length > 1 ? roundSel : null,
         el("span", { class: "lbl", text: T.per_row }), colSeg])]);
@@ -4337,7 +4445,7 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
       var DF = function (f) { return F("decision", d.id, f); };
       var card = el("article", assign({ class: "panel decision", id: "decision-" + d.id }, DF(null)));
       card.appendChild(el("div", { class: "section-head" }, [el("h2", assign({ text: d.title || d.id }, DF("title"))), el("span", { class: "muted small mono", text: d.id })]));
-      if (d.plain) card.appendChild(el("p", assign({ class: "plain", text: d.plain }, DF("plain"))));
+      if (d.plain) card.appendChild(el("div", assign({ class: "plain" }, DF("plain")), [md(d.plain)]));
       var costEl = null, costState = null;
       if (d.cost && typeof d.cost === "object") {
         costState = el("span", { class: "state" });
@@ -4538,6 +4646,7 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
     if (cur && t.v && shotV(cur) > +t.v) c.title = fill(T.now_v, { v: shotV(cur) });
     return c;
   }
+  function ruleState(r) { var c = r.state === "pending" ? "pending" : "confirmed"; return el("span", { class: "st rule-state st-" + (c === "pending" ? "open" : "verified"), text: c === "pending" ? T.rule_pending : T.rule_confirmed }); }
   function noteChip(id) {
     var n = noteById(id);
     return el("button", { type: "button", class: "nchip", onclick: function () { if (n) jumpTo(n); } }, [el("span", { class: "mono", text: id }), n ? stChip(statusOf(n)) : el("span", { class: "muted", text: T.archived })]);
@@ -4556,8 +4665,10 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
       var rules = arr(L.rules);
       top.appendChild(el("section", { class: "panel rules" }, [el("div", { class: "section-head" }, [el("h2", { text: T.rules_h }), el("span", { class: "muted small", text: T.rules_sub })]),
         rules.length ? el("ol", { class: "rule-list" }, rules.map(function (r) {
-          return el("li", F("general", null, null, { "data-label": fill(T.rule_from, { id: r.note }) }), [el("span", { class: "rule-text", text: r.text || "" }), el("span", { class: "rule-meta" }, [noteChip(r.note),
-            r.round ? el("span", { class: "muted small", text: r.round }) : null].concat(arr(r.targets).map(targetChip)))]);
+          return el("li", F("general", null, null, { "data-label": fill(T.rule_from, { id: r.id || r.note }) }), [el("span", { class: "rule-text", text: r.text || "" }), el("span", { class: "rule-meta" }, [
+            r.id ? el("span", { class: "mono rule-id", text: r.id }) : null, ruleState(r),
+            r.note ? noteChip(r.note) : el("span", { class: "chip", text: T.rule_spec }),
+            r.round ? el("span", { class: "muted small", text: r.round }) : null].concat(arr(r.targets).length ? arr(r.targets).map(targetChip) : [el("span", { class: "muted small", text: T.whole_film })]))]);
         })) : el("p", { class: "muted small", text: T.no_rules })]));
       var byRound = {}, rorder = [];
       arr(L.changes).forEach(function (c) { var r = c.round || "—"; if (!byRound[r]) { byRound[r] = []; rorder.push(r); } byRound[r].push(c); });
@@ -4567,7 +4678,7 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
           var tl = notesBlock({ kind: "change", id: c.id }, T.comment, { quiet: true }); lists.push(tl.querySelector(".threads"));
           sec.appendChild(el("article", assign({ class: "panel change", "data-change": c.id }, F("change", c.id)), [
             el("div", { class: "change-head" }, [el("span", { class: "mono cid", text: c.id }), el("span", { class: "who", text: c.by || AGENT }), el("span", { class: "muted small", text: (c.at || "").slice(0, 10) + " " + clock_t(c.at) })]),
-            el("p", assign({ class: "change-text", text: c.text || "" }, F("change", c.id, "text"))),
+            el("div", assign({ class: "change-text" }, F("change", c.id, "text")), [md(c.text || "")]),
             arr(c.notes).length || arr(c.targets).length ? el("div", { class: "change-links" }, arr(c.notes).map(noteChip).concat(arr(c.targets).map(targetChip))) : null,
             arr(c.evidence).length ? el("div", { class: "evids" }, arr(c.evidence).map(evidenceEl)) : null,
             tl]));
@@ -4731,7 +4842,7 @@ mark.anc.s-reopened { background: var(--warn-soft); border-bottom-color: var(--w
     GEN = 1;
     buildTabs();
     paintAgent(); paintDone(); emit();
-    if (!canWrite()) commentBtn.hidden = true;
+    if (!canWrite()) { commentBtn.hidden = true; filmNoteBtn.hidden = true; }
     var saved = store_get(tabKey);
     show(saved && views[OLD_TAB[saved] || saved] ? saved : (DEMOS.length && !FB.notes.length ? "demos" : TABS[0].key));
     window.filmBoard.ready = true;
