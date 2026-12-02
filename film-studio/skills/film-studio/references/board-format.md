@@ -276,6 +276,10 @@ and warns when a shot changed without a new `v`.
         "type": "text", "field": "picture",      // selected words: the field they are in, and the quote
         "quote": "the subtitle is struck out", "prefix": "on paper; ", "suffix": " on the bar-8"
       },                                         // or {"type": "element", "label": "Timeline section Drop 1"}
+                                                 // words across fields keep the quote with a "label" (the item)
+                                                 // instead of a field; words or a click outside any board item
+                                                 // make a "general" note whose anchor "label" names the tab and
+                                                 // heading, with "view" the tab key
       "text": "Like [image #1]; the strike should follow (1). See [file #2]",
       "attachments": [                           // the files the text refers to as [image #n] / [file #n]
         {"n": 1, "kind": "image", "name": "ref.png", "path": "uploads/n7/1-ref.png", "size": 48211,
@@ -316,7 +320,7 @@ and warns when a shot changed without a new `v`.
   "seq": 27,                                     // the highest note number ever given; new ids continue after it
   "done": {"round": "r1", "at": "…"},            // set by the page's I'm done button
   "agent": {"name": "Claude", "state": "reading", "at": "…", "seen": {}}
-                                                 // set by `wait`/`reply`: state "reading" | "working"; the page
+                                                 // set by `wait`/`reply`: state "waiting" | "reading" | "working"; the page
                                                  // shows "away" when it goes stale; `seen` is what wait already printed
 }
 ```
@@ -396,7 +400,7 @@ compare a shot's frame or a cut between rounds; `check` uses the last copy to fi
 | `board.py new <slug> [--assets <files…>] [--root DIR]` | creates `.film-studio/<slug>/` in the current folder with a starter `board.json`, `context.md`, `.gitignore`, and copies the given files into `assets/` |
 | `board.py check <board.json>` | validates the data and every path (the treatment, reference analyses, inspiration ids when the catalogue is there, live pages inside `demos/`, params, cost gates); compares with the last round's copy: shots changed without a new `v`, standing rules on changed shots, open notes whose target is gone; prints errors (must fix) and warnings (act on) |
 | `board.py serve <board.json> [--port N] [--open] [--foreground]` | serves the page on 127.0.0.1 in the background, prints the address with its `#token=`; renders from board.json on every load; serves media and uploads with byte ranges so videos seek (an upload that is not a known media or text type, and any page or script, is only downloaded) |
-| `board.py wait <board.json> [--timeout S] [--name N]` | blocks until a new note, pick or done arrives; prints what is new (style picks, saved live settings as differences from the defaults, and new notes with their live settings); the page shows the agent is reading along |
+| `board.py wait <board.json> [--timeout S] [--name N] [--each]` | blocks until the user presses I'm done, then prints everything new since the agent last looked (style picks, saved live settings as differences from the defaults, and new notes with their live settings); the page says the notes are read when I'm done is pressed. `--each` returns on every new note, pick, confirm or reopen, and the page shows the agent reading along |
 | `board.py reply <board.json> <note id> <text or -> [--status doing\|answered\|wontdo] [--attach FILES…]` | posts an agent reply under a note and, with `--status`, moves the note on; `--attach` adds files (before/after images) |
 | `board.py fix <board.json> <note ids> <text or -> [--shots IDS] [--evidence FILES…] [--rule TEXT] [--attach FILES…]` | the change for one or more notes (ids comma-separated; a pick whose note asked for the change is `pick:demos:<round>` or `pick:decisions:<id>`, marked `handled` with the change id): replies under each, sets them `fixed`, adds a ledger entry with the shots' current versions, all in one locked write; `--rule` is what the note becomes once confirmed |
 | `board.py ledger <board.json> [--json]` | prints the changes by round and the standing rules |

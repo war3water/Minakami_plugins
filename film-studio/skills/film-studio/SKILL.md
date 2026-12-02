@@ -33,7 +33,8 @@ What the user typed after the skill name decides where to start:
 ```
 
 Each arrow into "board round" means: put the work on the board, tell the user, read everything back in one
-pass when they are done. The user can comment on anything at any time; you answer in the threads.
+pass when they are done. The user can comment on anything at any time; the notes gather on the board and
+come to you together when they press "I'm done", and you answer in the threads.
 
 **Pictures, not paragraphs.** People judge a film by watching it. Every round you build holds moving
 pictures made for this film: the storyboard drawn as stills that look like the film, its animatic, and 3 style
@@ -202,15 +203,17 @@ When the user has picked a style and has no open notes on the storyboard:
 - **Tell the user** in a few plain lines: the link, what is on the board this round and what you most need
   from them (a pick, a yes on the storyboard, their notes), the choices of expression you made on your own
   (how the cuts sit on the music, what you did to the sound, a lead or a hold) with the reason for each,
-  that they can pause any video and pin a note to the frame, and that they press "I'm done" or tell you when
-  they are finished. Do not repeat the board's content in the chat. The address works while the board's server runs: say that if the page stops
+  that they can select any words or click anything on the board to comment, or pause any video and pin a
+  note to the frame, and that their notes save as they go and reach you when they press "I'm done" or tell
+  you they are finished. Do not repeat the board's content in the chat. The address works while the board's server runs: say that if the page stops
   answering, they can ask you to open the board again, and write a standalone copy each round
   (`board.py build <b> --mode static`) whose file path you give as well, so they can look at it any time.
-- **While they review**, read along when they are working now: run `board.py wait <b>` (in the background
-  where your runtime notifies you when a command ends, otherwise in the foreground), answer each new note
-  as in step 6, and wait again. It also reports when the user reopens a note: that one comes first. Answer
-  in their language, in plain words. When a note shows the board is wrong, fix `board.json`, record it with
-  `board.py fix`, and ask them to reload.
+- **While they review**, run `board.py wait <b>` (in the background where your runtime notifies you when a
+  command ends, otherwise in the foreground; run it again when it times out). It returns once, when the user
+  presses "I'm done", with everything they left, so they can work through the whole board without a reply
+  landing on each note; then read back as in step 6. When they ask you to read along as they go,
+  `board.py wait <b> --each` returns on every new note, pick, confirm or reopen (a reopened note first):
+  answer each as in step 6 and wait again. Answer in their language, in plain words.
 
 ## 6. Read back, revise, next round
 
