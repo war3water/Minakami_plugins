@@ -175,6 +175,11 @@ warns about it.
           "cost": "≈0.4 s per frame; full film ≈ 25 min render",
           "risk": "Thin lines shimmer at 540p",
           "checks": "92% of hits on a beat",               // optional, from beatcheck
+          "stage": "look",               // look (one slice in different styles), element (one part tried on the
+                                         // film as decided so far) or final (everything decided, final quality);
+                                         // check asks for it in every demo round after the first
+          "leaves_out": [],              // for element and final: what the film has decided that this demo does
+                                         // not show yet, one short text each; [] when it shows everything
           "match": {"ref": "Ref A", "close": 15, "of": 20, "rows": []},  // optional: analyze_reference.py --compare
           "recommend": false,
           "live": "demos/r1/A/index.html", // optional: the same demo as a live page (references/live-demos.md)
@@ -399,7 +404,13 @@ shows that thread as needing the agent.
      "note": "n7", "text": "The mascot lands on the snare", "round": "r2", "at": "…", "by": "Claude",
      "targets": [{"kind": "shot", "id": "S04a"}]},
     {"id": "R4", "state": "confirmed", "confirmed": "…",   // no "note": a rule from a spec (`board.py rule`)
-     "text": "The hood is a hood, not a hat", "round": "r2", "at": "…", "by": "Claude", "targets": []}
+     "text": "The hood is a hood, not a hat", "round": "r2", "at": "…", "by": "Claude", "targets": []},
+    {"id": "R5", "state": "replaced", "replaced_by": "R7", "replaced": "…",  // no longer holds; kept as history
+     "text": "Titles: Chinese large, English small", "round": "r1", "at": "…", "by": "Claude", "targets": []},
+    {"id": "R6", "state": "proposal",            // the agent's own idea; holds only once the user confirms it
+     "text": "Every episode: setup, payoff, rest", "round": "r2", "at": "…", "by": "Claude", "targets": []},
+    {"id": "R7", "state": "pending", "replaces": ["R5"], "pick": ["pick:decisions:d-lang"],  // from a pick
+     "text": "Every word on screen in English", "round": "r4", "at": "…", "by": "Claude", "targets": []}
   ],
   "rule_seq": 4                                  // the highest rule number ever given
 }
@@ -412,6 +423,15 @@ holds). A note confirmed without a `rule` makes a confirmed rule of its own text
 reopened. A rule goes away when its note is deleted or the agent drops it (`rule --drop`; the note stays, and
 does not make a rule again). `board.py rule` adds a rule from a spec (a design spec, a character sheet, the
 user's own words in the chat) with no note: `pending` until marked `--confirmed` (or `--confirm ID` later).
+`fix pick:… --rule` makes a rule from a pick (`pick` names it), `pending` the same way.
+
+Two more states sit outside the rules that hold. A `proposal` (`rule --proposal`) is a structure or convention
+the agent derived rather than the user's words: `read` and `handoff` list it apart, the Changes tab shows it
+under the agent's proposals, and `check` warns while it is unconfirmed; `--confirm` makes it `confirmed`,
+`--drop` removes it. A `replaced` rule (`rule --replace R5`, or `fix … --rule … --replaces R5`) no longer holds:
+it keeps its text, `replaced_by` names the rule that took its place (which lists it in `replaces`), its note no
+longer makes a rule, `read` and `handoff` fold it into one line, and the Changes tab folds it away. The command
+lists the old rule's targets, the treatment and the briefs as the places to revise.
 Rules of notes a round archived stay. A ledger from before 0.2 loads as it was, each rule given the next id and
 the state `confirmed`; a fixed note whose `rule` never became a rule gets its pending rule on the next `read`,
 `ledger`, `handoff` or `serve`.
@@ -441,10 +461,10 @@ compare a shot's frame or a cut between rounds; `check` uses the last copy to fi
 | `board.py serve <board.json> [--port N] [--open] [--foreground] [--name N]` | serves the page on 127.0.0.1 in the background, prints the address with its `#token=`; renders from board.json on every load; serves media and uploads with byte ranges so videos seek (an upload that is not a known media or text type, and any page or script, is only downloaded). It reuses the board's last port (unless `--port`) and the same key from `server.key`, so the user's link keeps working; when the last server died it says so, and says whether the address is unchanged or changed (its port was taken) |
 | `board.py wait <board.json> [--timeout S] [--name N] [--each]` | blocks until the user presses I'm done, then prints everything new since the agent last looked (style picks, saved live settings as differences from the defaults, and new notes with their live settings); the page says the notes are read when I'm done is pressed. `--each` returns on every new note, pick, confirm or reopen, and the page shows the agent reading along |
 | `board.py reply <board.json> <note id> <text or -> [--status doing\|answered\|wontdo] [--attach FILES…]` | posts an agent reply under a note and, with `--status`, moves the note on; `--attach` adds files (before/after images) |
-| `board.py fix <board.json> <note ids> <text or -> [--shots IDS] [--evidence FILES…] [--rule TEXT] [--attach FILES…]` | the change for one or more notes (ids comma-separated; a pick whose note asked for the change is `pick:demos:<round>` or `pick:decisions:<id>`, marked `handled` with the change id): replies under each, sets them `fixed`, adds a ledger entry with the shots' current versions, all in one locked write; `--rule` makes a standing rule at once, pending until the user confirms the note |
+| `board.py fix <board.json> <note ids> <text or -> [--shots IDS] [--evidence FILES…] [--rule TEXT [--replaces IDS]] [--attach FILES…]` | the change for one or more notes (ids comma-separated; a pick whose note asked for the change is `pick:demos:<round>` or `pick:decisions:<id>`, marked `handled` with the change id): replies under each, sets them `fixed`, adds a ledger entry with the shots' current versions, all in one locked write; `--rule` makes a standing rule at once, pending until the user confirms the note (on a pick, a rule of its own); `--replaces` marks the rules it takes the place of as replaced |
 | `board.py note <board.json> <text or -> [--file F] [--target KIND[:ID]] [--quote Q] [--rule TEXT] [--attach FILES…] [--who NAME]` | records a note the user wrote in the chat as theirs (`by: "user"`, `source: "chat"`), on `--target` (`shot:S04a`, `scene:sc2`, `demo:r1:A`, `decision:d-end`, `brief`, `timing`; default `general`, the whole film) with `--quote` as its quoted words; it threads, is fixed and carries rules like any note, shows on the page marked "from the chat", and `wait` does not report it as new |
-| `board.py rule <board.json> [<text> [--targets KIND[:ID]…] [--confirmed] \| --drop ID \| --confirm ID]` | adds a standing rule from a spec, holding at once (`--targets` comma-separated or several; none = the whole film; `--confirmed` when the user wrote or approved it); `--drop` removes one; `--confirm` marks a spec rule confirmed; with nothing, lists the rules |
-| `board.py handoff <board.json> [--out FILE] [--owner NAME]` | writes `handoff.md` (`--out -` prints it): the brief in short, the round, picks and decisions across rounds, every standing rule with its state, open threads by status, the latest changes, the file map (folder, timing source, audio, frames, demos with their bars, cuts), the server's state and the commands to resume, and a Next steps section the agent fills in (kept when it is written again). `--owner` records the session that owns the folder in `owner.json` (`""` clears it) |
+| `board.py rule <board.json> [<text> [--targets KIND[:ID]…] [--confirmed \| --proposal] [--replace IDS] \| --drop ID \| --confirm ID]` | adds a standing rule from a spec, holding at once (`--targets` comma-separated or several; none = the whole film; `--confirmed` when the user wrote or approved it); `--proposal` records the agent's own idea, which holds only once confirmed; `--replace` marks the rules the new one takes the place of as replaced (the new one watches their targets unless `--targets` is given) and lists where to revise; `--drop` removes one; `--confirm` marks a spec rule or a proposal confirmed; with nothing, lists the rules |
+| `board.py handoff <board.json> [--out FILE] [--owner NAME]` | writes `handoff.md` (`--out -` prints it): the brief in short, the round, picks and decisions across rounds, every standing rule with its state, open threads by status, the latest changes, the file map (folder, timing source, audio, frames, demos with their bars, cuts), the server's state and the commands to resume (named by the skill's folder, not by a path, with the version that wrote the hand-off), and a Next steps section the agent fills in (kept when it is written again). `--owner` records the session that owns the folder in `owner.json` (`""` clears it) |
 | `board.py ledger <board.json> [--json]` | prints the changes by round and the standing rules with their ids and states |
 | `board.py read <board.json> [--round R] [--all] [--json]` | prints the picks (with the style picks by love / maybe / no, saved live settings and cost gates), the done state and the threads that need the agent (open, reopened, doing), grouped by target in film order, with each attachment's path, the drawing's shapes and the quoted words; `--all` adds the rest (fixed, answered, wontdo, verified) |
 | `board.py round <board.json> <name>` | archives the current round's feedback with a copy of board.json and its frame hashes, closes the verified threads, carries every other thread over with its history, leaves the ledger as it is, and sets `round` to the new name |
