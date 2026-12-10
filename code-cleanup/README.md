@@ -33,6 +33,10 @@ Start the request with the skill's name in your runtime's form:
 | Grok Build | `/code-cleanup:code-cleanup`, or `/code-cleanup` when no other skill has that name |
 | pi | `/skill:code-cleanup` |
 
+**User-invoked only.** A cleanup edits your code, so the model never starts it on its own: start the request with
+the skill's name (`disable-model-invocation: true` on the skill; `policy.allow_implicit_invocation: false` in the
+Codex skill policy).
+
 You don't need to investigate anything first. The prompts below use the Claude Code form.
 
 | You want | Type | Tested |

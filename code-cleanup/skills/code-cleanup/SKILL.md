@@ -1,6 +1,7 @@
 ---
 name: code-cleanup
 description: Cleans up a codebase so a maintainer can read, debug, and change it, without changing what it does. Scales from one targeted change, to removing dead code and junk, to flattening call paths that jump through needless layers and splitting god functions, to a full overhaul or an ongoing campaign; when the request is empty or vague it surveys the project and asks which level to do. Use when someone asks to clean up, tidy, refactor, reorganize, untangle, simplify, remove dead code, or pay down technical debt.
+disable-model-invocation: true
 allowed-tools: Read(${CLAUDE_SKILL_DIR}/**)
 ---
 

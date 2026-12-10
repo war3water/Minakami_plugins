@@ -1,6 +1,7 @@
 ---
 name: film-studio
 description: Pre-production studio for any video that should look professionally made (a brand or product film, a team or company introduction, a launch teaser, a trailer, an explainer, a music-driven motion piece, a social cut-down). It turns an idea into a timed storyboard and 3–5 short live style demos, puts them on one local review board where the user plays the demos in sync, picks or mixes a style and pins notes to exact frames, then reads every note back and revises round by round until the storyboard and the style are locked into a build brief. Use it whenever someone wants to make, plan, storyboard, pitch or art-direct a video, animation, motion graphic or film, wants to compare looks or "see a few styles first", or has review notes on a cut, even when they don't say "storyboard" or name this skill.
+disable-model-invocation: true
 allowed-tools: Read(${CLAUDE_SKILL_DIR}/**)
 ---
 

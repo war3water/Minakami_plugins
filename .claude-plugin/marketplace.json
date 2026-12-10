@@ -56,7 +56,7 @@
     },
     {
       "name": "code-cleanup",
-      "version": "4.3.0",
+      "version": "4.3.1",
       "description": "Clean up a codebase so a maintainer can read, debug, and change it, without changing what it does — from one targeted change, to removing dead code and junk, to flattening call paths and splitting god functions, to a full overhaul, or a map and plan only. An empty or vague request gets a short survey and one question about the level.",
       "category": "refactoring",
       "source": {
@@ -86,7 +86,7 @@
     },
     {
       "name": "film-studio",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "description": "Pre-production for videos that should look professionally made — brand and team films, product teasers, trailers, explainers, music-driven motion pieces. Turns an idea into a timed storyboard (beat grid from the music, or the voiceover) and 3–5 short live style demos, puts them on one local review board where you play the demos in sync, pick or mix a style and pin notes to exact frames, then reads every note back and revises round by round until the storyboard and the style are locked into a build brief.",
       "category": "creative",
       "source": {

@@ -94,10 +94,14 @@ codex plugin add film-studio@minakami-plugins        # Codex CLI
 
 | Runtime | Command |
 |---|---|
-| Claude Code | `/film-studio:film-studio <your idea, track or script>` (it also starts on its own when you ask for a video) |
+| Claude Code | `/film-studio:film-studio <your idea, track or script>` |
 | Codex CLI | `$film-studio` |
 | Grok Build | `/film-studio` |
 | pi | `/skill:film-studio` |
+
+**User-invoked only.** A run builds demos and opens a local board, so the model never starts it on its own: start
+the request with the command above (`disable-model-invocation: true` on the skill;
+`policy.allow_implicit_invocation: false` in the Codex skill policy).
 
 `/film-studio:film-studio example` opens a small example board to try the page.
 
