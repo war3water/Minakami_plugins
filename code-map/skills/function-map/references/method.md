@@ -14,6 +14,8 @@ The page is for a reader who does not know the project. Each section below says 
 
 ## Real values
 
+**When the code models something outside itself** (a scientific principle, a physical system, a market, a business rule), the page says what the model is of, where each number it starts from comes from (a source the reader can open, or "chosen for illustration"), and where the model differs from the real thing. A reader learns the subject from the page as much as the code, so a simplification it does not name teaches something false.
+
 Recorded values are the point of the page: they show what the code really does, including what nobody designed. Prefer them to values worked out by reading.
 
 - **Run the real code, with stand-ins only at the edges.** The flow's own code runs as it is. Where it would call a model, a paid service, the network, or act outside the copy, a small stand-in takes its place and does what a real one would at that point. Say on the page what the stand-in decided that a real one would have decided, so nobody mistakes a script's choice for the program's.
