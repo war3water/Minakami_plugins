@@ -1,11 +1,12 @@
 # code-map
 
-Two user-invoked skills for understanding a repository and keeping its documentation true. Both work in Claude Code and Codex CLI from the same plugin source.
+Three user-invoked skills for understanding a repository and keeping its documentation true. Both work in Claude Code and Codex CLI from the same plugin source.
 
 | Skill | Claude Code | Codex CLI | What it makes |
 |---|---|---|---|
 | `code-map` | `/code-map:code-map` | `$code-map` | one local HTML file: a layered, provenance-checked map of the code, regenerated whenever you want a fresh snapshot |
 | `wiki` | `/code-map:wiki` | `$wiki` | a code wiki in the repository (the README as front page plus pages in `docs/wiki/`), which an agent keeps current with the code |
+| `function-map` | `/code-map:function-map` | `$function-map` | one local HTML file outside the repository: a flow drawn block by block and filled with the values of real runs, so a person new to the project can see what each function was given, what it did and where each value went |
 
 `code-map` depends on no other plugin in this marketplace. The wiki's README guidance is adapted from the checklist of `agent-coord-bootstrap`'s `review-readme` skill, with its sources, and suggests that skill for a full README review when it is installed; nothing here needs it.
 
@@ -155,6 +156,25 @@ Evaluated on 2026-10-23 with Opus 5.5 on three repositories: docread, the worked
 
 The viewer has marked 4.3.0 (MIT) and the JetBrains Mono font (OFL 1.1, Latin subset) inlined, and KaTeX 0.16.11 (MIT) with its fonts when a page has formulas, so it opens from disk with no network access. It sanitizes page HTML before showing it.
 
+## function-map: one flow, with the values of real runs
+
+A function map is one page about one flow: the steps a person would name when explaining it, drawn as blocks, and the values that pass between them, recorded while the project's own code ran in a throwaway copy. It is for discussing the system with its owner and for working on it as a developer, without guessing.
+
+- **Every block** shows what it is for, the function's real signature with the value passed for each parameter, what it read besides them (and the line that read it), what it returned and which line got that value, and what it left behind (and where). Steps inside it say which lines ran, with each line's values in a code window.
+- **Every arrow** is labelled with the value that travels, says how it travels (inside one call, through a file, to or from another process) and names the line that sends it and the line that takes it.
+- **Texts a program or a model reads** are shown as they read, with the program's fixed words, the inputs and what was filled in at run time marked apart.
+- **Runs side by side**: each block and arrow is compared with the other runs, so a pair of runs explains a branch. A block can open a drawing of its own.
+- **Nothing to guess**: `fmap_check.py` lists every id, field, parameter, placeholder, arrow and return value the page leaves unexplained, and `fmap_look.py` measures the layout in a real browser and takes pictures for a fresh reader who checks the page cold.
+
+**User-invoked only.** It runs the project's code only after you say yes to what will run, where, and with which stand-ins for anything that costs money or reaches the network; with `--no-run` it works from the code alone and says so on the page. Nothing is written into the repository, private paths and names are masked, and every copy and process is cleaned up.
+
+```text
+/code-map:function-map how an order becomes an invoice --out ../maps/orders.html
+$function-map                      # Codex CLI
+```
+
+The page opens from disk with no server. Its tools (`skills/function-map/tools/`) are standard-library Python; `fmap_look.py` needs Chrome, Edge or Chromium.
+
 ## Plugin layout
 
 ```text
@@ -164,6 +184,7 @@ code-map/
     references/extraction.md        Shared method: languages, entry points, pipeline, stable names, editor link schemes
     skills/code-map/                The map: SKILL.md runbook, references/data-schema.md, templates/viewer.html
     skills/wiki/                    The wiki: SKILL.md, references/ (build, update, pages, readme), templates/, tools/
+    skills/function-map/            The function map: SKILL.md, references/ (method, spec, cold-read), tools/ (fmap.py, fmap_lib.py, record.py, fmap_check.py, fmap_look.py, viewer.html, vendor/)
     skills/wiki/tools/              wiki.py, wiki_browser.py, diagram_style.js (how every flowchart is drawn; the other kinds and figures get the same colours), viewer_template.html, vendor/ (marked, KaTeX, the viewer's font; copied into repositories)
 ```
 
