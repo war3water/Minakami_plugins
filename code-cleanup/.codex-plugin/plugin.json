@@ -1,7 +1,7 @@
 {
   "name": "code-cleanup",
-  "version": "4.3.1",
-  "description": "Clean up a codebase so a maintainer can read, debug, and change it, without changing what it does — from one targeted change, to removing dead code and junk, to flattening call paths that jump through needless layers and splitting god functions, to a full overhaul, or a map and plan only. An empty or vague request gets a short survey and one question about the level.",
+  "version": "4.4.0",
+  "description": "Clean up a codebase so a maintainer can read, debug, and change it, without changing what it does — from one targeted change, to removing dead code and junk, to flattening call paths that jump through needless layers and splitting god functions, to a full overhaul, or a map and plan only. An empty or vague request gets a short survey and one question about the level. A second skill, over-defence, removes excessive defensive code, tests, and agent rules, and keeps the protection a project needs.",
   "author": {
     "name": "war3water",
     "url": "https://github.com/war3water/Minakami_plugins"
@@ -11,7 +11,8 @@
     "displayName": "Code Cleanup",
     "category": "refactoring",
     "defaultPrompt": [
-      "Run /code-cleanup:code-cleanup (Claude Code) or $code-cleanup (Codex) in the repository, followed by what hurts in your own words — or nothing, and it surveys the project and asks which level to do."
+      "Run /code-cleanup:code-cleanup (Claude Code) or $code-cleanup (Codex) in the repository, followed by what hurts in your own words — or nothing, and it surveys the project and asks which level to do.",
+      "Run /code-cleanup:over-defence (Claude Code) or $over-defence (Codex) to clear out defensive code, tests, and agent rules that protect nothing; it removes what needs no decision and lists the rest for your yes."
     ]
   }
 }

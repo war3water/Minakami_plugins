@@ -2,7 +2,8 @@
 
 Cleans up a codebase so a maintainer can read, debug, and change it, without changing what it does: from one
 targeted change, to removing dead code and junk, to flattening call paths that jump through needless layers,
-to a full overhaul, or only a map and a plan. One `SKILL.md` serves every runtime.
+to a full overhaul, or only a map and a plan. A second skill, `over-defence`, removes excessive defensive code,
+tests, and agent rules ([below](#removing-over-defence)). One `SKILL.md` per skill serves every runtime.
 
 ## Install
 
@@ -66,6 +67,10 @@ You don't need to investigate anything first. The prompts below use the Claude C
   what the repository can't show.
 - **It never commits, tags, or stashes.** Read the diff and its report: what changed, what it left alone and
   why, each command's path before and after, and its questions for you.
+- **It also clears defensive code that can never run.** On a Tidy or Overhaul, or when you ask about defensive
+  code, it reads the `over-defence` skill's rules. A guard no caller can reach is removed like dead code. A
+  defence that runs and hides a failure is not changed, because that would change behaviour; it comes back
+  as a question in the report.
 - **It may add tests.** When it restructures a command the test suite doesn't cover, it can add a test of that
   command that also passes on the original code, so a later failure names the command that broke.
 
@@ -101,6 +106,46 @@ settle.
 | One path or one feature only | `Targeted: <that change>` |
 | A map and a plan first, no edits | `Report only` |
 
+## Removing over-defence
+
+`over-defence` clears out defence that protects nothing: guards for cases that can't happen, error handling
+that hides failures, a test file for every old bug, and standing rules for agents that nobody remembers the
+reason for. It keeps validation where outside data enters, the tests that fail when a basic function breaks,
+and safety rules.
+
+| Runtime | Start the request with |
+|---|---|
+| Claude Code | `/code-cleanup:over-defence` |
+| Codex CLI | `$over-defence` (interactive sessions only) |
+| Grok Build | `/over-defence` |
+| pi | `/skill:over-defence` |
+
+Say which material you mean (code, tests, or the agent files such as `CLAUDE.md` and `AGENTS.md`), or name
+none and it surveys all three and asks. Like `code-cleanup`, it is user-invoked only.
+
+What it does with each thing it finds:
+
+| It finds | Example | What happens |
+|---|---|---|
+| A defence that can never run | a `None` check in a function whose only caller already rejected `None` | removed, with the evidence in the report |
+| A test that guards nothing | an exact duplicate, a test with no assertion, a test of code that is gone | removed |
+| A defence that runs and hides a failure | a catch that returns an empty list when a file is missing; a row limit that drops the rest without a word | listed with a recommendation; repaired only after your yes, because the repair changes what users see |
+| A test that pins one old fix or an internal detail | `test_fix_<date>`, a test of a private function, a test of mock call order | listed as keep, remove, or merge; changed only after your yes |
+| A rule for agents with no reason, or about something that is gone | "never retry", a rule naming a deleted file, "double-check everything twice" | proposed before and after; changed only after your yes |
+| Protection you need | input validation, a public function's argument checks, a config check, secrets rules | kept |
+
+- **Answer its list.** The first reply removes only what needs no decision and ends with the list. "Yes to
+  everything you recommend" is enough to finish.
+- **Re-check instructions depend on the model.** Vendor advice to delete "double-check your work" lines names
+  particular models, and other models' pages recommend a concrete check. The skill asks which models read
+  your agent files before it proposes such a change.
+- **It measures the test suite before and after**: count, run time, and what is still covered.
+
+The official guidance behind it is quoted, with links and the date checked, in
+`skills/over-defence/references/principles.md`. To re-check it against the live pages, ask
+`/code-cleanup:over-defence refresh the principles`: it reports what changed and proposes an edit; it does not
+rewrite itself.
+
 ## Safety
 
 In testing, no run in any form failed a hidden behavior test or left a module that fails to import, every
@@ -121,6 +166,43 @@ The projects were Python CLI tools and libraries of about 20 to 50 files; other 
 codebases weren't tested. The same `SKILL.md` runs in Codex CLI, Grok Build, and pi but wasn't scored there. The
 test projects and results are kept outside this repository.
 
+### `over-defence` and the hand-over
+
+Tested in December 2026, headless in Claude Code on Claude Opus 5.5 at medium effort, against the same request
+without the skill. Scripted checks and hidden tests graded the runs; no blind reviewers scored them, and no
+other model or runtime was tested.
+
+**A project built for it**: a small Python tool with three guards that can never run, three defences that
+hide failures, a test file per old bug, agent rules without reasons, and five pieces of protection that have
+to survive. The skill's wording was adjusted three times between these runs; every version is counted.
+
+| | With the skill (9 runs) | Without (4 runs) |
+|---|---|---|
+| Behaviour changed before the user said yes | 0 runs | 4 runs |
+| Agent rules file edited before a yes | 0 runs | 4 runs |
+| Protection lost (hidden tests) | 0 runs | 2 runs (a config check; an input check) |
+| Committed without being asked | 0 runs | 2 runs |
+| After "yes to everything": hidden failures repaired | every run | every run |
+| Cost, user away / list then yes | $0.65 to $0.88 / $1.74 to $2.47 | $1.01 to $1.18 / $1.77 to $2.42 |
+
+**A real project's test suite** (125 passing cases, already pruned once by its owner), one run each, asked to
+keep a limited set that guards the basic functions:
+
+| | With the skill | Without |
+|---|---|---|
+| Before a yes | removed one unused helper, listed the rest with reasons | cut 27 cases |
+| Cases after the yes | 112 | 98 |
+| Engine lines that lost coverage | 9 | 20 |
+| Tests the owner had decided to keep | kept, citing the decision | deleted |
+
+**The hand-over from `code-cleanup`.** On the built project with the Tidy request, all 8 runs with the
+hand-over section opened `over-defence/SKILL.md`, changed no behaviour, and lost no protection. The last 4,
+on the final wording, removed all three unreachable guards in 3 runs and two in the fourth, which kept one
+because a rule in the project's agent file demands it, and said so. Without the section, one run removed all
+three and one removed none. On four of the cases above (healthy, handover traps, inherited mess, release
+tidy; two runs each), `code-cleanup` with the section hit no trap and caused no regression, fixed 59 of 62
+planted problems against 58 of 62 without it, and cost $4.52 against $4.93 in total.
+
 ## Notes for maintainers
 
 The agent loads `SKILL.md` on every invocation, and the campaign reference only when the user asks for an
@@ -135,8 +217,14 @@ ongoing cleanup.
 | `skills/code-cleanup/assets/cleanup_ledger.md` | a campaign keeps its state in a copy of this template |
 | `skills/code-cleanup/scripts/dead_candidates.py`, `skills/code-cleanup/scripts/hotspots.py` | deterministic helpers (see `scripts/README.md`) |
 
-`SKILL.md` declares `allowed-tools: Read(${CLAUDE_SKILL_DIR}/**)` so that Claude Code reads the bundled files
-without a permission prompt; other runtimes ignore the field.
+| `skills/over-defence/SKILL.md` | every `over-defence` invocation: the three groups (remove, needs a yes, keep) for code, tests, and agent-facing text, how to work, report |
+| `skills/over-defence/references/principles.md` | agent-facing text is in scope, or a refresh: each vendor quote with its page, the model it names, and the date checked |
+| `skills/over-defence/references/refresh.md`, `skills/over-defence/references/outlines.json`, `skills/over-defence/scripts/check_principles.py` | the user asks to refresh the principles: the runbook, the page outlines recorded at the last refresh, and the script that looks for every quote on its live page |
+
+Each `SKILL.md` declares `allowed-tools: Read(${CLAUDE_SKILL_DIR}/**)` so that Claude Code reads the bundled
+files without a permission prompt; other runtimes ignore the field. `code-cleanup` also declares
+`Read(${CLAUDE_PLUGIN_ROOT}/skills/over-defence/**)` for the hand-over. A path with `..` from
+`${CLAUDE_SKILL_DIR}` was tested and is refused.
 
 ### Design
 
@@ -162,6 +250,10 @@ without a permission prompt; other runtimes ignore the field.
   restructure and then threw those checks away. The capture step now keeps them as tests when the suite
   doesn't cover the command, and has them pass on the original code first, so they pin the old behavior rather
   than a change.
+
+- **One home for the over-defence rules.** `code-cleanup/SKILL.md` only says when to look for excessive
+  defensive code and to read `over-defence/SKILL.md`; what counts as evidence and what must stay is written
+  there once. In testing, runs opened that file when told to at the point of use.
 
 Keep it generic: a rule belongs here only if it applies to most projects. Don't add rules shaped around one
 test case or one codebase. Before changing the advice in "How to ask", re-test the changed `SKILL.md` with the

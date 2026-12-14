@@ -2,7 +2,7 @@
 name: code-cleanup
 description: Cleans up a codebase so a maintainer can read, debug, and change it, without changing what it does. Scales from one targeted change, to removing dead code and junk, to flattening call paths that jump through needless layers and splitting god functions, to a full overhaul or an ongoing campaign; when the request is empty or vague it surveys the project and asks which level to do. Use when someone asks to clean up, tidy, refactor, reorganize, untangle, simplify, remove dead code, or pay down technical debt.
 disable-model-invocation: true
-allowed-tools: Read(${CLAUDE_SKILL_DIR}/**)
+allowed-tools: Read(${CLAUDE_SKILL_DIR}/**) Read(${CLAUDE_PLUGIN_ROOT}/skills/over-defence/**)
 ---
 
 # Code Cleanup
@@ -55,6 +55,16 @@ survey supports, carry it out in full, and state the level and why in the first 
 Before changing anything: read the README and docs against the code, and try the commands and examples they
 show; find the entry points; read the config, data, deploy, and CI files; run the tests. Fix what the
 repository's own evidence settles. Ask only about what depends on facts outside it (see "When to ask first").
+
+## Over-defensive code
+
+While surveying, also note defensive code that looks excessive: guards for cases no caller can produce, error
+handling that turns a failure into a default or an empty result, limits that drop data without saying so, and
+fallbacks or compatibility shims nothing selects. When the survey finds some and the level is Tidy or
+Overhaul, or when the request is about them at any level, read the sibling skill's file,
+`../over-defence/SKILL.md` (next to this skill's folder), before planning, and follow its section "When a
+code-cleanup run brings you here": it says what evidence a removal needs and what has to stay. At the other
+levels, or when that file isn't there, name what you saw in the report and change none of it.
 
 ## Reorganize and Overhaul
 
