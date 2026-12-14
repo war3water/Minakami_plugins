@@ -29,7 +29,7 @@ Under `https://platform.kimi.ai/docs/guide/`: `prompt-best-practice`, `use-json-
 
 ## Build an Agent with Kimi K3; Kimi API Tool Calling Best Practices
 
-- **Distilled (scoped, Kimi K3 series):** §Tools and the system prompt (name the searchable tool domains; keep the system prompt to role, workflow, and quality boundaries). Keeping tool behavior out of the system prompt is, with Meta's Muse Spark Open guide, the basis of `agentic.md` "Tool definitions live in the tool schema".
+- **Distilled (universal):** with DeepSeek's Tool Calls guide, `agentic.md` "Tools loaded on demand" ("advertise the domain tags the model can search"). Keeping the system prompt to role, workflow, and quality boundaries is, with Meta's Muse Spark Open guide, the basis of `agentic.md` "Tool definitions live in the tool schema". No Kimi model entry is left, so the Kimi models have no model file.
 - **Excluded:** `tool_choice`, on-demand tool injection, reasoning effort.
 - **Outline:** Build an Agent › Break Down the Task; Design Tools; Design the Prompt; Configure the K3 API; Complete Agent Loop; Run and Troubleshoot; Custom Tools and Optimization. Tool Calling › Declare a search tool, not all your tools; Use tool_choice to force first-turn retrieval; Inject tool definitions on demand; Pick the reasoning effort for the task; The complete flow; Related reading
 

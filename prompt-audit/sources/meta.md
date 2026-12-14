@@ -26,9 +26,8 @@ From `https://dev.meta.ai/llms.txt`: `docs/muse-spark-open/prompting.md`, `docs/
 
 ## Image, video, and audio understanding; Build a computer-use agent
 
-- **Distilled (scoped):** Muse Spark, §Images and computer use (one output shape, coordinate fields, point then count, a minimal system prompt); Muse Wonder, the strict computer-use system prompt.
+- **Distilled (scoped):** Muse Spark, §Images and computer use (one output shape, coordinate fields, point then count, a minimal system prompt); the strict computer-use system prompt and, for computer control through your own function or MCP tool, the 0–1000 grid in both the tool definition and the prompt, for Muse Wonder, Muse Spark and Muse Ember (the page says Spark and Ember "can run the same workflows"). The sample prompt's "Follow the coordinate convention that your computer tool defines" is consistent with the grid entry; no line of its own.
 - **Excluded:** image message structure, the computer tool setup, driver code.
-- **Pending:** computer control exposed as your own function or MCP tool needs the 0–1000 coordinate grid stated in both the tool definition and the prompt; the sample system prompt defers to the tool's coordinate convention; the page says Muse Spark and Muse Ember run the same workflows (a scope question for the Muse Wonder entry).
 - **Outline:** Images › Localize objects with perception grounding (Coordinate system; Prompt for structured coordinates; Some grounding modes: point, box, and count; Render annotation overlays). Computer use › How the observe-act loop works; Enable the computer tool; Provide a driver (Choosing a driver); Read and execute actions (Map coordinates to the screen); Return a screenshot; Handle safety checks; Run the loop; Manage conversation state; Handle done and incomplete; Set a strict system prompt; Code execution as an alternative; Next steps
 
 ## Llama 4 model card (GitHub)

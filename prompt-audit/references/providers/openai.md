@@ -12,7 +12,7 @@ OpenAI publishes prompting guidance per generation; one page covers several seri
 
 | Model | Id | Series | Model file | Status |
 |---|---|---|---|---|
-| GPT-6.3 Astra | `gpt-6.3-astra` | Astra | none: no model-specific guidance yet | Active, newest |
+| GPT-6.3 Astra | `gpt-6.3-astra` | Astra | `providers/openai/gpt-6-3-astra.md` | Active, newest |
 | GPT-6.2 Astra | `gpt-6.2-astra` | Astra | `providers/openai/gpt-6-2-astra.md` | Active |
 | GPT-6.2 Sol | `gpt-6.2-sol` | Sol | `providers/openai/gpt-6-2-sol.md` | Active, newest |
 | GPT-6.1 Sol | `gpt-6.1-sol` | Sol | `providers/openai/gpt-6-1-sol.md` | Active |

@@ -23,6 +23,6 @@ From the sitemap: `guides/json_mode`, `guides/tool_calls`, `guides/thinking_mode
 
 Replaces `guides/function_calling`, which now returns the site's fallback page.
 
-- **Candidates:** with deferred tool loading (`deepseek-flash`; ignored on `deepseek-v4-pro`), the deferred schemas are invisible, so "the model needs another way to learn what it can load: describe the catalog in the search tool's description, or add a system message that lists the available deferred tools". With Moonshot's tool-calling guide (advertise the searchable domains), two providers state it: a universal candidate for `agentic.md`.
-- **Excluded (expected):** the API formats for deferred loading, mid-conversation tool and system messages, `strict` mode and its JSON Schema types.
+- **Distilled (universal, with Moonshot's tool-calling guide):** `agentic.md` "Tools loaded on demand": the deferred schemas are invisible, so "describe the catalog in the search tool's description, or add a system message that lists the available deferred tools".
+- **Excluded:** the API formats for deferred loading, mid-conversation tool and system messages, `strict` mode and its JSON Schema types.
 - **Outline (H1 › H2 › H3):** Tool Calls › Non-thinking Mode (Sample Code) › Thinking Mode › Deferred Tool Loading (Anthropic API; Responses API; Chat Completion API) › Inserting Tool Calls Mid-Conversation (Inserting System Messages Mid-Conversation) › `strict` Mode (Beta) (Support Json Schema Types In `strict` Mode)

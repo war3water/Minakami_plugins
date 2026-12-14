@@ -35,7 +35,7 @@ Fetch hygiene, for every fetch in this run:
 
 ## Step 3 — Discover: each provider's current models, then its pages
 
-Start from the models, so none is missed. For each provider:
+Start from the models, so none is missed. For each provider (`research` rows have no models and no index; they are checked in Step 4 only):
 
 1. Fetch its model list and deprecation page. Build the **current models**: every model the vendor serves, with its id and status (active, deprecated with its retirement date, retired).
 2. Compare them with the provider file's Models table and its line of served models without a page:
@@ -66,6 +66,7 @@ For each row in the registered-pages table:
    - **Outline** — the page's current headings against the snapshot. Headings added, removed, or renamed are the first signal of changed guidance; reordering alone is not.
    - **Content** — the page's current guidance against the coverage note and its `Pending:` line, if any; a change the Pending line already names is still open, not new. Look for new patterns or anti-patterns, changed recommendations, and advice the vendor now deprecates. Ignore wording edits that leave the advice intact. The fetch notes in `SOURCES.md` describe how to compare against an archived copy; when no copy can be compared, say the content was read against the note only.
    Classify the row `unchanged` when both levels agree with the registry, otherwise `CHANGED` with one clause per change.
+   For a `research` row, fetch the paper's abstract page: a newer version, a withdrawal, or a published version that changes the finding the coverage note quotes is `CHANGED`; otherwise `unchanged`.
 3. For a page with status `found`, report it as `pending distillation` with its headings; do not re-derive a coverage note. If its outline differs from what its section recorded when it was found, say what appeared.
 4. Apply the scope test to everything you flag as new. For each candidate claim, name its scope — the models it applies to, all of the provider's models, or universal — and the reference file and section it belongs in; say whether it joins an existing entry's scope, splits one, or is new. A model page from a new model is a candidate for the Models table. Name what is excluded as API, harness, or runtime settings. Naming the excluded ones is what stops the next run from re-raising them.
 

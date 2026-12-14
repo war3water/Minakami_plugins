@@ -44,6 +44,12 @@ These restate what current coding models do unprompted: they cost tokens without
 
 Not a no-op, for contrast: a rule tied to a concrete action — "read the file before describing it", "solve the general case, don't hard-code to the test inputs", "report incorrect tests instead of working around them", "report adjacent bugs instead of fixing them" — changes behavior and stays. The no-op is the bare aspiration; the lever is the action.
 
+## Research findings
+
+Measured in published studies, cited with the models they tested. A finding here shows a tendency on those models, not on the target: cite it as `[research]`, and where a provider or model file disagrees, the provider or model file wins.
+
+- **Every rule competes for adherence.** The more instructions a prompt holds, the smaller the share a model follows. ManyIFEval ([Harada et al., EMNLP 2025](https://arxiv.org/abs/2509.21051); GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro, o3-mini, DeepSeek-V3 and R1, Qwen2.5-72B, Llama 3.1 8B, Gemma 2) found that "performance consistently degrades as the number of instructions increases", at up to ten instructions. IFScale ([Jaroslawicz et al., 2025](https://arxiv.org/abs/2507.11538); 20 models, including o3, gemini-2.5-pro and claude-sonnet-4) found that "even the best frontier models only achieve 68% accuracy" at 500 instructions, with a "bias towards earlier instructions"; reasoning models stayed near-perfect up to a critical density, then fell. So a rule that changes nothing — a no-op, a duplicate, a guard for a situation the product never meets — is not free: it competes with the rules that matter. This supports removing such rules; it sets no limit on how many a prompt may have.
+
 ## Language
 
 English is usually the most precisely interpreted language for technical instructions; team readability, domain terms that resist translation, and the language of the inputs and outputs the model handles can favor the original. The trade-off is situational — present it for the user to decide.

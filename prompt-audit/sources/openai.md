@@ -85,9 +85,8 @@ Says its prompts are a starting point across GPT-6.2 (Astra and Sol).
 
 The provider-wide page, together with the GPT-5 Cookbook guide; its claims apply to all models.
 
-- **Distilled (all models):** the developer versus user role split (function definition versus arguments); headed sections for identity, instructions, examples, and context; reasoning models want high-level guidance where earlier GPT models wanted explicit steps; keep prompts in code with fixtures and tests (maintenance advice, Info level).
-- **Excluded:** API parameter names, model-choice advice.
-- **Pending:** the current-models lead asks for the result, how to verify it, and which decisions the model may make on its own (corroborates "Outcome first" and `agentic.md` "Autonomy boundaries"); frontend libraries are now options for a new project, not a recommendation.
+- **Distilled (all models):** the developer versus user role split (function definition versus arguments); headed sections for identity, instructions, examples, and context; reasoning models want high-level guidance where earlier GPT models wanted explicit steps; keep prompts in code with fixtures and tests (maintenance advice, Info level). Its current-models lead (the result, how to verify it, which decisions the model may make on its own) corroborates "Outcome first" and `agentic.md` "Autonomy boundaries".
+- **Excluded:** API parameter names, model-choice advice, frontend library options.
 - **Outline (H2 › H3 › H4):**
   - Choosing a model; Prompt engineering; Message roles and instruction following; Version prompts in code; Message formatting with Markdown and XML (H4: Save on cost and latency with prompt caching); Few-shot learning; Include relevant context information (H4: Planning for the context window)
   - Prompting current models › Prompting best practices for GPT-6.3 (H4: Coding, given twice; Front-end engineering; Agentic tasks)
@@ -105,8 +104,8 @@ Recorded as corroboration.
 
 The per-model guide for GPT-6.3 Astra; the `latest-model` hub serves it.
 
-- **Candidates (scoped, GPT-6.3 Astra):** when the user challenges the model's work, weigh the feedback on its merits, defend reasoning that holds, investigate when unsure, and name a specific mistake when wrong (Independent judgment); say how the result is verified, leave room to try approaches, check with the user before substituting a different result, and on a partial blocker finish the rest and say what was not done (Task completion); say how often to update and what an update holds, skip routine updates (Progress updates); give the audience and purpose of a message, and keep internal deliberation out of it (Writing for others); for code-driven animation, describe the motion, treat named tools as examples, and check rendered frames (Code-driven animation). Removing broad formatting, coding-style and frontend instructions one at a time when migrating corroborates "simplify prompts first".
-- **Excluded (expected):** persistent reasoning, audio and video understanding, removal of Pro and Ultrafast modes, `service_tier` and the Agents API migration, the evals advice.
+- **Distilled (scoped, GPT-6.3 Astra):** §Independent judgment (room to reconsider when the user challenges the work); §Unattended runs (how the result is verified, check before substituting a different result, finish the rest past a partial blocker); §Writing style (audience and purpose when notes become a message); §Frontend design (code-driven animation). Corroboration, no entry: progress updates (the all-models "Update cadence"); removing broad formatting, coding-style and frontend instructions one at a time ("simplify prompts first").
+- **Excluded:** persistent reasoning, audio and video understanding, removal of Pro and Ultrafast modes, `service_tier` and the Agents API migration, the evals advice.
 - **Outline (H2 › H3):**
   - What's new
   - Migrating from GPT-6.2 Astra

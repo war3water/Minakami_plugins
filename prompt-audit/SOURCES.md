@@ -33,6 +33,7 @@ The reference files carry prompt guidance: what a prompt should add, remove, or 
 - **A model's page** gives a claim scoped to the models that page covers, written as an entry with *Applies to* in `sources/<provider>-entries.md`. One page is enough.
 - **All of a provider's models:** the provider-wide page states the claim for all its models, or two or more current model pages state it and no current page disagrees. Where the provider-wide page limits a claim, saying "some models" or naming or linking the ones it means, the claim is scoped to those models like a model page's: an all-models entry would flag a prompt that works on the others. A page that is silent on a topic doesn't disagree; its models inherit the all-models entry.
 - **Universal** (`general.md`, `agentic.md`): two or more providers state the claim.
+- **Research** (`general.md` §Research findings): a peer-reviewed paper or preprint that measured a prompt-side effect on models from two or more providers. Its claim is universal and names the paper, the models it tested, and its date. It supports a finding but never raises one above Minor on its own, and a provider or model page that disagrees wins. Papers have no discovery index: the maintainer registers them, as rows with provider `research`.
 - **Pages that disagree** split the claim into one scoped entry per side, or a broader entry plus a named exception. Neither side is dropped.
 - **A new model page** adds the model to the Models table; each of its claims joins an existing entry's scope when it agrees, or gets its own entry when it differs.
 - **A retired model** leaves the Models table and every scope. An entry with no models left moves to the check's history file.
@@ -85,7 +86,7 @@ Coverage notes and outlines are in the provider file named in the last column.
 
 | Provider | Page | URL | Status | Last reviewed | Detail |
 |---|---|---|---|---|---|
-| anthropic | Claude prompting best practices | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices> | distilled | 2026-12-12 | `sources/anthropic.md` |
+| anthropic | Claude prompting best practices | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices> | distilled | 2026-12-13 | `sources/anthropic.md` |
 | anthropic | Prompting Claude Opus 5 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5> | distilled | 2026-12-12 | `sources/anthropic.md` |
 | anthropic | Prompting Claude Fable 5.1 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1> | distilled | 2026-12-12 | `sources/anthropic.md` |
 | anthropic | Prompting Claude Fable 5 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5> | distilled | 2026-12-12 | `sources/anthropic.md` |
@@ -95,7 +96,7 @@ Coverage notes and outlines are in the provider file named in the last column.
 | anthropic | Prompting Claude Fable 5.2 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2> | distilled | 2026-12-12 | `sources/anthropic.md` |
 | anthropic | Prompting Claude Sonnet 5.5 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5> | distilled | 2026-12-12 | `sources/anthropic.md` |
 | anthropic | Prompting Claude Haiku 5.5 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5> | distilled | 2026-12-12 | `sources/anthropic.md` |
-| anthropic | Refusals and fallback | <https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback> | found | — | `sources/anthropic.md` |
+| anthropic | Refusals and fallback | <https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback> | distilled | 2026-12-13 | `sources/anthropic.md` |
 | openai | GPT-5 prompting guide (Cookbook) | <https://developers.openai.com/cookbook/examples/gpt-5/gpt-5_prompting_guide> | distilled | 2026-12-12 | `sources/openai.md` |
 | openai | GPT-5.1 Prompting Guide (Cookbook) | <https://developers.openai.com/cookbook/examples/gpt-5/gpt-5-1_prompting_guide> | distilled | 2026-12-12 | `sources/openai.md` |
 | openai | GPT-5.2 Prompting Guide (Cookbook) | <https://developers.openai.com/cookbook/examples/gpt-5/gpt-5-2_prompting_guide> | distilled | 2026-12-12 | `sources/openai.md` |
@@ -103,19 +104,19 @@ Coverage notes and outlines are in the provider file named in the last column.
 | openai | Prompting guidance for GPT-5.6 Sol | <https://developers.openai.com/api/docs/guides/prompt-guidance-gpt-5p6> | distilled | 2026-12-12 | `sources/openai.md` |
 | openai | Using GPT-6 | <https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra> | distilled | 2026-12-12 | `sources/openai.md` |
 | openai | Using GPT-6.2 | <https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra> | distilled | 2026-12-12 | `sources/openai.md` |
-| openai | Prompt engineering (API docs, provider-wide) | <https://developers.openai.com/api/docs/guides/prompt-engineering> | distilled | 2026-12-12 | `sources/openai.md` |
+| openai | Prompt engineering (API docs, provider-wide) | <https://developers.openai.com/api/docs/guides/prompt-engineering> | distilled | 2026-12-13 | `sources/openai.md` |
 | openai | Rethinking skills and prompts for GPT-6 Astra (developer blog) | <https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra> | distilled | 2026-12-12 | `sources/openai.md` |
-| openai | Using GPT-6.3 | <https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra> | found | — | `sources/openai.md` |
+| openai | Using GPT-6.3 | <https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra> | distilled | 2026-12-13 | `sources/openai.md` |
 | google | Gemini prompt design strategies | <https://aistudio.google.com/docs/prompting-strategies> | distilled | 2026-12-12 | `sources/google.md` |
-| google | Gemini 4 Carbon: Developer Guide | <https://aistudio.google.com/learn/gemini-4-carbon-developer-guide> | found | — | `sources/google.md` |
-| google | Gemini 4 Argon: Developer Guide | <https://aistudio.google.com/learn/gemini-4-argon-developer-guide> | found | — | `sources/google.md` |
+| google | Gemini 4 Carbon: Developer Guide | <https://aistudio.google.com/learn/gemini-4-carbon-developer-guide> | distilled | 2026-12-13 | `sources/google.md` |
+| google | Gemini 4 Argon: Developer Guide | <https://aistudio.google.com/learn/gemini-4-argon-developer-guide> | distilled | 2026-12-13 | `sources/google.md` |
 | deepseek | JSON Output | <https://api-docs.deepseek.com/guides/json_mode> | distilled | 2026-12-12 | `sources/deepseek.md` |
-| deepseek | Tool Calls | <https://api-docs.deepseek.com/guides/tool_calls> | found | — | `sources/deepseek.md` |
+| deepseek | Tool Calls | <https://api-docs.deepseek.com/guides/tool_calls> | distilled | 2026-12-13 | `sources/deepseek.md` |
 | moonshot | Best Practices for Prompts | <https://platform.kimi.ai/docs/guide/prompt-best-practice> | distilled | 2026-12-12 | `sources/moonshot.md` |
 | moonshot | Use Kimi API's JSON Mode | <https://platform.kimi.ai/docs/guide/use-json-mode-feature-of-kimi-api> | distilled | 2026-12-12 | `sources/moonshot.md` |
 | moonshot | Use response_format to control model output format | <https://platform.kimi.ai/docs/guide/response_format> | distilled | 2026-12-12 | `sources/moonshot.md` |
 | moonshot | Build an Agent with Kimi K3 | <https://platform.kimi.ai/docs/guide/use-kimi-k3-to-setup-agent> | distilled | 2026-12-12 | `sources/moonshot.md` |
-| moonshot | Kimi API Tool Calling Best Practices | <https://platform.kimi.ai/docs/guide/tool-calling-best-practices> | distilled | 2026-12-12 | `sources/moonshot.md` |
+| moonshot | Kimi API Tool Calling Best Practices | <https://platform.kimi.ai/docs/guide/tool-calling-best-practices> | distilled | 2026-12-13 | `sources/moonshot.md` |
 | moonshot | Use Kimi API's Partial Mode | <https://platform.kimi.ai/docs/guide/use-partial-mode-feature-of-kimi-api> | distilled | 2026-12-12 | `sources/moonshot.md` |
 | moonshot | Use Kimi API for File-Based Q&A | <https://platform.kimi.ai/docs/guide/use-kimi-api-for-file-based-qa> | distilled | 2026-12-12 | `sources/moonshot.md` |
 | qwen | Text-to-text prompt guide | <https://www.alibabacloud.com/help/en/model-studio/prompt-engineering-guide> | distilled | 2026-12-12 | `sources/qwen.md` |
@@ -124,5 +125,7 @@ Coverage notes and outlines are in the provider file named in the last column.
 | meta | Muse Spark Open prompting guide | <https://dev.meta.ai/docs/muse-spark-open/prompting> | distilled | 2026-12-12 | `sources/meta.md` |
 | meta | Muse Glimmer prompting guide | <https://dev.meta.ai/docs/muse-glimmer/prompting> | distilled | 2026-12-12 | `sources/meta.md` |
 | meta | Image, video, and audio understanding | <https://dev.meta.ai/docs/media-understanding> | distilled | 2026-12-12 | `sources/meta.md` |
-| meta | Build a computer-use agent | <https://dev.meta.ai/docs/computer-use> | distilled | 2026-12-12 | `sources/meta.md` |
+| meta | Build a computer-use agent | <https://dev.meta.ai/docs/computer-use> | distilled | 2026-12-13 | `sources/meta.md` |
 | meta | Llama 4 model card (GitHub) | <https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md> | distilled | 2026-12-12 | `sources/meta.md` |
+| research | How Many Instructions Can LLMs Follow at Once? (IFScale, v1) | <https://arxiv.org/abs/2507.11538> | distilled | 2026-12-14 | `sources/research.md` |
+| research | When Instructions Multiply (ManyIFEval, EMNLP 2025, v1) | <https://arxiv.org/abs/2509.21051> | distilled | 2026-12-14 | `sources/research.md` |
