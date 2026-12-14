@@ -6,14 +6,14 @@ Cite as `[ref: providers/qwen.md §<section>]`. Universal patterns are in `gener
 
 ## Models
 
-Status is the vendor's, checked on 2026-11-21; "newest" marks the newest model of its series.
+Status is the vendor's, checked on 2026-12-12; "newest" marks the newest model of its series.
 
 | Model | Id | Series | Model file | Status |
 |---|---|---|---|---|
 | Qwen3.6 | `qwen3.6-27b`, `qwen3.6-35b-a3b` (open weights) | Qwen3.6 | `providers/qwen/qwen3-6.md` | Active |
 | Qwen3.5 | `qwen3.5-27b`, `qwen3.5-397b-a17b`, … (open weights) | Qwen3.5 | `providers/qwen/qwen3-5.md` | Active |
 
-Served, with no model-specific guidance, so this file is their whole basis: Qwen4-Max (`qwen4-max`, newest), Qwen3.7-Plus, Qwen3.8-Flash, Qwen3.8-Max, the Qwen3.8 open-weight models, and the older Max, Plus and Flash versions. Qwen4-Max-Preview is retired after 2026-11-25.
+Served, with no model-specific guidance, so this file is their whole basis: Qwen4-Max (`qwen4-max`, newest), Qwen4-35B-A3B (`qwen4-35b-a3b`, open weights), Qwen3.8-Max, Qwen3.7-Max, Qwen3.7-Plus, Qwen3.8-Flash, the Qwen3.8 open-weight models, and the older Max, Plus and Flash versions.
 
 ## All Qwen models
 

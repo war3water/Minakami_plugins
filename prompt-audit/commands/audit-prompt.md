@@ -93,7 +93,7 @@ A finding names a causal mechanism, not a preference of style. Zero findings is 
 
 Check each dimension; common forms are listed in `general.md` and the provider file.
 
-- **D1 Goal clarity and achievement** — including whether each success criterion has a line in the prompt that asks for it; a criterion only the user states is a D1 gap.
+- **D1 Goal clarity and achievement** — whether the prompt, read as a whole, secures each success criterion. The test: could the model follow every line and still miss one? Then it is a D1 gap; a criterion the prompt's spec, tests, or checks already secure needs no line of its own.
 - **D2 Token efficiency** — duplication, filler, and obsolete guidance current models follow unprompted; also under-length that forces round trips.
 - **D3 Confusion and hallucination triggers** — references to things the usage context doesn't provide, undefined shorthand, false presuppositions.
 - **D4 Capability limiting** — rules that block useful behavior the goal needs, micromanaged steps, stale workarounds.
@@ -146,7 +146,7 @@ Checked with no findings: <dimension IDs, plus any N/A dimension and why>
 **Verdict** — apply the first label that matches, counting only findings without an `(unverified)` marker:
 
 - `Not fit for purpose` — applying every fix would still leave the goal out of reach: the prompt frames the wrong task, or depends on something it cannot get. Defects a stated fix repairs — a contradiction, a broken placeholder, an unsafe tool rule, however severe — are `Needs rework`. Justify this label explicitly.
-- `Needs rework` — at least one Critical, or Major findings in three or more dimensions.
+- `Needs rework` — at least one Critical, or Majors whose fixes, taken together, change how the prompt works rather than add or sharpen lines in it.
 - `Effective with revisions` — at least one Major.
 - `Effective as-is` — no Critical or Major; Minors are listed but don't block use.
 

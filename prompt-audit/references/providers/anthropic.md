@@ -8,7 +8,7 @@ Weight D4 and D5 up for these models: precise obedience makes over-constraint an
 
 ## Models
 
-Match the user's words or model id against this table. Status is the vendor's, checked on 2026-11-21; "newest" marks the newest model of its series. A model the vendor has retired is not listed.
+Match the user's words or model id against this table. Status is the vendor's, checked on 2026-12-12; "newest" marks the newest model of its series. A model the vendor has retired is not listed.
 
 | Model | Id | Series | Model file | Status |
 |---|---|---|---|---|
@@ -23,8 +23,9 @@ Match the user's words or model id against this table. Status is the vendor's, c
 | Fable 5 | `claude-fable-5` | Fable | `providers/anthropic/fable-5.md` | Active |
 | Mythos 5.2 | `claude-mythos-5-2` | Mythos | `providers/anthropic/mythos-5-2.md` | Active, newest |
 | Mythos 5.1 | `claude-mythos-5-1` | Mythos | `providers/anthropic/mythos-5-1.md` | Active |
+| Mythos 5 | `claude-mythos-5` | Mythos | `providers/anthropic/mythos-5.md` | Active |
 
-Served, but with no prompting page of their own, so this file is their whole basis: Mythos 5, Opus 4.7, Opus 4.6, Opus 4.5, Sonnet 4.6, Sonnet 4.5 (deprecated, retires 2026-11-30), Haiku 4.5.
+Served, but with no prompting page of their own, so this file is their whole basis: Opus 4.7, Opus 4.6, Opus 4.5 (deprecated, retires 2027-01-22), Sonnet 4.6, Haiku 4.5, Mythos Preview (`claude-mythos-preview`, deprecated, retirement date not announced).
 
 ## All Claude models
 

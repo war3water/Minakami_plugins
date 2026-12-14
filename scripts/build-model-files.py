@@ -5,15 +5,16 @@ Each prompt-audit/sources/<provider>-entries.md holds a Models table and model-s
 and starting with `- *Applies to:* <model>, <model>.`. This script writes one file per model name in the table (each
 row's model and the models it also covers) to prompt-audit/references/providers/<provider>/<slug>.md. The slug is the
 name in lowercase with spaces and dots turned into hyphens ("Opus 5.5" -> opus-5-5.md), so an audit can read the file
-without looking it up first. Each file holds only the entries that name a model of its row, so an audit never sees
-another model's advice.
+without looking it up first. Each file holds only the entries that name its model, so an audit never sees another
+model's advice, even from a model that shares its row.
 
 Usage:
   python scripts/build-model-files.py           write the built files, delete built files no model asks for
   python scripts/build-model-files.py --check   change nothing; exit 1 if any built file is missing, stale, or extra
 
-It also fails when an entry names a model the table doesn't list, when a row has no entries, or when a listed model
-is missing from the provider file's own text (its Models table is what audits match names against).
+It also fails when an entry names a model the table doesn't list, when a listed model has no entries, when a listed
+model is missing from the provider file's own text (its Models table is what audits match names against), or when a
+source line holds a control character. Any failure makes the run check-only, so nothing is written from a bad source.
 Standard library only.
 """
 import pathlib
@@ -23,6 +24,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "prompt-audit"
 SOURCES = ROOT / "sources"
 PROVIDERS = ROOT / "references" / "providers"
+CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 APPLIES = re.compile(r"^- \*Applies to:\* (.+?)\.\s+(?=\S)(.*)$")
 
 
@@ -40,6 +42,8 @@ def parse(provider, text):
     current = None
     in_models = False
     for line in text.split("\n"):
+        if CONTROL.search(line):
+            problems.append(f"{provider}: control character in source line: {line[:80]!r}")
         if line.startswith("## "):
             heading = line[3:].strip()
             in_models = heading == "Models"
@@ -72,16 +76,14 @@ def build(provider, rows, sections):
                 if n not in known:
                     problems.append(f"{provider}: entry under '{heading}' names '{n}', which the Models table does not list")
     for model, also in rows:
-        covered = [model] + also
-        body, count = [], 0
-        for heading, entries in sections:
-            mine = [b for names, b in entries if any(n in covered for n in names)]
-            if mine:
-                body += [f"## {heading}", ""] + [f"- {b}" for b in mine] + [""]
-                count += len(mine)
-        if count == 0:
-            problems.append(f"{provider}: Models row '{model}' has no entries; remove the row")
-        for name in covered:
+        for name in [model] + also:
+            body = []
+            for heading, entries in sections:
+                mine = [b for names, b in entries if name in names]
+                if mine:
+                    body += [f"## {heading}", ""] + [f"- {b}" for b in mine] + [""]
+            if not body:
+                problems.append(f"{provider}: '{name}' is in the Models table but no entry names it")
             file = slug(name)
             if file in files:
                 problems.append(f"{provider}: two models map to the file name '{file}.md'")
@@ -97,12 +99,26 @@ def build(provider, rows, sections):
     return files, problems
 
 
+def provider_problems(provider, rows):
+    provider_file = PROVIDERS / f"{provider}.md"
+    if not provider_file.exists():
+        return [f"{provider}: {provider_file.relative_to(ROOT)} is missing"]
+    ptext, problems = read(provider_file), []
+    for model, also in rows:
+        for name in [model] + also:
+            if name not in ptext:
+                problems.append(f"{provider}: '{name}' is not in {provider_file.relative_to(ROOT)}")
+            if f"providers/{provider}/{slug(name)}.md" not in ptext:
+                problems.append(f"{provider}: the Models table does not give providers/{provider}/{slug(name)}.md for '{name}'")
+    return problems
+
+
 def plan_is_clean():
     for src in sorted(SOURCES.glob("*-entries.md")):
         provider = src.name[: -len("-entries.md")]
         rows, sections, p = parse(provider, read(src))
         _, p2 = build(provider, rows, sections)
-        if p or p2:
+        if p or p2 or provider_problems(provider, rows):
             return False
     return True
 
@@ -117,17 +133,7 @@ def main():
         problems += p
         files, p = build(provider, rows, sections)
         problems += p
-        provider_file = PROVIDERS / f"{provider}.md"
-        if not provider_file.exists():
-            problems.append(f"{provider}: {provider_file.relative_to(ROOT)} is missing")
-        else:
-            ptext = read(provider_file)
-            for model, also in rows:
-                for name in [model] + also:
-                    if name not in ptext:
-                        problems.append(f"{provider}: '{name}' is not in {provider_file.relative_to(ROOT)}")
-                    if f"providers/{provider}/{slug(name)}.md" not in ptext:
-                        problems.append(f"{provider}: the Models table does not give providers/{provider}/{slug(name)}.md for '{name}'")
+        problems += provider_problems(provider, rows)
         outdir = PROVIDERS / provider
         wanted = {f"{f}.md" for f in files}
         for name, content in files.items():

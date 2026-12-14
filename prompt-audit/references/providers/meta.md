@@ -6,7 +6,7 @@ Cite as `[ref: providers/meta.md §<section>]`. Universal patterns are in `gener
 
 ## Models
 
-Status is the vendor's, checked on 2026-11-21; "newest" marks the newest model of its series. Meta publishes no deprecation list.
+Status is the vendor's, checked on 2026-12-12; "newest" marks the newest model of its series. Meta publishes no deprecation list.
 
 | Model | Id | Series | Model file | Status |
 |---|---|---|---|---|
@@ -19,4 +19,4 @@ Status is the vendor's, checked on 2026-11-21; "newest" marks the newest model o
 | Llama 4 Maverick | `meta-llama/Llama-4-Maverick-17B-128E-Instruct` (open weights) | Llama 4 | `providers/meta/llama-4-maverick.md` | Not in Meta's current model list; open weights still published |
 | Llama 4 Scout | `meta-llama/Llama-4-Scout-17B-16E-Instruct` (open weights) | Llama 4 | `providers/meta/llama-4-scout.md` | Not in Meta's current model list; open weights still published |
 
-Served, with no model-specific prompting guidance: Muse Ember.
+Served, with no model-specific prompting guidance: Muse Ember 1.1 (`muse-ember-1.1`, newest) and Muse Ember 1.0 (`muse-ember-1.0`).
