@@ -16,7 +16,8 @@ required
                            src(), step() need the source folder, which is set before it is called.
   scene(run)            -> (scenes, card). Called once per scenario of the recording, run being an fmap_lib.Run.
                            scenes: {drawing id: {"moments": [...], "frames": [{"blocks": {...}, "wires": {...}}]}};
-                           card: the scenario's entry in the page's row of runs.
+                           card: the scenario's entry in the page's row of runs. For a run without a recording it holds
+                           "source": one sentence on what the run's values are, shown in every panel of that run.
                            Set run.srcs before storing values (run.P, run.W, run.val): {source name: {"text": set,
                            "num": {field: number}}}, the places a value's parts may come from, in matching order.
                            Bind a block to its recorded call with run.bind(blocks, block_id=record); the library
@@ -48,6 +49,7 @@ optional hooks, called in this order
                            folder are masked by the library.
   meanings(d)           -> d. The meanings file as loaded ({"fields", "params", "ids", "terms"}).
   clean_value(v)        -> the value the page shows for a recorded dict, or None to leave it to the library.
+                           The page lists each kind of object shown in another form, with one example.
   via_table()           -> {wire id or (drawing id, wire id): fmap_lib.via(...)}. Called after the steps are
                            anchored; at() may be used from here on.
   where()               -> {(drawing id, block id, port name): (where the value lives, at(...) or None)}
@@ -80,9 +82,16 @@ def load_spec(path):
 
 
 def build(args):
-    fmap_lib.configure(args.code)
-    spec = load_spec(args.spec)
-    fmap_lib.build(spec, args.recording, args.viewer, args.font, args.out, args.meanings, args.masked_out, args.why)
+    if not args.code_at:
+        fmap_lib.configure(args.code)
+        spec = load_spec(args.spec)
+        fmap_lib.build(spec, args.recording, args.viewer, args.font, args.out, args.meanings, args.masked_out, args.why)
+        return
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="fmap-code-") as tmp:   # removed when the build ends
+        fmap_lib.configure(fmap_lib.code_at(args.code, args.code_at, tmp), shown_as=Path(args.code).resolve())
+        spec = load_spec(args.spec)
+        fmap_lib.build(spec, args.recording, args.viewer, args.font, args.out, args.meanings, args.masked_out, args.why)
 
 
 def check(args):
@@ -115,6 +124,14 @@ def collect(args):
     out = {"captured": datetime.date.today().isoformat(), "python": platform.python_version(), "scenarios": runs}
     if args.meta:
         out.update(json.loads(Path(args.meta).read_text(encoding="utf-8")))
+    if args.code:
+        out["code"] = fmap_lib.fingerprint(args.code)
+        if not out["code"]["files"]:
+            raise SystemExit(f"--code {args.code}: no .py files there; give the folder the build reads the modules from")
+        began = min((t["began"] for r in runs for t in r["trace"] if isinstance(t.get("began"), (int, float))), default=None)
+        newer = [p.name for p in Path(args.code).glob("*.py") if began is not None and p.stat().st_mtime > began]
+        if newer:
+            print(f"note: {', '.join(sorted(newer)[:6])} changed after the runs began; if the code differs from what ran, record again")
     Path(args.out).write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(f"wrote {args.out}: {len(runs)} runs, {sum(len(r['trace']) for r in runs)} records")
 
@@ -131,12 +148,15 @@ def main(argv=None):
     b.add_argument("--masked-out", help="where to write the recording as masked")
     b.add_argument("--viewer", default=str(VIEWER), help="the page template (default: viewer.html beside this file)")
     b.add_argument("--font", default=str(FONT), help="the font embedded in the page (default: vendor/jetbrains-mono-latin.woff2)")
+    b.add_argument("--code-at", help="read the code as it was at this git commit (the one the recording ran), not as it is now")
     b.add_argument("--why", action="store_true", help="explain each step whose recorded run differs from what was written")
     b.set_defaults(run=build)
     g = commands.add_parser("collect", help="gather the trace files of several runs into one recording")
     g.add_argument("runs", nargs="+", help="<run>=<trace.jsonl>[+<extra.json>], one per run, in the order the page shows them")
     g.add_argument("--out", required=True, help="the recording to write")
     g.add_argument("--meta", help="a JSON object merged into the recording's top level")
+    g.add_argument("--code", help="the program's code folder: the recording keeps what it held (file hashes, git commit), "
+                                  "so a build from code that has changed since stops instead of pairing lines with the wrong code")
     g.set_defaults(run=collect)
     c = commands.add_parser("check", help="list what a reader would have to guess (fmap_check.py)", add_help=False)
     c.add_argument("rest", nargs=argparse.REMAINDER)

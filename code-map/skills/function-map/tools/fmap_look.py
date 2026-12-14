@@ -3,11 +3,15 @@
 usage: python fmap_look.py <page.html> --out <folder> [--pick N] [--seed S] [--browser <path>]
 
 1. Every drawing of every run is laid out in the browser and measured: an arrow that runs through a block, an arrow
-   end that does not touch a block, or a label lying on a block is a fault (the page does this itself when it is
-   opened with ?fmapcheck).
-2. Pictures for a reader: each run's top drawing, and the panel of N blocks or arrows picked at random from every
-   drawing (seeded, so a second look picks the same ones). `look.json` in the folder lists each picture with the
-   link that opens the same view.
+   end that does not touch a block, a label lying on a block or on a bridge, two arrows that cross without a bridge
+   or lie on one line are faults. Then every block and every arrow of each drawing is chosen in turn, as a reader would: the chosen
+   one must be marked as no other is, what leads to it and from it must come forward, the rest must step back, and an
+   arrow's panel must open on the value that travelled. (The page does all this itself when opened with ?fmapcheck.)
+2. Pictures for a reader: each run's top drawing as it opens and with one block chosen, and the panel of N blocks or
+   arrows picked at random from every drawing (seeded, so a second look picks the same ones). A panel is taken whole,
+   one screenful per picture (panel-NN-part1.png, part2, ...), at a size that needs no shrinking to be read; a value
+   longer than most of a screen stays in its box, as on the page, with a note saying how many lines the picture leaves
+   out. `look.json` in the folder lists each picture with the link that opens the same view.
 
 Needs Chrome, Edge or Chromium (FMAP_BROWSER overrides). Writes only into --out and a temporary browser profile,
 which it removes. Exit code 1 when the layout has faults."""
@@ -82,11 +86,21 @@ def main(argv: list[str]) -> int:
             faults += 1
         else:
             rows = json.loads(m.group(1).replace("&quot;", '"').replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&"))
-            bad = [r for r in rows if r["through"] or r["loose"] or r["labels"]]
-            print(f"layout: {len(rows)} drawings measured; {len(bad)} with faults")
+            lay = [r for r in rows if "states" not in r]
+            chosen = [r for r in rows if "states" in r]
+            bad = [r for r in lay if any(r.get(k) for k in ("through", "loose", "labels", "unbridged", "overlaps", "hidden"))]
+            print(f"layout: {len(lay)} drawings measured, {sum(r.get('crossings', 0) for r in lay)} crossings of two arrows; {len(bad)} with faults")
             for r in bad:
                 print(f"  {r['at']}: " + "; ".join(r.get("which") or [f"{r['through']} arrows through a block, {r['loose']} loose ends, {r['labels']} labels on a block"]))
-            faults += len(bad)
+            worse = [r for r in chosen if r["states"]]
+            if not chosen:
+                print("choosing: the page did not check itself with blocks and arrows chosen (an older viewer)")
+                faults += 1
+            else:
+                print(f"choosing: {sum(r['chosen'] for r in chosen)} blocks and arrows chosen in turn in {len(chosen)} drawings; {len(worse)} with faults")
+            for r in worse:
+                print(f"  {r['at']}: " + "; ".join(r["which"][:6]) + (f"; and {len(r['which']) - 6} more" if len(r["which"]) > 6 else ""))
+            faults += len(bad) + len(worse)
             (out / "layout.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
         # ---- 2. pictures for a reader
         shots = []
@@ -95,6 +109,14 @@ def main(argv: list[str]) -> int:
             name = f"drawing-{s['id']}.png"
             run(browser, profile, ["--virtual-time-budget=8000", "--window-size=1680,960", f"--screenshot={out / name}", f"{url}#{s['id']}|{root}||1"])
             shots.append({"file": name, "shows": f"the top drawing of the run {s['label']!r}", "link": f"#{s['id']}|{root}||1"})
+            pl, frames = D["pipelines"][root], D["scenes"][s["id"]][root]["frames"]
+            mi = max(range(len(frames)), key=lambda i: sum(1 for b in frames[i]["blocks"].values() if b.get("state") == "on"))
+            busy = max((b for b in pl["blocks"] if frames[mi]["blocks"].get(b, {}).get("state") == "on"),
+                       key=lambda b: sum(1 for w in pl["wires"] if b in (w["from"], w["to"])), default=None)
+            if busy:
+                name, link = f"chosen-{s['id']}.png", f"#{s['id']}|{root}|{busy}|{mi + 1}|closed"
+                run(browser, profile, ["--virtual-time-budget=8000", "--window-size=1680,960", f"--screenshot={out / name}", url + link])
+                shots.append({"file": name, "shows": f"the same drawing with the block {pl['blocks'][busy]['title']!r} chosen: is it plain which block is chosen, what leads to it and what it leads to?", "link": link})
         items = []
         for s in D["scenarios"]:
             for pid, scene in D["scenes"][s["id"]].items():
@@ -103,12 +125,32 @@ def main(argv: list[str]) -> int:
                     items += [(s, pid, mi, bid, "block", b["title"]) for bid, b in pl["blocks"].items() if not b.get("stub")]
                     items += [(s, pid, mi, w["id"], "arrow", w["label"]) for w in pl["wires"]]
         rnd = random.Random(seed)
-        for n, (s, pid, mi, iid, kind, title) in enumerate(rnd.sample(items, min(pick, len(items))), 1):
-            name = f"panel-{n:02d}.png"
-            link = f"#{s['id']}|{pid}|{iid}|{mi + 1}|wide"
-            run(browser, profile, ["--virtual-time-budget=8000", "--window-size=1280,3000", f"--screenshot={out / name}", url + link])
-            shots.append({"file": name, "shows": f"the {kind} {title!r} in the drawing {D['pipelines'][pid]['title']!r}, run {s['label']!r}", "link": link})
-        (out / "look.json").write_text(json.dumps({"page": str(page), "pictures": shots}, indent=1, ensure_ascii=False), encoding="utf-8")
+        def at_work(it):
+            s, pid, mi, iid, kind, _ = it
+            fr = D["scenes"][s["id"]][pid]["frames"][mi]
+            return (fr["blocks" if kind == "block" else "wires"].get(iid) or {}).get("state") not in (None, "off")
+        # most panels where the block or arrow is at work at that step; one in five where it is idle, since a reader
+        # meets those too
+        busy, idle = [it for it in items if at_work(it)], [it for it in items if not at_work(it)]
+        n_idle = min(len(idle), max(1, pick // 5)) if idle else 0
+        chosen = rnd.sample(busy, min(pick - n_idle, len(busy))) + rnd.sample(idle, min(n_idle, len(idle)))
+        for n, (s, pid, mi, iid, kind, title) in enumerate(chosen, 1):
+            # a panel is taken whole, one screenful at a time, at a size a reader (or a model) can read without shrinking
+            link, seen = f"#{s['id']}|{pid}|{iid}|{mi + 1}|wide", set()
+            # the page says how many screenfuls the panel takes; the last one ends at the panel's end
+            dom = run(browser, profile, ["--virtual-time-budget=8000", "--window-size=1500,1100", "--dump-dom", f"{url}?whole{link}"]).stdout
+            m = re.search(r'data-parts="(\d+)"', dom or "")
+            for part in range(min(30, int(m.group(1))) if m else 30):
+                name = f"panel-{n:02d}-part{part + 1}.png"
+                run(browser, profile, ["--virtual-time-budget=8000", "--window-size=1500,1100", f"--screenshot={out / name}", f"{url}?whole&part={part}{link}"])
+                got = (out / name).read_bytes() if (out / name).exists() else b""
+                if not got or got in seen:
+                    (out / name).unlink(missing_ok=True)
+                    break
+                seen.add(got)
+                shots.append({"file": name, "shows": f"the {kind} {title!r} in the drawing {D['pipelines'][pid]['title']!r}, run {s['label']!r}"
+                                                     + (f", the panel scrolled: part {part + 1}" if part else ""), "link": link})
+        (out / "look.json").write_text(json.dumps({"page": page.name, "pictures": shots}, indent=1, ensure_ascii=False), encoding="utf-8")
         print(f"pictures: {len(shots)} in {out} (listed in look.json)")
     finally:
         shutil.rmtree(profile, ignore_errors=True)

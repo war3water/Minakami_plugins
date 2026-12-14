@@ -103,7 +103,8 @@ svg.wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-
 .blk .kind{font-size:11px;line-height:1.3;color:var(--muted)}
 .blk.off{opacity:.5;border-style:dashed;box-shadow:none}
 .blk.off .f{color:var(--muted)}
-.blk.sel{border-color:var(--signal);box-shadow:0 0 0 2px var(--signal),0 6px 18px rgba(29,78,216,.22)}
+.blk.sel{border-color:var(--signal);border-style:solid;background:color-mix(in srgb,var(--signal) 9%,var(--plate));outline:3px solid var(--signal);outline-offset:3px;box-shadow:0 10px 26px rgba(29,78,216,.3);opacity:1;z-index:5}
+.blk.sel .rel{display:block;position:absolute;right:6px;top:-10px;z-index:6;font:700 10px/1.5 var(--sans);border-radius:8px;padding:0 7px;white-space:nowrap;background:var(--signal);color:#fff;box-shadow:0 0 0 2px var(--plate)}
 .blk.adj{border-color:var(--signal);box-shadow:0 0 0 1px var(--signal)}
 .blk.nest{margin-bottom:5px}
 .blk.nest::after{content:"";position:absolute;left:6px;right:-6px;top:6px;bottom:-6px;border:1px solid var(--strong);border-radius:8px;z-index:-1;background:var(--plate)}
@@ -134,7 +135,13 @@ svg.wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-
 .mini .mv{fill:var(--signal);fill-opacity:.12;stroke:var(--signal);stroke-width:8}
 
 /* foot */
-.foot{grid-area:foot;display:flex;flex-wrap:wrap;align-items:center;gap:3px 14px;font-size:12px;color:var(--muted);min-width:0}
+.foot{grid-area:foot;position:relative;display:flex;flex-wrap:nowrap;align-items:center;gap:3px 14px;font-size:12px;color:var(--muted);min-width:0}
+.fh{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--plate);border-radius:7px;padding:1px 10px 2px;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap}
+.fh:hover{border-color:var(--strong)}
+.fh svg{transition:transform .15s}.fh[aria-expanded=true] svg{transform:rotate(180deg)}
+.fdraw{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;max-height:min(46vh,420px);overflow:auto;background:var(--plate);border:1px solid var(--strong);border-radius:10px;padding:10px 12px;box-shadow:0 -6px 24px rgba(16,24,40,.16);color:var(--muted)}
+.fdraw .fline{flex-basis:100%;border-top:1px solid var(--line);padding-top:6px}
+@media (prefers-reduced-motion:reduce){.fh svg{transition:none}}
 .foot .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .dot{display:inline-block;width:9px;height:9px;border-radius:2px}
 .dot.o-yours{background:var(--yours)} .dot.o-set{background:var(--set)} .dot.o-svc{background:var(--svc)} .dot.o-here{background:var(--here)}
@@ -258,6 +265,7 @@ ul.plain{margin:0 0 8px;padding-left:18px}
 .stp.took .sth .n{color:var(--ok)}
 .stp.took .sth .tx{font-weight:600}
 .stp.skip .sth .tx{color:var(--muted)}
+.stp.desc .sth .n{background:var(--sunk);color:var(--ink)}
 .sth .ln{font:500 11px/1.5 var(--mono);color:var(--muted);white-space:nowrap}
 .std{padding:0 10px 8px 39px;font-size:12px;line-height:1.5;color:var(--muted);display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
 .std .ln1{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
@@ -394,9 +402,13 @@ span.vch{display:inline-block;vertical-align:top}
 .rs.o-set{background:var(--set-soft);box-shadow:inset 0 -2px 0 var(--set)}
 .rs.o-svc{background:var(--svc-soft);box-shadow:inset 0 -2px 0 var(--svc)}
 .rs.code{cursor:help}
-.rdj{border-top:1px solid var(--line);font:400 12px/1.45 var(--sans)}
-.rdj summary{padding:4px 10px;color:var(--muted);cursor:pointer}
-.rdj pre{margin:0;padding:6px 10px 9px;font:400 11.5px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.bq{color:var(--muted);font-family:var(--sans);font-size:11.5px}
+.bd .bt{margin:2px 0 4px;padding:3px 0 3px 10px;border-left:2px solid var(--strong);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.iow.grp{grid-template-columns:minmax(0,1fr)}
+.iow.grp .wn{font-weight:600}
+.iow.grp .gw{cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
+.iow.grp .gd{font-weight:400;color:var(--muted)}
+.lgd .lf{margin-left:0;color:var(--ink)}
 .lgd{flex:none;border-bottom:1px solid var(--line);background:var(--plate);padding:5px 12px 6px 16px;font-size:12px;line-height:1.45;color:var(--muted);max-height:38%;overflow:auto}
 .win .lgd{padding-left:13px}
 .lgd .lh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
@@ -434,6 +446,50 @@ span.vch{display:inline-block;vertical-align:top}
 .blk .sb,.sbx{align-self:flex-start;font:600 10.5px/1.35 var(--sans);color:var(--ink);background:var(--sunk);border:1px dashed var(--strong);border-radius:4px;padding:1px 6px}
 .blk .sb b{font-weight:700}
 #rootin{margin:6px 0 4px}
+.bd{font:400 12px/1.6 var(--mono);color:var(--ink);background:var(--sunk);border-radius:6px;padding:8px 11px;overflow-wrap:anywhere;white-space:pre-wrap}
+.bd .bl{white-space:pre-wrap}
+.bd .bk{color:var(--muted)}
+.bd .bn{color:var(--signal)}
+.bd .rs{border-radius:2px}
+.vv{display:flex;flex-direction:column;gap:5px}
+.vt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:12px;color:var(--muted)}
+.vt b{color:var(--ink);font-weight:650}
+.vt .sp2{margin-left:auto;display:flex;gap:10px;align-items:center}
+.sent{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--plate)}
+.sent .sl{padding:4px 10px;background:var(--sunk);border-bottom:1px solid var(--line);font:600 12px/1.45 var(--sans);color:var(--ink)}
+.sent .sl small{font-weight:400;color:var(--muted);margin-left:8px}
+.sent pre{margin:0;padding:7px 10px 8px;font:400 12px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.row .vw .bd,.iob .bd,.row .vw .rdt{max-height:340px;overflow:auto}
+.sec>.vv>.bd,.sec>.vv>.rd>.rdt,.sec>.vv>.jv,.sec>.vv>.sent>pre{max-height:62vh;overflow:auto}
+.whole .row .vw .bd,.whole .iob .bd,.whole .row .vw .rdt,.whole .sec>.vv>.bd,.whole .sec>.vv>.rd>.rdt,.whole .sec>.vv>.jv,.whole .sec>.vv>.sent>pre{max-height:800px;overflow:auto}
+.iow.grp .gl{display:block}
+.pv{display:inline-block;border:1px dashed var(--ink);border-radius:4px;padding:0 6px;font:600 11px/1.6 var(--sans);color:var(--ink);background:var(--plate);white-space:nowrap}
+.note.src{border-color:var(--ink);color:var(--ink);margin:6px 0 10px}
+.note.idle{background:var(--sunk);color:var(--muted);border-color:var(--line)}
+.bdg.unk{background:transparent;border:1px dashed var(--muted);color:var(--muted)}
+.iob{margin:-1px 0 2px;border:1px solid var(--line);border-top:0;border-radius:0 0 7px 7px;padding:6px 8px 8px;background:var(--plate)}
+.iow.hasb{border-radius:7px 7px 0 0}
+.samev{font-size:12px;color:var(--muted);padding:0 10px 7px}
+.w.near.in{stroke:var(--ink);stroke-width:2.6;opacity:1}
+.w.near.out{stroke:var(--signal);stroke-width:2.6;opacity:1}
+.w.off.near{stroke-width:1.8;opacity:.75}
+.tag.near.in{background:var(--ink);border-color:var(--ink);color:var(--ground);opacity:1}
+.tag.near.in small{color:inherit;opacity:.85}
+.tag.near.off{opacity:.8;background:var(--plate);color:var(--ink)}
+.tag.near.in::before{content:"in · ";font-weight:500;opacity:.8}
+.tag.near.out::before{content:"out · ";font-weight:500;opacity:.85}
+.blk .rel{display:none}
+.blk.pre .rel,.blk.post .rel{display:block;position:absolute;right:6px;top:-9px;z-index:4;font:700 10px/1.5 var(--sans);border-radius:8px;padding:0 7px;white-space:nowrap}
+.blk.pre .rel{background:var(--ink);color:var(--ground)}
+.blk.lkd .rel{display:block;position:absolute;right:6px;top:-9px;z-index:4;font:600 10px/1.5 var(--sans);border-radius:8px;padding:0 7px;white-space:nowrap;background:var(--plate);color:var(--muted);border:1px dashed var(--muted)}
+.blk.post .rel{background:var(--signal);color:#fff}
+.blk.pre{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
+.blk.post{border-color:var(--signal);box-shadow:0 0 0 1.5px var(--signal)}
+.diagram.focus .blk:not(.sel):not(.pre):not(.post):not(.adj){opacity:.42}
+.diagram.focus .blk.off.pre,.diagram.focus .blk.off.post{opacity:.75}
+.diagram.focus .w:not(.near):not(.hot){opacity:.3}
+.diagram.focus .tag:not(.near):not(.hot):not(.sel){opacity:.32}
+.diagram.focus .zh{opacity:.75}
 @media (prefers-reduced-motion:no-preference){.blk,.tag,.w{transition:opacity .15s ease}}
 </style>
 </head>
@@ -473,9 +529,15 @@ span.vch{display:inline-block;vertical-align:top}
 'use strict';
 const D = JSON.parse(document.getElementById('fmap-data').textContent);
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// \uE000 in the data: the text after it is a number the browser could not hold exactly (NaN, an infinity, a whole number
+// beyond 2**53) or a field name it would have moved; it is shown as that number or name, never as a quoted text
+const isNum = v => typeof v === 'string' && v.charCodeAt(0) === 0xE000;
+const esc = s => String(s).replace(/\uE000/g, '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const S = {sc: D.scenarios[0].id, pipe: D.ways && D.ways.length ? D.ways[0].root : D.root, mom: {}, sel: null, mode: 'dock', open: {}, closed: false, z: {}, wide: false, max: false};
 const scOf = id => D.scenarios.find(s => s.id === (id || S.sc));
+// a run that has no recording (a capture, or values worked out without running): the tools cannot vouch for its values,
+// so each panel says in the author's sentence what they are, and nothing here calls them "as it was"
+const srcLine = () => { const c = scOf(); return c && c.norec ? '<p class="note src">' + textHtml(c.source || 'The values of this run were not recorded from the running code.') + '</p>' : ''; };
 const wayOf = id => (D.ways || []).find(w => w.id === scOf(id).way) || null;
 const rootOf = id => { const w = wayOf(id); return w ? w.root : D.root; };
 const DICT = Object.assign({fields: {}, params: {}, ids: {}, terms: {}}, D.dict || {});
@@ -487,6 +549,18 @@ const scene = (pid) => D.scenes[S.sc][pid || S.pipe];
 const momIx = (pid) => { pid = pid || S.pipe; const n = scene(pid).frames.length; const k = S.sc + '/' + pid; return Math.min(S.mom[k] = S.mom[k] || 0, n - 1); };
 const frame = (pid) => scene(pid).frames[momIx(pid)];
 const V = id => D.vals[id];
+// what the build found when it compared a value with the recording of its run (vals[id].p). No p: the recorder took
+// the value as shown. The page says the rest at the value itself, so nothing put together here passes for the program's.
+const PROV = {
+  cut: ['a passage of a recorded text', 'a passage of a longer text recorded in this run'],
+  parts: ['put together for this page', 'put together for this page from values recorded in this run: the program did not hold them as one value in this form, and the names that group them may be the page’s'],
+  kept: ['not from the recorder', 'not taken by the recorder: kept from this run by other means, which “How it was recorded” names'],
+  made: ['not a recorded value', 'not a recorded value: written, changed or worked out for this page'],
+};
+// a recording from before the recorder kept the order of fields: nothing here may vouch for that order
+const ORD = D.meta.order === 'lost' ? ', except the order of fields inside it: this recording did not keep the program’s order' : '';
+const provOf = id => { const v = id != null && D.vals[id]; return v && v.p && !scOf().norec ? v.p : null; };
+const provTag = id => { const p = provOf(id); return p ? '<span class="pv" title="' + esc(capWord(PROV[p][1]) + '.') + '">' + PROV[p][0] + '</span>' : ''; };
 const ORIGIN = D.origins;
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
@@ -501,6 +575,7 @@ const LIT = D.meta.literals || {};
 const lit = v => v === null ? (LIT.null || 'null') : v === true ? (LIT.true || 'true') : v === false ? (LIT.false || 'false') : String(v);
 function preview(v, d){
   d = d || 0;
+  if (isNum(v)) return v.slice(1);
   if (typeof v === 'string') return '"' + (v.length > 60 ? v.slice(0, 60).replace(/\n/g, ' ') + '…' : v.replace(/\n/g, ' ')) + '"';
   if (v === null || typeof v !== 'object') return lit(v);
   if (d > 1) return Array.isArray(v) ? '[…]' : '{…}';
@@ -515,7 +590,8 @@ function textHtml(s){
 const TX = D.texts || {};
 const txKey = t => t.length + '|' + t.slice(0, 80) + '|' + t.slice(-40);
 const isLong = t => typeof t === 'string' && (t.length >= 300 || (t.match(/\n/g) || []).length >= 3);
-function readHtml(t){
+function readHtml(t){ const r = readParts(t); return '<div class="rd"><div class="rdh">' + r.head + '</div><div class="rdt">' + r.h + '</div></div>'; }
+function readParts(t){
   const sp = TX[txKey(t)] || [], n = {code: 0, fill: 0, yours: 0, set: 0, svc: 0}, from = {};
   let h = '', at = 0;
   const fill = (a, b) => { if (b > a) { const part = t.slice(a, b); if (sp.length && part.trim()) { n.fill += part.trim().length; h += '<span class="rs fill">' + textHtml(part) + '</span>'; } else h += textHtml(part); } };
@@ -528,19 +604,20 @@ function readHtml(t){
   });
   fill(at, t.length);
   const lines = t.split('\n').length, pct = k => Math.round(100 * n[k] / Math.max(1, t.length));
-  let head = '<b>As it reads</b><span>top to bottom, ' + plural(lines, 'line') + ', ' + t.length + ' characters</span>';
+  let head = '<span>' + plural(lines, 'line') + ', ' + t.length + ' characters';
   if (sp.length) {
     const parts = [];
     if (n.code) parts.push(pct('code') + '% the program’s fixed words');
     if (n.fill) parts.push(pct('fill') + '% filled in while it ran');
-    ['yours', 'set', 'svc'].forEach(k => { if (n[k] && ORIGIN[k]) parts.push(pct(k) + '% ' + (ORIGIN[k].from || ORIGIN[k].legend || k)); });
-    head += '<span>' + parts.join(', ') + '</span>';
+    ['yours', 'set', 'svc'].forEach(k => { if (n[k] && ORIGIN[k]) parts.push(pct(k) + '% ' + foundIn(ORIGIN[k].from || ORIGIN[k].legend || k)); });
+    head += ': ' + parts.join(', ') + '</span>';
     const places = Object.keys(from).sort((a, b) => from[b] - from[a]);
     if (places.length) head += '<span class="src">Fixed words written at ' + places.map(w => { const m = w.match(/^(\S+):(\d+)(.*)$/); return m ? '<a href="' + esc(editorHref(m[1], m[2])) + '">' + esc(m[1].replace(/^tool\//, '') + ':' + m[2]) + '</a>' + esc(m[3]) : esc(w); }).join(', ') + '</span>';
-  } else head += '<span>None of it was found among the program’s fixed words: it was made while the program ran.</span>';
-  return '<div class="rd">' + '<div class="rdh">' + head + '</div><div class="rdt">' + h + '</div><details class="rdj"><summary>The same text as data: one JSON string</summary><pre>' + esc(JSON.stringify(t)) + '</pre></details></div>';
+  } else head += '</span><span>None of it was found among the fixed words in the program’s code.</span>';
+  return {head, h};
 }
 function leafHtml(v){
+  if (isNum(v)) return '<span class="jn">' + esc(v) + '</span>';
   if (isLong(v)) return readHtml(v);
   if (typeof v === 'string') {
     if (ID_RE.test(v) && DICT.ids[v[0]]) return '<span role="button" tabindex="0" class="idp" data-id="' + esc(v) + '">' + esc(v) + '</span>';
@@ -580,18 +657,105 @@ function J(v, marks, path, key, depth, said){
   if (key == null && depth === 0) return kids;
   return '<details class="jd"' + (depth < 2 || keys.length <= 6 ? ' open' : '') + '><summary><div class="' + cls + '"><span>' + k + (arr ? '[' : '{') + '<span class="sz">' + sizeOf(v) + '</span>' + lab + '</span>' + mh + '</div></summary><div class="jc">' + kids + '</div></details>';
 }
+/* ---------- a value as the text it is: the whole body, with colour for whose words each part is ---------- */
+function strHtml(t){
+  const q = x => textHtml(JSON.stringify(x).slice(1, -1));
+  const sp = TX[txKey(t)];
+  if (!sp || !sp.length) return '"' + q(t) + '"';
+  let h = '', at = 0;
+  const gap = (a, b) => { if (b > a) { const part = t.slice(a, b); h += part.trim() ? '<span class="rs fill">' + q(part) + '</span>' : q(part); } };
+  sp.forEach(x => { gap(at, x[0]); h += '<span class="rs ' + (x[2] === 'code' ? 'code' : 'o-' + x[2]) + '"' + (x[3] ? ' title="' + esc('Fixed words, written at ' + x[3]) + '"' : '') + '>' + q(t.slice(x[0], x[1])) + '</span>'; at = x[1]; });
+  gap(at, t.length);
+  return '"' + h + '"';
+}
+function bodyLines(v, marks, path, depth, key, last, out){
+  const pad = '<div class="bl" style="padding-left:' + (depth * 2) + 'ch">', comma = last ? '' : ',';
+  const k = key == null ? '' : '<span class="bk">' + esc(JSON.stringify(String(key))) + '</span>: ';
+  const o = marks[path], mk = o ? ' rs o-' + o : '';
+  if (typeof v === 'string' && (v.match(/\n/g) || []).length >= 2) {
+    const r = readParts(v);
+    out.push(pad + k + '<span class="bq">a text of ' + plural(v.split('\n').length, 'line') + ', shown as it reads</span></div>');
+    out.push('<div class="bt' + mk + '" style="margin-left:' + (depth * 2 + 2) + 'ch">' + r.h + '</div>');
+    return;
+  }
+  if (v === null || typeof v !== 'object') {
+    out.push(pad + k + (typeof v === 'string' && !isNum(v) ? '<span class="bs' + mk + '">' + strHtml(v) + '</span>' : '<span class="bn' + mk + '">' + esc(isNum(v) ? v : JSON.stringify(v)) + '</span>') + comma + '</div>');
+    return;
+  }
+  const arr = Array.isArray(v), keys = arr ? v.map((_, i) => i) : Object.keys(v);
+  if (!keys.length) { out.push(pad + k + (arr ? '[]' : '{}') + comma + '</div>'); return; }
+  out.push(pad + k + (arr ? '[' : '{') + '</div>');
+  keys.forEach((x, i) => bodyLines(v[x], marks, path + '/' + x, depth + 1, arr ? null : x, i === keys.length - 1, out));
+  out.push(pad + (arr ? ']' : '}') + comma + '</div>');
+}
+function bodyHtml(valId){
+  const val = V(valId);
+  if (typeof val.v === 'string') return isLong(val.v) ? readHtml(val.v) : '<div class="bd">' + textHtml(val.v) + '</div>';
+  const out = []; bodyLines(val.v, val.marks, '', 0, null, true, out);
+  return '<div class="bd">' + out.join('') + '</div>';
+}
+function sentHtml(list){
+  return (list || []).map(x => '<div class="sent"><div class="sl">' + esc(x.label) + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + (x.p && !scOf().norec ? ' <span class="pv" title="The build did not find this text in the recording of this run as it stands here.">' + (x.p === 'cut' ? PROV.cut[0] : 'laid out for this page, not captured as it travelled') + '</span>' : '') + '</div><pre>' + textHtml(x.text) + '</pre></div>').join('');
+}
+// The value itself comes first and whole, under the name of the arrow or field that carries it: no heading of its own.
+// Where its fields have meanings, they can be shown beside the fields, in place, for this value alone.
+const EXPL = {};
+const sizeHere = (txt, v) => txt && /^[\d,]+ (item|field|character|line|entr)/.test(txt) && !/as sent|in all/.test(txt) && JSON.stringify(v).indexOf('‹') >= 0 ? txt + ' as shown here' : txt;
+const hasMeaning = (v, d) => v !== null && typeof v === 'object' && (d || 0) < 6 && Object.keys(v).some(k => (!Array.isArray(v) && DICT.fields[k]) || hasMeaning(v[k], (d || 0) + 1));
+function valueView(valId, title, sent, said){   // said: the sentence on where the value comes from stands just above
+  const val = V(valId), oi = originsIn(val);
+  const isObj = val.v !== null && typeof val.v === 'object', can = isObj && hasMeaning(val.v), ex = can && EXPL[valId];
+  let h = '<div class="vv">' + sentHtml(sent);
+  h += '<div class="vt">' + (sent && sent.length ? '<span>Laid out to read:</span>' : '') + (said ? '' : provTag(valId)) + oi + '<span class="sp2">' +
+    (can ? '<button type="button" class="lnk" data-act="vmode" data-v="' + valId + '">' + (ex ? 'Hide the meanings' : 'Show what each field means') + '</button>' : '') +
+    '<button type="button" class="lnk" data-val="' + valId + '" data-title="' + esc(title || 'value') + '">Open in a window</button>' +
+    '<button type="button" class="cp" data-copy="' + valId + '" data-title="' + esc(title || '') + '" title="Copy the whole value">Copy</button></span></div>';
+  return h + (ex ? tree(valId) : bodyHtml(valId)) + '</div>';
+}
+const isOpen = key => key.indexOf('cmp/') === 0 ? !!S.open[key] : S.open[key] !== false;   // values start open; comparisons start folded
+// raise the first letter of a sentence, but leave a name from the code as written: conn["x"], inputResponses, tools/call
+const capWord = t => !t ? '' : /^[a-z]+(\s|$|[,:;])/.test(t) ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+let ENDS = {};       // the lines at the two ends of the arrow whose panel is open, for the top of the panel
+let SHOWN = {};      // values a block's panel already shows whole under Receives and Hands on
+let SHOWNAT = {};    // where each of those stands: 'below' for Hands on, which comes after the block's own sections
+let HOWSAID = {};    // ways of handing a value on that this panel has already explained
 function tree(valId){ const val = V(valId); return '<div class="jv">' + J(val.v, val.marks, '', null, 0, {}) + '</div>'; }
 function originsIn(val){
   const n = {}; Object.values(val.marks).forEach(o => n[o] = (n[o] || 0) + 1);
-  return Object.keys(n).map(o => '<span class="or"><span class="dot o-' + o + '"></span>' + n[o] + ' ' + esc(ORIGIN[o].from) + '</span>').join('');
+  return Object.keys(n).map(o => '<span class="or"><span class="dot o-' + o + '"></span>' + n[o] + (n[o] === 1 ? ' part ' : ' parts ') + esc(foundIn(ORIGIN[o].from)) + '</span>').join('');
+}
+/* an origin mark is found by the same text or number standing in that source; it does not show which line took it from
+   there, and the same text may stand in two places, so the page says "found in", the smaller thing */
+function foundIn(f){ f = f || ''; return /^from\s/i.test(f) ? 'found in ' + f.replace(/^from\s+/i, '') : f; }
+/* where a value stands inside a return value, as a path (["a"][0]), or null: a value that is not the return value
+   may still be one part of it, and is then said to be that part, not something else. Only values a reader would not
+   meet by chance count: a structure, a longer text, a number with a fraction */
+function partPath(retId, vid, loose){
+  if (retId == null || vid == null || retId === vid || !V(retId) || !V(vid)) return null;
+  const want = V(vid).v, kind = Array.isArray(want) ? 'a' : want === null ? 'n' : typeof want;
+  if (!(kind === 'a' || kind === 'object' || (kind === 'string' && want.length >= 6) || (kind === 'number' && !Number.isInteger(want)))) return null;
+  const key = JSON.stringify(want), todo = [[V(retId).v, '']];
+  for (let n = 0; todo.length && n < 50000; n++) {
+    const [x, path] = todo.pop();
+    if (x === null || typeof x !== 'object') { if (path && x === want) return path; continue; }
+    if (path && (Array.isArray(x) ? 'a' : 'object') === kind && JSON.stringify(x) === key) return path;
+    // loose: the record with fields added on the way (a message layer adds its own), every field of the value kept as it was
+    if (loose && path && kind === 'object' && !Array.isArray(x) && Object.keys(want).length > 1 && Object.keys(want).every(k => k in x && JSON.stringify(x[k]) === JSON.stringify(want[k])))
+      return path + ', with ' + Object.keys(x).filter(k => !(k in want)).join(', ') + ' added';
+    if (Array.isArray(x)) for (let i = x.length - 1; i >= 0; i--) todo.push([x[i], path + '[' + i + ']']);
+    else Object.keys(x).reverse().forEach(k => todo.push([x[k], path + '[' + JSON.stringify(k) + ']']));
+  }
+  return null;
 }
 /* one value row: a parameter, something else the block read, what it returned, something else it gave */
+const viaWord = (w, au) => !/^handed on inside one call: /.test(w || '') ? w : 'handed on inside one call' + (!au ? '' : au.out && au.out.ret ? ', as a return value' : au.in && au.in.param ? ', as an argument' : (au.out && au.out.name) || (au.in && au.in.name) ? ', in a variable' : '');
+function leftSay(left){ return left.length <= 4 ? 'without ' + left.map(esc).join(', ') : '<span title="' + esc(left.join(', ')) + '">without ' + left.length + ' others (' + left.slice(0, 3).map(esc).join(', ') + ', …)</span>'; }
 function atHtml(a){
   if (!a) return '';
   const ref = esc(a.path + ':' + a.line);
   let h = a.fn && D.code[a.fn] ? '<button type="button" class="atb" data-at="' + esc(a.fn + '|' + a.line + '|' + (a.fid || '')) + '" title="Show this line in the code, with what ran">' + ref + '</button>' : '<a href="' + esc(editorHref(a.path, a.line)) + '"><code>' + ref + '</code></a>';
   if (a.fn) h += ' <span class="k">in ' + esc(a.fn) + '</span>';
-  if (a.ran === true) h += ' <span class="bdg ok">ran in this run</span>'; else if (a.ran === false) h += ' <span class="bdg no">did not run in this run</span>';
+  if (a.ran === true) h += ' <span class="bdg ok">' + (a.scope === 'step' ? 'ran at this step' : 'ran in this run') + '</span>'; else if (a.ran === false) h += ' <span class="bdg no">' + (a.scope === 'step' ? 'did not run at this step' : 'did not run in this run') + '</span>';
   if (a.text) h += '<code class="lt">' + esc(a.text) + '</code>';
   return h;
 }
@@ -604,33 +768,38 @@ function useHtml(x){
   if (x.use) h += '<span class="k">What it is for</span><span>' + textHtml(x.use) + '</span>';
   let last = null;
   for (let t = x.to, n = 0; t; t = t.next, n++) {
-    const how = {kept: 'There it is kept as <code>' + esc((t.names || []).join(', ')) + '</code>.', returned: 'That line hands it straight on, as the return value of its own function.', dropped: 'There it is not kept: the call stands alone on its line.', tested: 'There it is tested at once, to decide which way the code goes.', inplace: 'There it is used on the spot, inside a larger expression.', lambda: 'This line is a one-line function (a lambda) that hands the value straight on to whoever called it.'}[t.how] || '';
+    const long = {kept: 'There it is kept as <code>' + esc((t.names || []).join(', ')) + '</code>.', returned: 'That line hands it straight on, as the return value of its own function.', wrapped: 'That line puts it into its own return value, as one part of a larger value.', part: 'That line hands on only one part of it, <code>' + esc(t.part || '') + '</code>, as the return value of its own function.', passed: 'That line gives it to <code>' + esc(t.into || '') + '</code>, and hands on what that gives back as the return value of its own function.', used: 'That line uses it to work out the return value of its own function.', dropped: 'There it is not kept: the call stands alone on its line.', tested: 'There it is tested at once, to decide which way the code goes.', inplace: 'There it is used on the spot, inside a larger expression.', lambda: 'This line is a one-line function (a lambda) that hands the value straight on to whoever called it.'}[t.how] || '';
+    const hk = t.how + '|' + (t.part || t.into || '');
+    const how = t.how !== 'kept' && HOWSAID[hk] ? {returned: 'Handed on, as above.', wrapped: 'Put into a return value, as above.', part: 'One part of it handed on, as above.', passed: 'Given on, as above.', used: 'Used for a return value, as above.', dropped: 'Not kept, as above.', tested: 'Tested at once, as above.', inplace: 'Used on the spot, as above.', lambda: 'A lambda, as above.'}[t.how] || long : long;
+    HOWSAID[hk] = 1;
     h += '<span class="k">' + (n ? 'Then it goes to' : 'Who gets it') + '</span><span>' + atHtml(t) + '<span style="display:block;margin-top:3px">' + how + '</span></span>';
     last = t;
   }
   const us = x.to ? (last && last.uses) : x.uses;
-  if (us && us.length) h += '<span class="k">' + (x.to ? 'Used after that on' : 'Then used on') + '</span><span>' + usesHtml(us) + '<span class="n" style="color:var(--muted)"> ' + plural(us.length, 'line') + '; choose one to see it in the code</span></span>';
+  if (us && us.length) h += '<span class="k">' + (x.to ? 'Used after that on' : 'Then used on') + '</span><span>' + usesHtml(us) + '<span class="n" style="color:var(--muted)"> ' + plural(us.length, 'line') + (HOWSAID.uses ? '' : '; choose one to see it in the code') + '</span></span>'; HOWSAID.uses = 1;
   return h + '</div>';
 }
 const LEG = [
   {q: '.rs.code', sw: '<span class="rs code">Abc</span>', s: 'the program’s fixed words', t: 'Plain text inside a text shown as it reads: the program’s own fixed words, as written in its code. Point at a part for the file, line and constant that hold it.'},
   {q: '.rs.fill', sw: '<span class="rs fill">Abc</span>', s: 'filled in while it ran', t: 'Grey with a dashed line under it: words the code put in while it ran, such as ids, names, places and counts. They are neither among the program’s fixed words nor in any input the colours below mark.'},
-  ...['yours', 'set', 'svc'].filter(o => ORIGIN[o] && ORIGIN[o].legend).map(o => ({q: '.mk.o-' + o + ',.rs.o-' + o, sw: '<span class="dot o-' + o + '"></span>', s: ORIGIN[o].legend, t: ORIGIN[o].more || (ORIGIN[o].legend.charAt(0).toUpperCase() + ORIGIN[o].legend.slice(1) + '.')})),
+  ...['yours', 'set', 'svc'].filter(o => ORIGIN[o] && ORIGIN[o].legend).map(o => ({q: '.mk.o-' + o + ',.rs.o-' + o + ',.or .dot.o-' + o, sw: '<span class="dot o-' + o + '"></span>', s: ORIGIN[o].legend, t: ORIGIN[o].more || (ORIGIN[o].legend.charAt(0).toUpperCase() + ORIGIN[o].legend.slice(1) + '.')})),
   {q: '.jr.chg', sw: '<span class="lsw chg"></span>', s: 'what this line changed', t: 'Green band in a value’s history: the parts the chosen line changed. The line buttons above step through the history.'},
   {q: '.df', sw: '<span class="lsw df"></span>', s: 'differs from the other run', t: 'Orange: what is different in the other run. Times, commit ids, fingerprints and process ids differ in every run; they are counted apart, not marked.'},
   {q: '.mask', sw: '<span class="mask">‹…›</span>', s: 'replaced on purpose', t: 'Dashed box: replaced on purpose, such as a long path of the machine. Click it for what it stands for.'},
+  {q: '.pv', sw: '<span class="pv">put together</span>', s: 'not as recorded', t: 'Dashed label on a value: when the page was built, the value was compared with the recording of its run and was not found there as shown. The label says what it is instead: a passage of a recorded text, put together for this page from recorded values, kept by other means, or written for this page. A value without a label was taken by the recorder as shown.'},
   {q: '.idp', sw: '<span class="idp">e-…</span>', s: 'an id', t: 'Boxed id: the letter says what it names. Click it for the record and where else it appears.'},
   {q: '.term', sw: '<span class="term">word</span>', s: 'a word of this tool', t: 'Dotted underline: a word with its own meaning in this tool. Click it for that meaning.'},
   {q: '.jk.hasm', sw: '<b style="color:var(--ink)">field</b>', s: 'meaning beside it', t: 'Bold field name: its meaning stands beside it, the first time it appears in a value.'},
   {q: '.vch:not(.use)', sw: '<span class="vch"><b>x</b> = …</span>', s: 'a variable and its value', t: 'A variable a line set, with its value. Click it for the whole value and how each line changed it.'},
   {q: '.atb', sw: '<span class="atb">a.py:1</span>', s: 'opens the code there', t: 'Blue file and line: opens the code at that line, with the lines that ran in this run marked.'},
-  {q: '.bdg.ok,.stp.took,.cl.ran', sw: '<span class="lsw ran"></span>', s: 'ran in this run', t: 'Green: this step, line or branch ran in this run.'},
-  {q: '.bdg.no,.stp.skip,.cl.not', sw: '<span class="lsw not"></span>', s: 'did not run in this run', t: 'Grey or hollow: it exists in the code but did not run in this run.'},
+  {q: '.bdg.ok,.stp.took,.cl.ran', sw: '<span class="lsw ran"></span>', s: 'ran', t: 'Green: this step, line or branch ran; its words say whether at this step or in this run.'},
+  {q: '.bdg.no,.stp.skip,.cl.not', sw: '<span class="lsw not"></span>', s: 'did not run', t: 'Grey or hollow: it exists in the code but did not run; its words say whether at this step or anywhere in this run.'},
+  {q: '.bdg.unk', sw: '<span class="bdg unk">not traced</span>', s: 'not recorded', t: 'Dashed badge: the recording has no line record for this step here, so whether it ran is not known. Not the same as did not run.'},
   {q: '.bdg.warn', sw: '<span class="bdg warn">true</span>', s: 'a condition held', t: 'Red badge on a step: its condition was true, so the branch under it ran.'},
   {q: '.ept', sw: '<span class="ept" style="margin:0">2026-01-01 UTC</span>', s: 'a number read as a time', t: 'Grey date beside a large whole number: the number read as milliseconds since 1970-01-01, in UTC. A number that is not a time can fall in the same range; the field name says which.'},
   {q: '.cl.at', sw: '<span class="lsw at"></span>', s: 'the line asked for', t: 'Blue edge in the code: the line the link you followed points to.'},
   {q: '.row.bad,.fact.bad,.note.bad,.iow.bad', sw: '<span class="lsw bad"></span>', s: 'did not pass, or waits', t: 'Red: a check that did not pass, a case that got worse, or a change left waiting.'},
-  {q: '.iow.off,.cmpr.off', sw: '<span class="lsw off"></span>', s: 'not reached in this run', t: 'Faint and dashed: nothing came this way in this run. The line says why.'},
+  {q: '.iow.off,.cmpr.off,.note.idle', sw: '<span class="lsw off"></span>', s: 'nothing came this way', t: 'Faint and dashed: nothing came this way, at this step or in this run. The line says why, and at which step it does come.'},
   {q: '.hopl:not(.file):not(.process)', sw: '<span class="lsw ln"></span>', s: 'inside one call', t: 'Solid line: handed on inside one call, as a variable, an argument or a return value.'},
   {q: '.hopl.file', sw: '<span class="lsw ln file"></span>', s: 'through a file', t: 'Dashed line: written to a file and read back later, often by another command or a later step.'},
   {q: '.hopl.process', sw: '<span class="lsw ln process"></span>', s: 'to another process', t: 'Dotted line: to or from another program: one this program started, or one that started it.'},
@@ -639,8 +808,9 @@ function marksFor(box, body){
   if (!box || !body) return;
   const found = LEG.filter(L => body.querySelector(L.q));
   if (!found.length) { box.hidden = true; box.innerHTML = ''; return; }
+  if (STORE.lgdHide) { box.innerHTML = '<div class="lh"><button type="button" class="lx lf" data-act="lgdhide" aria-expanded="false">▸ Marks here (' + found.length + ')</button></div>'; box.hidden = false; return; }
   const open = !!STORE.lgdOpen;
-  let h = '<div class="lh"><b>Marks here</b>' + found.map(L => '<span class="lc">' + L.sw + esc(L.s) + '</span>').join('') + '<button type="button" class="lx" data-act="lgd">' + (open ? 'Fold' : 'What each means') + '</button></div>';
+  let h = '<div class="lh"><button type="button" class="lx lf" data-act="lgdhide" aria-expanded="true" title="Fold the marks away">▾ Marks here</button>' + found.map(L => '<span class="lc">' + L.sw + esc(L.s) + '</span>').join('') + '<button type="button" class="lx" data-act="lgd">' + (open ? 'Shorter' : 'What each means') + '</button></div>';
   if (open) h += '<div class="ll">' + found.map(L => '<span>' + L.sw + '</span><span>' + L.t + '</span>').join('') + '<span class="end">Text without a mark is as it stands in the recording. Nothing is shortened: a value that is long folds, and opens whole.</span></div>';
   box.innerHTML = h; box.hidden = false;
 }
@@ -649,7 +819,38 @@ function marksAll(){ marksFor($('plgd'), S.closed ? null : $('pbody')); if (S.cl
 /* ---------- the same place in another run ---------- */
 const INC_KEY = /^(time|started|ended|added|sent|arrived|pid|identity|commit|fingerprint|conversation|branch_commit|base|tip|began|stamp|took_seconds|seconds|duration)$/;
 const scrub = x => typeof x === 'string' ? x.replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)?/g, 'T').replace(/\b[0-9a-f]{7,64}\b/g, 'H').replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/g, 'U') : x;
+// two lists of records are compared record by record, matched by what names each record (an id, a path, a name),
+// not by position: a list that gained one record early would otherwise differ at every place after it
+function idKeyOf(a, b){
+  const recs = x => x.length && x.every(r => r && typeof r === 'object' && !Array.isArray(r));
+  if (!recs(a) || !recs(b)) return null;
+  const keys = Object.keys(a[0]).filter(k => /^(id|uid|key|name|path|uri|file|[a-z]+_id)$/.test(k));
+  const unique = (x, k) => x.every(r => r[k] != null && typeof r[k] !== 'object') && new Set(x.map(r => r[k])).size === x.length;
+  return keys.find(k => unique(a, k) && unique(b, k) && a.some(r => b.some(q => q[k] === r[k]))) || null;
+}
 function diffsOf(a, b, path, out){
+  const idk = Array.isArray(a) && Array.isArray(b) ? idKeyOf(a, b) : null;
+  if (idk) {
+    const tag = r => path + '/' + idk + '=' + r[idk], inB = new Map(b.map(r => [r[idk], r]));
+    a.forEach(r => { if (inB.has(r[idk])) diffsOf(r, inB.get(r[idk]), tag(r), out); else out.push({path: tag(r), a: r, b: undefined}); });
+    const inA = new Set(a.map(r => r[idk])); b.forEach(r => { if (!inA.has(r[idk])) out.push({path: tag(r), a: undefined, b: r}); });
+    return out;
+  }
+  // records with nothing that names them in both runs: each pairs with its most alike record in the other list
+  // (the same rule as steps), and one with no alike record there is reported as only in one run
+  if (Array.isArray(a) && Array.isArray(b) && a.length && b.length && a.length * b.length <= 40000 &&
+      [a, b].every(x => x.every(r => r && typeof r === 'object' && !Array.isArray(r)))) {
+    const leaf = r => Object.keys(r).map(k => k + '=' + JSON.stringify(scrub(typeof r[k] === 'object' ? JSON.stringify(r[k]) : r[k])));
+    const LA = a.map(leaf), LB = b.map(leaf), like = (x, y) => { const sy = new Set(y); let n = 0; x.forEach(t => { if (sy.has(t)) n++; }); return n / Math.max(x.length, y.length, 1); };
+    const pairs = []; a.forEach((_, i) => b.forEach((_, j) => pairs.push([like(LA[i], LB[j]) + (i === j ? 1e-6 : 0), i, j])));
+    pairs.sort((x, y) => y[0] - x[0]);
+    const ua = new Set(), ub = new Set(), m = [];
+    pairs.forEach(([l, i, j]) => { if (l >= 1 / 3 && !ua.has(i) && !ub.has(j)) { ua.add(i); ub.add(j); m.push([i, j]); } });
+    m.sort((x, y) => x[0] - y[0]).forEach(([i, j]) => diffsOf(a[i], b[j], path + '/' + i + (i !== j ? '↔' + j : ''), out));
+    a.forEach((r, i) => { if (!ua.has(i)) out.push({path: path + '/' + i, a: r, b: undefined}); });
+    b.forEach((r, j) => { if (!ub.has(j)) out.push({path: path + '/↔' + j, a: undefined, b: r}); });
+    return out;
+  }
   if (a && b && typeof a === 'object' && typeof b === 'object' && Array.isArray(a) === Array.isArray(b)) {
     const ks = {}; Object.keys(a).forEach(k => ks[k] = 1); Object.keys(b).forEach(k => ks[k] = 1);
     Object.keys(ks).forEach(k => { if (!(k in b)) out.push({path: path + '/' + k, a: a[k], b: undefined}); else if (!(k in a)) out.push({path: path + '/' + k, a: undefined, b: b[k]}); else diffsOf(a[k], b[k], path + '/' + k, out); });
@@ -677,17 +878,62 @@ function cmpHtml(kind, pid, id){
   if (!here) return '';
   const mine = portsOf(here), way = (wayOf() || {}).id;
   const rows = {same: [], other: []};
+  let listPair = false, incSaid = false;
   D.scenarios.forEach(o => {
     if (o.id === S.sc) return;
     const op = o.way === way ? pid : otherPipe(pid, o.way), sc = op && D.scenes[o.id][op]; if (!sc) return;
-    const fr = sc.frames[Math.min(momIx(pid), sc.frames.length - 1)], there = kind === 'b' ? fr.blocks[id] : fr.wires[id];
+    // the step of that run to compare with is the one where this block or arrow does the most alike work, not the
+    // step with the same number: two runs can do different things at their first step
+    const at = f => kind === 'b' ? f.blocks[id] : f.wires[id], same = Math.min(momIx(pid), sc.frames.length - 1);
+    const flat = (v, pre, out) => { if (v && typeof v === 'object') Object.keys(v).forEach(k => flat(v[k], pre + '/' + k, out)); else out[pre] = JSON.stringify(v); return out; };
+    const leavesOf = ports => { const o = {}; Object.keys(ports).forEach(k => flat(ports[k] != null ? V(ports[k]).v : null, k, o)); return o; };
+    const mineL = leavesOf(mine);
+    // how alike what the two hold is: a field both have counts half, and whole when its value is the same too. The same
+    // work with other numbers is alike (same fields); other work holds other fields
+    const likeness = t => { const th = leavesOf(portsOf(t)), keys = new Set(Object.keys(mineL).concat(Object.keys(th)));
+      let same = 0; keys.forEach(k => { if (mineL[k] === th[k]) same++; else if (k in mineL && k in th) same += 0.5; });
+      // lists of other lengths still hold the same kind of thing: fields are also compared with their place in a list left out
+      const kinds = o => new Set(Object.keys(o).map(k => k.replace(/\/\d+(?=\/|$)/g, '/*'))), A = kinds(mineL), B = kinds(th);
+      let both = 0; A.forEach(k => { if (B.has(k)) both++; }); const all = new Set([...A, ...B]).size;
+      return keys.size ? Math.max(same / keys.size, all ? 0.5 * both / all : 0) : 1; };
+    const unlike = t => 1 - likeness(t);
+    // among steps equally alike, the one whose differing values are nearest (numbers close, texts sharing most pairs of
+    // letters) is the same work; never the one nearest by position, which an extra step in one run shifts
+    const pairs = s => { const o = {}; for (let i = 0; i < s.length - 1; i++) { const k = s.substr(i, 2); o[k] = (o[k] || 0) + 1; } return o; };
+    const dice = (a, b) => { const A = pairs(a), B = pairs(b); let n = 0, m = 0; Object.keys(A).forEach(k => { m += A[k]; if (B[k]) n += Math.min(A[k], B[k]); }); Object.values(B).forEach(c => m += c); return m ? 2 * n / m : (a === b ? 1 : 0); };
+    // a number's distance counts against the farthest candidate's on that field, so times and counts weigh alike
+    const span = {};
+    const apart = (t, measure) => { const th = leavesOf(portsOf(t)); let d = 0; new Set(Object.keys(mineL).concat(Object.keys(th))).forEach(k => {
+      const a = mineL[k], b = th[k]; if (a === b) return; if (a == null || b == null) { d += 1; return; }
+      const x = JSON.parse(a), y = JSON.parse(b);
+      if (typeof x === 'number' && typeof y === 'number') { const g = Math.abs(x - y); if (measure) span[k] = Math.max(span[k] || 0, g); else d += span[k] ? g / span[k] : 0; }
+      else d += typeof x === 'string' && typeof y === 'string' ? 1 - dice(x, y) : 1; }); return d; };
+    const live = sc.frames.map((f, i) => i).filter(i => at(sc.frames[i]) && at(sc.frames[i]).state !== 'off');
+    let mi = same;
+    const myLab = (scene(pid).moments[momIx(pid)] || {}).label, named = live.filter(i => sc.moments && sc.moments[i] && sc.moments[i].label === myLab);
+    // a step named the same is the same work only where what it holds is alike too; two runs can call their first
+    // tool call different tools
+    // where that run uses it at one step only, that step is its counterpart, however different its values: the
+    // differences are what the reader asks for. Likeness only chooses among several steps
+    const sole = live.length === 1;
+    const namedOk = sole ? live : named.filter(i => !Object.keys(mineL).length || likeness(at(sc.frames[i])) >= 1 / 3);
+    if (here.state !== 'off' && namedOk.length) mi = namedOk[0];
+    else if (here.state !== 'off' && live.length) mi = (live.forEach(i => apart(at(sc.frames[i]), true)), live).map(i => [unlike(at(sc.frames[i])), apart(at(sc.frames[i])), Math.abs(i - same), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2])[0][3];
+    else if (here.state === 'off' && live.length && live.indexOf(same) < 0) mi = same;
+    const fr = sc.frames[mi], there = at(fr);
     if (!there) return;
+    const atLab = sc.moments && sc.moments.length > 1 ? ' at ' + sc.moments[mi].label : '';
+    // alike: at most half of what it holds differs; otherwise that run does other work with it, and a list of
+    // differences between two different things tells the reader nothing
+    // alike means at least a third of what it holds is the same, at a step named the same or any other
+    const unalike = !sole && here.state !== 'off' && there.state !== 'off' && namedOk.indexOf(mi) < 0 && Object.keys(mineL).length > 0 && likeness(there) < 1 / 3;
     const key = 'cmp/' + S.sc + '/' + pid + '/' + id + '/' + o.id, open = !!S.open[key];
-    let sum, cls = '', det = '';
+    let sum, cls = '', det = '', few = false;
     const offH = here.state === 'off', offT = there.state === 'off';
-    if (offH && offT) { sum = 'not reached there either'; cls = 'same'; }
-    else if (offT) { sum = 'not reached there: ' + (there.why || ''); cls = 'off'; }
-    else if (offH) { sum = 'reached there, not here'; }
+    if (unalike) { const labs = live.map(i => (sc.moments[i] || {}).label).filter(Boolean); sum = 'does other work there' + (labs.length && sc.moments.length > 1 ? ', at ' + labs.join(', ') : '') + ': nothing it holds there is alike to compare with'; cls = 'off'; }
+    else if (offH && offT) { sum = live.length ? 'not at this step there either; used there at ' + live.map(i => sc.moments[i].label).join(', ') : 'not used there either'; cls = 'same'; }
+    else if (offT) { sum = 'not used anywhere in that run: ' + (there.why || ''); cls = 'off'; }
+    else if (offH) { sum = 'used there' + atLab + ', not at this step here'; }
     else {
       const theirs = portsOf(there), names = {}; Object.keys(mine).concat(Object.keys(theirs)).forEach(n => names[n] = 1);
       let inc = 0; const changed = [];
@@ -697,24 +943,28 @@ function cmpHtml(kind, pid, id){
         const ds = diffsOf(a, b, '', []), sub = ds.filter(d => !d.inc); inc += ds.length - sub.length;
         if (sub.length) changed.push({n, sub});
       });
-      if (here.fact !== there.fact && there.fact && !changed.length && kind === 'b') changed.push({n: 'in this run', sub: [{path: '', a: here.fact, b: there.fact}]});
-      if (!changed.length) { sum = 'the same' + (inc ? ', apart from ' + plural(inc, 'time or id') : ''); cls = 'same'; }
+      if (here.fact !== there.fact && there.fact && !changed.length && kind === 'b') changed.push({n: 'what it did', sub: [{path: '', a: here.fact, b: there.fact}]});
+      if (changed.some(c => c.sub.some(d => d.path.indexOf('↔') >= 0))) listPair = true;
+      if (!changed.length) { sum = 'the same' + atLab + (inc ? ', apart from ' + plural(inc, 'time or id') : ''); cls = 'same'; }
       else {
-        sum = 'differs in ' + changed.map(c => c.n + (c.sub.length && c.sub[0].path ? ' (' + c.sub.slice(0, 3).map(d => d.path.slice(1)).join(', ') + (c.sub.length > 3 ? ', …' : '') + ')' : '')).join('; ') + (inc ? '; also ' + plural(inc, 'time or id') : '');
-        if (open) det = '<div class="cd">' + changed.map(c => '<div class="cp1"><b>' + esc(c.n) + '</b><div class="dl">' + c.sub.map(d => '<span class="pth">' + esc(d.path.slice(1) || 'whole') + '</span><span class="ab">here ' + esc(preview(d.a === undefined ? '(absent)' : d.a, 1)) + ' · there <span class="df">' + esc(preview(d.b === undefined ? '(absent)' : d.b, 1)) + '</span></span>').join('') + '</div></div>').join('') + (inc ? '<div class="inc">Left out: ' + plural(inc, 'difference') + ' in times, commit ids, fingerprints and process ids, which differ in every run.</div>' : '') + '</div>';
+        sum = (atLab ? 'compared with its work' + atLab + ': ' : '') + 'differs in ' + changed.map(c => c.n + (c.sub.length && c.sub[0].path ? ' (' + c.sub.slice(0, 3).map(d => d.path.slice(1)).join(', ') + (c.sub.length > 3 ? ', …' : '') + ')' : '')).join('; ') + (inc ? '; also ' + plural(inc, 'time or id') : '');
+        few = changed.reduce((k, c) => k + c.sub.length, 0) <= 3;   // a few values: shown at once, not behind a click
+        if (open || few) det = '<div class="cd">' + changed.map(c => '<div class="cp1"><b>' + esc(c.n) + '</b><div class="dl">' + c.sub.map(d => '<span class="pth">' + esc(d.path.slice(1) || 'whole') + '</span><span class="ab">here ' + esc(preview(d.a === undefined ? '(absent)' : d.a, 1)) + ' · there <span class="df">' + esc(preview(d.b === undefined ? '(absent)' : d.b, 1)) + '</span></span>').join('') + '</div></div>').join('') + (inc ? '<div class="inc">Left out: ' + plural(inc, 'difference') + (incSaid ? ' of that kind.' : ' in times, commit ids, fingerprints and process ids, which differ in every run.') + '</div>' : '') + '</div>';
       }
     }
-    const canOpen = !!det || /^differs/.test(sum);
+    if (det && /class="inc"/.test(det)) incSaid = true;
+    const canOpen = !few && (!!det || /differs in /.test(sum));
     const r = '<div class="cmpr ' + cls + '"><div class="ch"' + (canOpen ? ' role="button" tabindex="0" data-row="' + esc(key) + '" aria-expanded="' + open + '"' : '') + '><b>' + esc(o.label) + '</b><span class="n">' + (canOpen ? (open ? '▾' : '▸') : '') + '</span><span style="grid-column:1 / -1">' + textHtml(sum) + '</span></div>' + det + '</div>';
     rows[o.way === way ? 'same' : 'other'].push(r);
   });
   if (!rows.same.length && !rows.other.length) return '';
-  let h = '<section class="sec"><h3>The other runs <small>the same ' + (kind === 'b' ? 'block' : 'arrow') + ' there: what is different</small></h3><div class="cmp">' + rows.same.join('') + '</div>';
+  let h = '<section class="sec"><h3>The other runs <small>the same ' + (kind === 'b' ? 'block' : 'arrow') + ' in each other run, and what is different there' + (listPair ? '; 3↔4 is record 3 of a list here beside record 4 there (records are matched by id, path or name, or else by the most alike record)' : '') + '</small></h3><div class="cmp">' + rows.same.join('') + '</div>';
   if (rows.other.length) h += '<div class="cmpg">Under the other way of working</div><div class="cmp">' + rows.other.join('') + '</div>';
   return h + '</section>';
 }
 function rowHtml(r, key){
-  const has = r.val != null, val = has ? V(r.val) : null, open = !!S.open[key];
+  const has = r.val != null, val = has ? V(r.val) : null, same = has && SHOWN[r.val];
+  const open = same ? S.open[key] === true : isOpen(key);
   const flat = has && (val.v === null || typeof val.v !== 'object') && String(val.v).length <= 70 && !/\n/.test(String(val.v));
   const can = has && !flat;
   let h = '<div class="row' + (r.bad ? ' bad' : '') + '">';
@@ -738,7 +988,8 @@ function rowHtml(r, key){
     h += '</div>';
   }
   h += useHtml(r);
-  if (has && open && !flat) h += '<div class="vw"><div class="tools"><button type="button" class="lnk" data-val="' + r.val + '" data-title="' + esc(r.name) + '">Open in a window</button><span>Bold field names have a meaning beside them the first time they appear.</span></div>' + tree(r.val) + '</div>';
+  if (has && !flat && same && !open) h += '<div class="samev" data-ref="' + r.val + '" data-dir="' + (SHOWNAT[r.val] === 'below' ? 'below' : 'above') + '">The same value as “' + esc(same) + '” ' + (SHOWNAT[r.val] === 'below' ? 'below, under Hands on' : 'above') + '.</div>';
+  if (has && open && !flat) h += '<div class="vw" data-vid="' + r.val + '">' + valueView(r.val, r.name, r.sent) + '</div>';
   return h + '</div>';
 }
 
@@ -779,7 +1030,7 @@ function stepInfo(sb, st){
     if (e[1]) for (const n in e[1]) { const s = sets[n] || (sets[n] = {name: n, n: 0, first: order++}); s.n++; s.val = e[1][n]; s.line = L; s.at = ix; }
   });
   const stm = D.code[st.fn].stmts.filter(L => L >= st.a && L <= st.b);
-  return {ran, sets: Object.values(sets).sort((a, b) => a.first - b.first), nran: stm.filter(L => ran[L]).length, nst: stm.length, br: st.branch ? {kind: st.branch.kind, n: br} : null};
+  return {ran, sets: Object.values(sets).sort((a, b) => a.first - b.first), nran: stm.filter(L => ran[L]).length, nst: stm.length, br: st.branch ? {kind: st.branch.kind, n: br} : null, cut: !!f.cut};
 }
 function vchip(name, valId, extra, fid, at){ return '<span role="button" tabindex="0" class="vch" data-val="' + valId + '" data-title="' + esc(name) + '"' + (fid ? ' data-frame="' + fid + '" data-at="' + at + '"' : '') + ' title="Open the whole value, and how it changed"><b>' + esc(name) + '</b> = ' + esc(preview(V(valId).v, 1)) + (extra || '') + '</span>'; }
 function stepsHtml(pid, bid){
@@ -787,27 +1038,37 @@ function stepsHtml(pid, bid){
   if (!(b.does || []).length) return '';
   const took = sb.took || [];
   const infos = b.does.map(st => stepInfo(sb, st));
+  // no marks where there is nothing to mark: the block does nothing at this step, or the recording has none of its lines
+  const quiet = sb.state === 'off' || !b.does.some((st, i) => st.fn && (infos[i] || took.indexOf(i) >= 0));
   const setBy = {}; infos.forEach((inf, i) => { if (inf) inf.sets.forEach(s => { if (setBy[s.name] == null) setBy[s.name] = i; }); });
   const params = sb.call ? sb.call.params.map(p => p.name) : [];
+  // two steps inside one statement stand for the same lines: the later one says so, and does not repeat what ran there
+  const firstOf = {}, sameAs = b.does.map((st, i) => { if (!st.fn || st.whole) return null; const k = st.fn + '|' + st.a + '|' + st.b; if (firstOf[k] == null) { firstOf[k] = i; return null; } return firstOf[k]; });
   let h = '<ol class="steps">';
   b.does.forEach((st, i) => {
-    const inf = infos[i], on = took.indexOf(i) >= 0;
-    h += '<li class="stp ' + (on ? 'took' : 'skip') + '">';
+    const inf = infos[i], on = took.indexOf(i) >= 0, known = !!st.fn;
+    if (sameAs[i] != null && known && !quiet) {
+      h += '<li class="stp ' + (on ? 'took' : 'skip') + '"><div class="sth" role="button" tabindex="0" data-step="' + i + '" title="Show these lines in the code window"><span class="n">' + (i + 1) + '</span><span class="tx">' + textHtml(st.text) + '</span><span class="ln">:' + st.line + '</span></div><div class="std"><div class="ln1"><span>Part of the same statement as step ' + (sameAs[i] + 1) + ', lines ' + st.a + '–' + st.b + ': what ran there is under step ' + (sameAs[i] + 1) + '.</span></div></div></li>';
+      return;
+    }
+    h += '<li class="stp ' + (!known || quiet ? 'desc' : on ? 'took' : 'skip') + '">';
     h += '<div class="sth" ' + (st.fn ? 'role="button" tabindex="0" data-step="' + i + '" title="Show these lines in the code window"' : '') + '><span class="n">' + (i + 1) + '</span><span class="tx">' + textHtml(st.text) + '</span>' + (st.line ? '<span class="ln">' + (st.fn && st.fn !== (b.src && b.src.fn) ? esc(st.fn.split('.').slice(1).join('.')) + ' ' : '') + ':' + st.line + '</span>' : '<span></span>') + '</div>';
-    if (inf || !on) {
+    if (known && !quiet && (inf || !on)) {
       h += '<div class="std"><div class="ln1">';
-      if (!inf) h += '<span class="bdg no">not this time</span>';
+      if (!inf) h += on ? '<span class="bdg ok">ran</span>' : '<span class="bdg unk" title="The recording has no line record of this function for this block">not traced: whether it ran is not known</span>';
       else {
-        h += on ? '<span class="bdg ok">ran</span>' : inf.nran ? '<span class="bdg no" title="Its first lines ran (a condition or a loop head was checked), the rest did not">checked, not entered</span>' : '<span class="bdg no">did not run</span>';
-        if (inf.br) h += inf.br.kind === 'if' ? (inf.br.n ? '<span class="bdg warn">condition true: the branch ran</span>' : '<span class="bdg no">condition false: the branch was skipped</span>') : (inf.br.n ? '<span class="bdg ok">' + plural(inf.br.n, 'round') + ' of the loop</span>' : '<span class="bdg no">nothing to loop over</span>');
-        if (!st.whole) h += '<span>lines ' + st.a + (st.b > st.a ? '–' + st.b : '') + ': ' + inf.nran + ' of ' + plural(inf.nst, 'statement') + ' ran</span>';
+        const cutShort = inf.cut && inf.nran < inf.nst;   // the recording stopped: unseen lines are not known to have been skipped
+        h += on ? '<span class="bdg ok">ran</span>' : cutShort ? '<span class="bdg unk" title="The recording of this call stopped before the end">not recorded: the record of this call stops earlier</span>' : inf.nran ? '<span class="bdg no" title="Its first lines ran (a condition or a loop head was checked), the rest did not">checked, not entered</span>' : '<span class="bdg no">did not run</span>';
+        // where the record stops inside these lines, a count is what was recorded, and an absence is not known
+        if (inf.br) h += inf.br.kind === 'if' ? (inf.br.n ? '<span class="bdg warn">condition true: the branch ran</span>' : cutShort ? '' : '<span class="bdg no">condition false: the branch was skipped</span>') : (inf.br.n ? '<span class="bdg ok">' + plural(inf.br.n, 'round') + ' of the loop' + (cutShort ? ' recorded before the record stops' : '') + '</span>' : cutShort ? '' : '<span class="bdg no">nothing to loop over</span>');
+        if (!st.whole) h += '<span>lines ' + st.a + (st.b > st.a ? '–' + st.b : '') + ': ' + inf.nran + ' of ' + plural(inf.nst, 'statement') + (cutShort ? ' seen running before the record stops' : ' ran') + '</span>';
         else h += '<span>the whole function, lines ' + st.a + '–' + st.b + '</span>';
       }
       h += '</div>';
       if (inf && inf.sets.length) h += '<div class="vars"><i>sets</i>' + inf.sets.slice(0, 5).map(s => vchip(s.name, s.val, s.n > 1 ? ' <small>×' + s.n + '</small>' : '', sb.frames[st.fn], s.at)).join('') + (inf.sets.length > 5 ? '<button type="button" class="lnk" data-step="' + i + '">' + (inf.sets.length - 5) + ' more</button>' : '') + '</div>';
       if (inf && on && st.reads && st.reads.length) {
         const mine = {}; inf.sets.forEach(s => mine[s.name] = 1);
-        const uses = st.reads.filter(n => !mine[n] || params.indexOf(n) >= 0).filter(n => n !== 'project').slice(0, 7).map(n => '<span class="vch use">' + esc(n) + '<small>' + (params.indexOf(n) >= 0 ? 'parameter' : setBy[n] != null && setBy[n] !== i ? 'from step ' + (setBy[n] + 1) : 'set earlier') + '</small></span>');
+        const uses = st.reads.filter(n => !mine[n] || params.indexOf(n) >= 0).filter(n => n !== 'project').slice(0, 7).map(n => '<span class="vch use">' + esc(n) + '<small>' + (params.indexOf(n) >= 0 ? 'parameter' : setBy[n] != null && setBy[n] < i && (b.does[setBy[n]] || {}).fn === st.fn ? 'from step ' + (setBy[n] + 1) : 'set earlier') + '</small></span>');
         if (uses.length) h += '<div class="vars"><i>uses</i>' + uses.join('') + '</div>';
       }
       h += '</div>';
@@ -829,7 +1090,7 @@ function codeHtml(pid, bid, fn, stepIx, over){
   const band = {}; (b.does || []).forEach((st, i) => { if (st.fn === fn && !st.whole) for (let L = st.a; L <= st.b; L++) band[L] = i; });
   let h = '<div class="cbar">';
   if (fns.length > 1) h += '<span class="tabs">' + fns.map(x => '<button type="button" data-codefn="' + esc(x) + '"' + (x === fn ? ' class="cur"' : '') + '>' + esc(x) + '</button>').join('') + '</span>';
-  h += f ? '<span class="key"><i style="background:var(--ok)"></i>ran in this run</span><span class="key"><i style="border:1.5px solid var(--strong)"></i>did not run</span><span>The value beside a line is what that line set.</span>' : '<span>No line record for this function in this run.</span>';
+  h += f ? '<span class="key"><i style="background:var(--ok)"></i>ran in this call</span><span class="key"><i style="border:1.5px solid var(--strong)"></i>did not run</span><span>The value beside a line is what that line set.</span>' : '<span>No line record for this function in this run.</span>';
   h += '<a class="lk" href="' + esc(editorHref(c.path, c.first)) + '">Open in editor</a></div>';
   if (f && f.cut) h += '<div class="cnote">The recording of this call stopped after ' + f.ev.length + ' lines.</div>';
   h += '<div class="code">';
@@ -887,7 +1148,7 @@ function openVal(valId, title, fid, at){
   const val = V(valId); if (!val) return;
   const f = fid && D.frames[fid];
   const hist = f ? f.ev.map((e, ix) => e[1] && title in e[1] ? {ix, line: e[0], val: e[1][title]} : null).filter(Boolean) : [];
-  if (hist.length < 2) { openWin('val:' + valId, title || 'value', sizeOf(val.v) || typeof val.v, '<div class="cbar"><span>Bold field names have a meaning beside them the first time they appear.</span>' + originsIn(val) + '</div>' + tree(valId), {w: 720, h: 520, x: innerWidth * .2, y: 110}); return; }
+  if (hist.length < 2) { openWin('val:' + valId, title || 'value', sizeOf(val.v) || typeof val.v, '<div style="padding:10px 12px">' + valueView(valId, title) + '</div>', {w: 760, h: 560, x: innerWidth * .2, y: 110, refresh: () => { openVal(valId, title, fid, at); }}); return; }
   let cur = hist.findIndex(h => h.ix === +at); if (cur < 0) cur = hist.length - 1;
   const h = hist[cur], prev = cur ? V(hist[cur - 1].val).v : undefined;
   const d = cur ? diffPaths(prev, V(h.val).v, '', {}) : {};
@@ -974,25 +1235,30 @@ function renderPath(){
   $('path').innerHTML = h;
 }
 function renderFoot(){
+  const open = !!S.foot;
   let h = '<span>Colour inside a value says where that part came from:</span>';
   ['yours', 'set', 'svc'].forEach(o => { if (ORIGIN[o] && ORIGIN[o].legend) h += '<span class="lg"><span class="dot o-' + o + '"></span>' + esc(ORIGIN[o].legend) + '</span>'; });
   const ln = (dash, wd) => '<svg width="30" height="8" aria-hidden="true"><path d="M1 4 H29" fill="none" stroke="var(--strong)" stroke-width="' + (wd || 1.6) + '"' + (dash ? ' stroke-dasharray="' + dash + '" stroke-linecap="round"' : '') + '/></svg>';
   h += '<span class="lg">A label on an arrow is the value that travels there:</span><span class="lgw">' + ln() + 'handed on inside one call</span><span class="lgw">' + ln('8 4') + 'through a file, read later</span><span class="lgw">' + ln('1.5 5', 2.2) + 'to or from another process</span>';
   h += '<span class="lg"><span class="mask" role="button" tabindex="0" data-mask="">‹masked›</span> replaced on purpose</span>';
-  if (Object.values(D.pipelines).some(pl => Object.values(pl.blocks).some(b => b.starts))) h += '<span class="lg"><span class="sbx">Starts</span> on a block: what starts it when no arrow does. A number is the order steps ran in, not who started whom.</span>';
+  if (Object.values(D.pipelines).some(pl => Object.values(pl.blocks).some(b => b.starts))) h += '<span class="lg"><span class="sbx">Starts</span> on a block: what starts it when no arrow does. Numbers give the order of the steps, not who started whom.</span>';
+  h += '<span class="lg">Choose a block: <span class="sbx" style="background:var(--ink);color:var(--ground);border-style:solid;border-color:var(--ink)">in</span> dark arrows bring it something, <span class="sbx" style="background:var(--signal);color:#fff;border-style:solid;border-color:var(--signal)">out</span> blue arrows carry something on, and the blocks before and after it are marked.</span>';
   h += '<span class="lg">Code links: <button type="button" class="lnk" data-act="root">' + (repoRoot() ? esc(repoRoot()) : 'set where ' + esc(D.meta.repoName || 'the repository') + ' is') + '</button></span>';
   const ids = D.meta.idsMain || Object.keys(DICT.ids);
   if (ids.length) h += '<span class="ids">Ids: ' + ids.map(k => '<span role="button" tabindex="0" class="idp" data-idfam="' + esc(k) + '">' + esc(k) + '-</span> ' + esc(DICT.ids[k].name)).join(' ') + '</span>';
-  h += '<span class="sp"><span>' + esc(D.meta.capture.line) + '</span><button type="button" class="lnk" data-act="names">Names and ids</button><button type="button" class="lnk" data-act="capture">How it was recorded</button><button type="button" class="lnk" data-act="read">How to read this</button><button type="button" class="lnk" data-act="theme">Light / dark</button></span>';
-  $('foot').innerHTML = h;
+  h += '<span class="fline">' + esc(D.meta.capture.line) + '</span>';
+  $('foot').innerHTML = '<button type="button" class="fh" data-act="foot" aria-expanded="' + open + '" aria-controls="fdraw" title="' + (open ? 'Fold the key away (Esc)' : 'What the colours, lines and marks on this page mean') + '"><svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path d="M1 6 L5 1.5 L9 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' + (open ? 'Fold the key' : 'Key: colours, lines and marks') + '</button>' +
+    '<span class="sp"><button type="button" class="lnk" data-act="names">Names and ids</button><button type="button" class="lnk" data-act="capture">How it was recorded</button><button type="button" class="lnk" data-act="read">How to read this</button><button type="button" class="lnk" data-act="theme">Light / dark</button></span>' +
+    (open ? '<div class="fdraw" id="fdraw">' + h + '</div>' : '');
 }
 
 /* ---------- the drawing ---------- */
 let GEO = null;
-function miniSig(b){
-  const c = b.src && b.src.fn && D.code[b.src.fn]; if (!c || c.kind !== 'function') return '';
+function miniSig(b, st){
+  const base = b.src && b.src.fn, ran = st && st.call && st.call.fn && D.code[st.call.fn] ? st.call.fn : null, fn = ran || base;
+  const c = fn && D.code[fn]; if (!c || c.kind !== 'function') return '';
   const ps = c.params.map(p => p.name), shown = ps.length > 4 ? ps.slice(0, 3).concat(['<i>+' + (ps.length - 3) + ' more</i>']) : ps;
-  return '<span class="sg">(' + shown.join(', ') + ')' + (c.ret ? ' <i>→</i> ' + esc(c.ret) : '') + '</span>';
+  return '<span class="sg">' + (ran && ran !== base ? esc(ran.split('.').pop()) : '') + '(' + shown.join(', ') + ')' + (c.ret ? ' <i>→</i> ' + esc(c.ret) : '') + '</span>';
 }
 let LAY = null, RO = null, ROraf = 0;
 function geoSig(){
@@ -1021,7 +1287,7 @@ function renderDiagram(){
   const p = P(), fr = frame(), dg = $('diagram');
   const dkey = S.sc + '|' + S.pipe + '|' + momIx();
   if (LAY && LAY.key === dkey && $('grid')) {          // same drawing, another choice: the blocks stay as they are
-    dg.querySelectorAll('.blk').forEach(el => { el.classList.remove('adj'); el.classList.toggle('sel', !!S.sel && (S.sel.t === 'b' || S.sel.t === 's') && S.sel.id === el.dataset.b); });
+    dg.querySelectorAll('.blk').forEach(el => { el.classList.remove('adj', 'pre', 'post'); el.classList.toggle('sel', !!S.sel && (S.sel.t === 'b' || S.sel.t === 's') && S.sel.id === el.dataset.b); });
     relayout(); return;
   }
   const cols = []; p.zones.forEach(z => z.lanes.forEach((ln, li) => cols.push({zone: z, lane: ln})));
@@ -1040,9 +1306,9 @@ function renderDiagram(){
     const zone = cols[colOf[b.id]].zone;
     const selCls = S.sel && (S.sel.t === 'b' || S.sel.t === 's') && S.sel.id === b.id ? ' sel' : '';
     h += '<div class="blk o-' + zone.origin + (b.stub ? ' stub' : '') + (st.state === 'off' ? ' off' : '') + (b.inside ? ' nest' : '') + selCls + '" role="button" tabindex="0" data-b="' + b.id + '" style="grid-column:' + (colOf[b.id] + 1) + ';grid-row:' + ((b.row || 1) + 1) + '">' +
-      '<span class="t">' + (b.n ? '<span class="k">' + b.n + '</span>' : '') + '<span>' + esc(b.title) + '</span></span>' +
+      '<span class="rel"></span><span class="t">' + (b.n ? '<span class="k">' + b.n + '</span>' : '') + '<span>' + esc(b.title) + '</span></span>' +
       (b.starts ? '<span class="sb"><b>Starts:</b> ' + esc(b.starts.short || b.starts.by) + '</span>' : '') +
-      (b.code ? '<span class="c">' + esc(b.code) + '</span>' : '') + (b.stub ? '' : miniSig(b)) +
+      (b.code ? '<span class="c">' + esc(b.code) + '</span>' : '') + (b.stub ? '' : miniSig(b, st)) +
       (st.fact ? '<span class="f' + (st.bad ? ' bad' : '') + '">' + esc(st.fact) + '</span>' : '') +
       (b.kind && !b.stub ? '<span class="kind">' + esc(b.kind) + '</span>' : '') +
       (b.inside ? '<button class="open" type="button" data-open="' + b.inside + '">Open the ' + Object.values(D.pipelines[b.inside].blocks).filter(x => !x.stub && !x.shared).length + ' steps inside</button>' : '') +
@@ -1127,12 +1393,71 @@ function layoutWires(colOf, ncol){
     c.gs.forEach(g => track(g)); if (c.gap != null) gapUse[c.gap] = (gapUse[c.gap] || 0) + 1; if (c.out) chan[c.out]++;
     x.pts = c.pts; x.tag = c.tag;
   });
-  // 4. draw
+  // 3b. two arrows never lie on one line: where stretches of two arrows run together, one of them moves aside.
+  //     A stretch that ends on a block may move only along that block's side.
+  const NEAR = 4, STEP = 7, stuck = {};
+  const level = (q, i) => Math.abs(q[i - 1][1] - q[i][1]) < .01 && Math.abs(q[i - 1][0] - q[i][0]) > .01, upright = (q, i) => Math.abs(q[i - 1][0] - q[i][0]) < .01 && Math.abs(q[i - 1][1] - q[i][1]) > .01;
+  const together = (q, i, r, j) => {
+    const hz = level(q, i) && level(r, j), vt = upright(q, i) && upright(r, j); if (!hz && !vt) return false;
+    const k = hz ? 0 : 1, o = hz ? 1 : 0;
+    return Math.abs(q[i][o] - r[j][o]) < NEAR && Math.min(Math.max(q[i - 1][k], q[i][k]), Math.max(r[j - 1][k], r[j][k])) - Math.max(Math.min(q[i - 1][k], q[i][k]), Math.min(r[j - 1][k], r[j][k])) > 8;
+  };
+  const onSide = (pt, r, hz) => hz ? pt[1] > r.y + 5 && pt[1] < r.y + r.h - 5 : pt[0] > r.x + 5 && pt[0] < r.x + r.w - 5;
+  const clear = (x, q, i) => !ws.some(y => y !== x && y.pts && y.pts.some((_, j) => j > 0 && together(q, i, y.pts, j)));
+  for (let guard = 0; guard < 80; guard++) {
+    let hit = null;
+    for (let m = 0; m < ws.length && !hit; m++) for (let n = m + 1; n < ws.length && !hit; n++) {
+      const q = ws[m].pts, r = ws[n].pts;
+      for (let i = 1; i < q.length && !hit; i++) for (let j = 1; j < r.length && !hit; j++) if (together(q, i, r, j) && !stuck[m + '.' + i + '|' + n + '.' + j]) hit = [m, i, n, j];
+    }
+    if (!hit) break;
+    const [m, i, n, j] = hit; let moved = false;
+    for (const [wi, si] of [[n, j], [m, i]]) {
+      const x = ws[wi], hz = level(x.pts, si), o = hz ? 1 : 0;
+      for (const d of [STEP, -STEP, 2 * STEP, -2 * STEP]) {
+        const q = x.pts.map(pt => pt.slice()); q[si - 1][o] += d; q[si][o] += d;
+        if (si === 1 && !onSide(q[0], x.a, hz)) continue;
+        if (si === q.length - 1 && !onSide(q[si], x.b, hz)) continue;
+        if (crosses(q) || !clear(x, q, si)) continue;
+        x.pts = q; moved = true; break;
+      }
+      if (moved) break;
+    }
+    if (!moved) stuck[m + '.' + i + '|' + n + '.' + j] = 1;
+  }
+  // 4. where a level stretch of one arrow crosses an upright stretch of another, the level one passes over on a small arch,
+  //    so two lines that cross are never read as lines that meet; two arrows on the same line for a stretch are counted
+  const HOP = 6, CORNER = 7.5, segs = [];
+  let crossN = 0, unbridged = 0, overlaps = 0; const lying = [];
+  ws.forEach((x, wi) => { x.hops = {}; for (let i = 1; i < x.pts.length; i++) { const a = x.pts[i - 1], b = x.pts[i]; segs.push({wi, i, a, b, h: Math.abs(a[1] - b[1]) < .01, v: Math.abs(a[0] - b[0]) < .01}); } });
+  segs.forEach(sg => {
+    if (!sg.h) return;
+    const y = sg.a[1], xa = Math.min(sg.a[0], sg.b[0]), xb = Math.max(sg.a[0], sg.b[0]), at = [];
+    segs.forEach(t => {
+      if (t.wi === sg.wi) return;
+      if (t.v) { const x = t.a[0], ya = Math.min(t.a[1], t.b[1]), yb = Math.max(t.a[1], t.b[1]); if (x > xa + 1 && x < xb - 1 && y > ya + 1 && y < yb - 1) at.push(x); }
+      else if (t.h && t.wi > sg.wi && Math.abs(t.a[1] - y) < NEAR && Math.min(xb, Math.max(t.a[0], t.b[0])) - Math.max(xa, Math.min(t.a[0], t.b[0])) > 8) { overlaps++; lying.push(ws[sg.wi].w.id + ' and ' + ws[t.wi].w.id); }
+    });
+    if (!at.length) return;
+    crossN += at.length;
+    const spans = [];
+    at.sort((m, n) => m - n).forEach(x => {
+      const r = Math.min(HOP, x - xa - CORNER, xb - x - CORNER);
+      if (r < 2.5) { unbridged++; return; }
+      const last = spans[spans.length - 1];
+      if (last && x - r <= last[1] + 1) { last[1] = x + r; last[2] = Math.max(last[2], r); } else spans.push([x - r, x + r, r]);
+    });
+    if (spans.length) ws[sg.wi].hops[sg.i] = spans;
+  });
+  segs.forEach(sg => { if (sg.v) segs.forEach(t => { if (t.v && t.wi > sg.wi && Math.abs(t.a[0] - sg.a[0]) < NEAR && Math.min(Math.max(sg.a[1], sg.b[1]), Math.max(t.a[1], t.b[1])) - Math.max(Math.min(sg.a[1], sg.b[1]), Math.min(t.a[1], t.b[1])) > 8) { overlaps++; lying.push(ws[sg.wi].w.id + ' and ' + ws[t.wi].w.id); } }); });
+  // 5. draw
   const hot = id => S.sel && ((S.sel.t === 'w' && S.sel.id === id) || (S.sel.t === 'b' && p.wires.some(w => w.id === id && (w.from === S.sel.id || w.to === S.sel.id))));
-  const pathD = pts => {
+  const way = w => S.sel && S.sel.t === 'b' ? (w.to === S.sel.id && w.from !== S.sel.id ? ' in' : w.from === S.sel.id ? ' out' : '') : '';
+  const pathD = (pts, hops) => {
     let d = 'M' + pts[0][0] + ' ' + pts[0][1];
     for (let i = 1; i < pts.length; i++) {
       const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], nx = pts[i + 1];
+      if (hops && hops[i]) { const fw = x1 > x0; (fw ? hops[i] : hops[i].slice().reverse()).forEach(([a, b, ry]) => { d += ' L' + (fw ? a : b) + ' ' + y0 + ' A' + ((b - a) / 2) + ' ' + ry + ' 0 0 ' + (fw ? 1 : 0) + ' ' + (fw ? b : a) + ' ' + y0; }); }
       if (!nx) { d += ' L' + x1 + ' ' + y1; break; }
       const r = Math.min(7, Math.hypot(x1 - x0, y1 - y0) / 2, Math.hypot(nx[0] - x1, nx[1] - y1) / 2);
       const ux = Math.sign(x1 - x0), uy = Math.sign(y1 - y0), vx = Math.sign(nx[0] - x1), vy = Math.sign(nx[1] - y1);
@@ -1140,25 +1465,29 @@ function layoutWires(colOf, ncol){
     }
     return d;
   };
-  const mk = c => '<marker id="ah-' + c + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--' + ({n: 'strong', off: 'line', hot: 'signal', err: 'err'})[c] + ')"/></marker>';
-  let svg = '<defs>' + ['n', 'off', 'hot', 'err'].map(mk).join('') + '</defs>', tags = '';
+  const mk = c => '<marker id="ah-' + c + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--' + ({n: 'strong', off: 'line', hot: 'signal', err: 'err', in: 'ink'})[c] + ')"/></marker>';
+  let svg = '<defs>' + ['n', 'off', 'hot', 'err', 'in'].map(mk).join('') + '</defs>', tags = '';
   const order = ws.slice().sort((m, n) => (hot(m.w.id) ? 1 : 0) - (hot(n.w.id) ? 1 : 0));
   order.forEach(x => {
     const st = fr.wires[x.w.id] || {state: 'off'}, off = st.state === 'off', isHot = hot(x.w.id), err = x.w.kind === 'error' && !off;
-    const cls = 'w' + (x.w.via ? ' ' + x.w.via.how : '') + (off ? ' off' : '') + (err ? ' err' : '') + (isHot && !off ? ' hot' : '');
-    svg += '<path class="' + cls + '" data-w="' + x.w.id + '" d="' + pathD(x.pts) + '" marker-end="url(#ah-' + (off ? 'off' : err ? 'err' : isHot ? 'hot' : 'n') + ')"/>';
+    const dir = isHot ? way(x.w) : '';
+    const cls = 'w' + (x.w.via ? ' ' + x.w.via.how : '') + (off ? ' off' : '') + (err ? ' err' : '') + (isHot && !off ? ' hot' : '') + (isHot ? ' near' + dir : '');
+    svg += '<path class="' + cls + '" data-w="' + x.w.id + '" d="' + pathD(x.pts, x.hops) + '" marker-end="url(#ah-' + (off ? 'off' : err ? 'err' : isHot ? (dir === ' in' ? 'in' : 'hot') : 'n') + ')"/>';
   });
   ws.forEach(x => {
     const st = fr.wires[x.w.id] || {state: 'off'}, off = st.state === 'off', isHot = hot(x.w.id), err = x.w.kind === 'error' && !off;
     const mw = x.kind === 'V' ? Math.max(78, Math.floor(x.a.w / Math.max(1, x.vn || 1)) - 12) : 0;
-    const tcls = 'tag' + (off ? ' off' : '') + (err ? ' err' : '') + (isHot && !off ? ' hot' : '') + (S.sel && S.sel.t === 'w' && S.sel.id === x.w.id ? ' sel' : '');
+    const tcls = 'tag' + (off ? ' off' : '') + (err ? ' err' : '') + (isHot && !off ? ' hot' : '') + (isHot ? ' near' + way(x.w) : '') + (S.sel && S.sel.t === 'w' && S.sel.id === x.w.id ? ' sel' : '');
     const had = dg.querySelector('.tag[data-w="' + x.w.id + '"]');
     if (had) { had.className = tcls; had.dataset.x = x.tag[0]; had.dataset.y = x.tag[1]; had.style.left = x.tag[0] + 'px'; had.style.top = x.tag[1] + 'px'; had.style.maxWidth = mw ? mw + 'px' : ''; return; }
-    tags += '<button type="button" class="' + tcls + '" data-w="' + x.w.id + '" title=""' + esc('What travels along this arrow: ' + x.w.label + (x.w.via ? '. ' + x.w.via.word.charAt(0).toUpperCase() + x.w.via.word.slice(1) : '') + '. Choose it for the value and the lines of code.') + '" data-x="' + x.tag[0] + '" data-y="' + x.tag[1] + '" style="left:' + x.tag[0] + 'px;top:' + x.tag[1] + 'px' + (mw ? ';max-width:' + mw + 'px' : '') + '">' + esc(x.w.label) + (st.size && !off ? '<small>' + esc(st.size) + '</small>' : '') + '</button>';
+    tags += '<button type="button" class="' + tcls + '" data-w="' + x.w.id + '" title=""' + esc('What travels along this arrow: ' + x.w.label + (x.w.via ? '. ' + x.w.via.word.charAt(0).toUpperCase() + x.w.via.word.slice(1) : '') + '. Choose it for the value and the lines of code.') + '" data-x="' + x.tag[0] + '" data-y="' + x.tag[1] + '" style="left:' + x.tag[0] + 'px;top:' + x.tag[1] + 'px' + (mw ? ';max-width:' + mw + 'px' : '') + '">' + esc(x.w.label) + (st.size && !off ? '<small>' + esc(sizeHere(st.size, st.val != null ? V(st.val).v : null)) + '</small>' : '') + '</button>';
   });
   const svgEl = $('wires'); svgEl.setAttribute('width', W); svgEl.setAttribute('height', H); svgEl.innerHTML = svg;
   if (tags) { dg.insertAdjacentHTML('beforeend', tags); if (RO) dg.querySelectorAll('.tag').forEach(el => RO.observe(el)); }
   const placed = [];
+  // a label never lies on a bridge: a crossing hidden under a label reads as two lines that meet
+  const hopPts = []; ws.forEach(x => Object.keys(x.hops || {}).forEach(i => x.hops[i].forEach(([a, b]) => hopPts.push([(a + b) / 2, x.pts[i - 1][1], (b - a) / 2]))));
+  const onHop = (xx, yy, w, h) => hopPts.some(q => Math.abs(q[0] - xx) < w / 2 + q[2] + 1 && Math.abs(q[1] - yy) < h / 2 + 5);
   const onBlock = (xx, yy, w, h) => Object.values(R).some(r => xx - w / 2 < r.x + r.w + 2 && xx + w / 2 > r.x - 2 && yy - h / 2 < r.y + r.h + 2 && yy + h / 2 > r.y - 2);
   dg.querySelectorAll('.tag').forEach(el => {
     const w = el.offsetWidth, h = el.offsetHeight, x0 = +el.dataset.x; let x = x0, y = +el.dataset.y, n = 0;
@@ -1168,11 +1497,32 @@ function layoutWires(colOf, ncol){
     let best = null;
     for (let k = 0; k <= 60 && !best; k++) { const dy = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 6; for (const xx of xs) { if (!clash(xx, y + dy) && !onBlock(xx, y + dy, w, h)) { best = [xx, y + dy]; break; } } }
     if (best) { x = best[0]; y = best[1]; } else { while (clash(x, y) && n++ < 30) y += 6; }
-    el.style.left = x + 'px'; el.style.top = y + 'px'; placed.push([x, y, w, h]);
+    el.style.left = x + 'px'; el.style.top = y + 'px'; placed.push([x, y, w, h, el, x0, +el.dataset.y]);
+  });
+  // then each label that came to lie on a bridge moves to the nearest place clear of bridges, blocks and the other
+  // labels as they now stand; where there is none it stays, and the page's check counts it
+  placed.forEach((q, qi) => {
+    if (!onHop(q[0], q[1], q[2], q[3])) return;
+    const w = q[2], h = q[3], x0 = q[5], y0 = q[6];
+    const clash = (xx, yy) => placed.some((o, oi) => oi !== qi && Math.abs(o[0] - xx) < (w + o[2]) / 2 + 3 && Math.abs(o[1] - yy) < (h + o[3]) / 2 + 3);
+    let best = null;
+    for (let k = 0; k <= 60 && !best; k++) { const dy = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 6; for (const xx of [x0, x0 + w / 2 + 7, x0 - w / 2 - 7, x0 + w + 12, x0 - w - 12]) { if (!clash(xx, y0 + dy) && !onBlock(xx, y0 + dy, w, h) && !onHop(xx, y0 + dy, w, h)) { best = [xx, y0 + dy]; break; } } }
+    if (best) { q[0] = best[0]; q[1] = best[1]; q[4].style.left = best[0] + 'px'; q[4].style.top = best[1] + 'px'; }
   });
   if (S.sel && S.sel.t === 'w') { const w = p.wires.find(q => q.id === S.sel.id); if (w) [w.from, w.to].forEach(id => { const el = dg.querySelector('[data-b="' + id + '"]'); if (el) el.classList.add('adj'); }); }
   dg.querySelectorAll('.blk.adj').forEach(el => { if (!(S.sel && S.sel.t === 'w')) el.classList.remove('adj'); });
-  GEO = {W, H, crossed};
+  // a chosen block shows where it stands: what comes before it, what comes after, and the rest steps back
+  const selB = S.sel && S.sel.t === 'b' ? S.sel.id : null, before = {}, after = {};
+  const carried = w => ((fr.wires || {})[w.id] || {state: 'off'}).state !== 'off', linked = {};
+  if (selB) p.wires.forEach(w => { const o = w.to === selB ? w.from : w.from === selB ? w.to : null; if (!o || o === selB) return;
+    if (!carried(w)) { linked[o] = 1; return; } if (w.to === selB) before[w.from] = 1; else after[w.to] = 1; });
+  dg.classList.toggle('focus', !!S.sel && (S.sel.t === 'b' || S.sel.t === 'w'));
+  dg.querySelectorAll('.blk').forEach(el => {
+    const id = el.dataset.b, b4 = !!before[id], af = !!after[id];
+    el.classList.toggle('pre', b4); el.classList.toggle('post', af); el.classList.toggle('lkd', !!(selB && linked[id] && !b4 && !af));
+    const r = el.querySelector('.rel'); if (r) r.textContent = el.classList.contains('sel') ? 'chosen' : b4 && af ? 'before and after' : b4 ? 'before: gives to it' : af ? 'after: gets from it' : linked[id] && selB ? 'linked; nothing between them at this step' : '';
+  });
+  GEO = {W, H, crossed, crossN, unbridged, overlaps, lying, hidden: placed.filter(q => onHop(q[0], q[1], q[2], q[3])).map(q => q[4].dataset.w)};
 }
 /* ---------- zoom and pan ---------- */
 function fitT(){ const st = $('stage'), sw = st.clientWidth, sh = st.clientHeight - 40, k = Math.min(sw / GEO.W, sh / GEO.H, 1.15); return {k, x: Math.max(0, (sw - GEO.W * k) / 2), y: Math.max(0, (sh - GEO.H * k) * .3)}; }
@@ -1225,68 +1575,160 @@ function sigHtml(pid, bid, call){
   let sig = hi(c.sig); names.forEach(n => { sig = sig.replace(new RegExp('(^|[(,\\s*])' + n + '(?=\\s*[:,)=])'), '$1<span class="pa">' + n + '</span>'); });
   let h = '<div class="sigbox"><pre>' + sig + '</pre>';
   if (c.doc) h += '<div class="doc"><b>The code’s own note:</b> ' + esc(c.doc.replace(/([^\n])\n(?!\n)/g, '$1 ')) + '</div>';
-  h += '<div class="sf">' + (part ? '<span>This block is one part of this function. The steps say which lines.</span>' : '') + '<span>' + (call.of > 1 ? 'This is call ' + call.n + ' of ' + call.of + ' in this run.' : 'Called once in this run.') + (call.to ? ' Called from <code>' + esc(call.to.fn || call.to.path) + '</code>, line ' + call.to.line + ': see Returns for what becomes of the value.' : call.caller ? ' Called inside <code>' + esc(call.caller) + '</code>.' : '') + '</span><button type="button" class="lnk" data-code="' + esc(call.fn) + '">See its lines, with what ran</button></div></div>';
+  // a block that is part of a function: the function its steps are in, which may not be the one whose call is shown
+  const b = D.pipelines[pid].blocks[bid], inFns = [...new Set((b.does || []).map(st => st.fn).filter(Boolean))];
+  const partSay = !part ? '' : !inFns.length || (inFns.length === 1 && inFns[0] === call.fn) ? ''
+    : 'This block is lines of ' + inFns.join(' and ') + ' (the steps say which); the call shown here is the one ' + (inFns.length > 1 ? 'they make' : 'those lines make') + ' to ' + call.fn + '.';
+  h += '<div class="sf">' + (partSay ? '<span>' + esc(partSay) + '</span>' : '') + '<span>' + (call.of > 1 ? 'This is call ' + call.n + ' of ' + call.of + ' in this run.' : 'Called once in this run.') + (call.to ? ' Called from <code>' + esc(call.to.fn || call.to.path) + '</code>, line ' + call.to.line + '.' : call.caller ? ' Called inside <code>' + esc(call.caller) + '</code>.' : '') + '</span><button type="button" class="lnk" data-code="' + esc(call.fn) + '">See its lines, with what ran</button></div></div>';
   return h;
 }
-function ioHtml(pid, bid){
-  const p = D.pipelines[pid], fr = frame(pid);
-  const one = (w, out) => {
-    const st = fr.wires[w.id] || {state: 'off'}, o = p.blocks[out ? w.to : w.from], off = st.state === 'off', src = fr.blocks[w.from] || {};
-    const isRet = st.auto && st.auto.out && st.auto.out.ret;
-    const how = off ? esc(st.why || 'Nothing in this run.') : esc(w.via.word.charAt(0).toUpperCase() + w.via.word.slice(1)) + (w.via.carrier && w.via.how !== 'memory' ? ': ' + textHtml(w.via.carrier) : '') + '.' + (out && src.call && src.call.ret ? (isRet ? ' <b>This is the return value.</b>' : ' <b>Not the return value.</b>') : '');
-    return '<div role="button" tabindex="0" class="iow' + (off ? ' off' : '') + '" data-w="' + w.id + '" title="Show the value, the line that sends it and the line that takes it"><span class="wn">' + esc(w.label) + (st.size && !off ? '<small>' + esc(st.size) + '</small>' : '') + '</span><span class="dir">' + (out ? 'to ' : 'from ') + (o.n ? o.n + '. ' : '') + esc(o.title) + '</span><span class="hw">' + how + '</span></div>';
-  };
+function ioHtml(pid, bid, blockWhy){
+  // What reaches the block and what it hands on, at this step. Each thing is said once in the panel: a way of travel
+  // that every value shares stands in the first heading, the arrows that carried nothing at this step are listed together
+  // under their reason (left out where the block above already gave it), with the step they do carry something at.
+  const p = D.pipelines[pid], fr = frame(pid), sc = scene(pid), here = momIx(pid), many = sc.moments.length > 1;
+  const isOff = w => (fr.wires[w.id] || {state: 'off'}).state === 'off';
+  const cap = capWord, low = t => /^[A-Z][a-z]*\s/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t;
+  const carrierOf = w => w.via.carrier && w.via.how !== 'memory' ? textHtml(w.via.carrier) : '';
+  const howOf = w => esc(cap(viaWord(w.via.word))) + (carrierOf(w) ? ': ' + carrierOf(w) : '') + '.';
+  const first = t => (t || '').split(/(?<=[.!?])\s+/)[0].trim(), rest = t => (t || '').slice(first(t).length).trim();
+  const when = w => { const i = sc.frames.findIndex((f, j) => j !== here && (f.wires[w.id] || {}).state && f.wires[w.id].state !== 'off'); if (!many) return ''; if (i < 0) return (fr.wires[w.id] || {}).state === 'off' && !sc.frames.some(f => (f.wires[w.id] || {}).state === 'on') ? 'It carries nothing at any step of this run.' : ''; const lab = sc.moments[i].label, why = ((fr.wires[w.id] || {}).why || '').toLowerCase(), tail = lab.toLowerCase().split(' ').slice(1).join(' ');
+    return why.indexOf(lab.toLowerCase()) >= 0 || (tail && why.indexOf(tail) >= 0) ? '' : (i > here ? 'It comes at ' : 'It came at ') + esc(lab) + '.'; };
   const ins = p.wires.filter(w => w.to === bid), outs = p.wires.filter(w => w.from === bid);
   if (!ins.length && !outs.length) return '';
-  let h = '<section class="sec">';
-  if (ins.length) h += '<h3>Receives <small>what reaches this block, and how</small></h3><div class="io">' + ins.map(w => one(w, false)).join('') + '</div>';
-  if (outs.length) h += '<h3>Hands on <small>what the next block gets from it, and how: often not the return value</small></h3><div class="io">' + outs.map(w => one(w, true)).join('') + '</div>';
-  return h + '</section>';
+  const on = ins.concat(outs).filter(w => !isOff(w)), hows = [...new Set(on.map(howOf))], words = [...new Set(on.map(w => viaWord(w.via.word)))];
+  const cnt = {}; on.forEach(w => cnt[howOf(w)] = (cnt[howOf(w)] || 0) + 1);
+  const modal = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+  const common = on.length > 1 && hows.length === 1 ? hows[0] : '', word = !common && on.length > 1 && words.length === 1 ? words[0] : '';
+  const most = !common && !word && modal && cnt[modal] > 1 ? modal : '';
+  const shared = common || (word ? esc(cap(word)) + '.' : '') || most;
+  const both = on.some(w => w.to === bid) && on.some(w => w.from === bid);
+  const one = (w, out) => {
+    const st = fr.wires[w.id] || {state: 'off'}, o = p.blocks[out ? w.to : w.from], src = fr.blocks[w.from] || {};
+    const isRet = st.auto && st.auto.out && st.auto.out.ret;
+    const partAt = out && !isRet && src.call && src.call.ret ? partPath(src.call.ret.val, st.val) : null;
+    const holdsAt = out && !isRet && !partAt && src.call && src.call.ret ? partPath(st.val, src.call.ret.val, true) : null;
+    const how = (common || howOf(w) === most ? '' : word ? (carrierOf(w) ? cap(carrierOf(w)) + '.' : '') : howOf(w)) + (out && src.call && src.call.ret ? (isRet ? (retSaid++ ? '' : ' <b>This is the return value of ' + esc(src.call.fn) + '.</b>') : (partAt ? ' <b>The same as <code>' + esc(partAt) + '</code> in the return value of ' + esc(src.call.fn) + '.</b>' : holdsAt ? ' <b>It holds the return value of ' + esc(src.call.fn) + ', at <code>' + esc(holdsAt) + '</code>.</b>' : notSaid++ ? '' : ' <b>Not the return value of ' + esc(src.call.fn) + '.</b>')) : '');
+    const body = st.val != null && !SHOWN[st.val];
+    const leftNote = st.left && st.left.length ? '<div class="note" style="margin:4px 0 0">Some fields of a larger record; ' + leftSay(st.left) + '.</div>' : '';
+    const tail = body ? '<div class="iob" data-vid="' + st.val + '">' + valueView(st.val, w.label, st.sent) + leftNote + '</div>' : st.val != null ? '<div class="iob samev" data-ref="' + st.val + '" data-dir="above" style="padding:5px 9px 6px">The same value as “' + esc(SHOWN[st.val]) + '” above.</div>' : '';
+    if (body) { SHOWN[st.val] = w.label; if (out) SHOWNAT[st.val] = 'below'; }
+    return '<div role="button" tabindex="0" class="iow' + (tail ? ' hasb' : '') + '" data-w="' + w.id + '" title="Show the value, the line that sends it and the line that takes it"><span class="wn">' + esc(w.label) + (st.size ? '<small>' + esc(sizeHere(st.size, st.val != null ? V(st.val).v : null)) + '</small>' : '') + '</span><span class="dir">' + (out ? 'to ' : 'from ') + (o.n ? o.n + '. ' : '') + esc(o.title) + '</span>' + (how.trim() ? '<span class="hw">' + how.trim() + '</span>' : '') + '</div>' + tail;
+  };
+  let said = false, retSaid = 0, notSaid = 0, noneSaid = 0;
+  const part = (list, out, title, says) => {
+    const live = list.filter(w => !isOff(w));
+    if (!live.length) return '';
+    const ret = out && (fr.blocks[bid] || {}).call && (fr.blocks[bid] || {}).call.ret;
+    const head = says + (shared && !said ? '. ' + (most ? 'Unless its row says otherwise: ' : both ? 'Each value, in and out: ' : 'Each one: ') + low(shared) : shared ? '.' : ', and how.') + '';
+    said = true;
+    return '<h3>' + title + ' <small>' + head + '</small></h3><div class="io">' + live.map(w => one(w, out)).join('') + '</div>';
+  };
+  const offs = ins.concat(outs).filter(isOff);
+  let quiet = '';
+  if (offs.length) {
+    const by = {}; offs.forEach(w => { const why = (fr.wires[w.id] || {}).why || 'Nothing came this way.'; (by[first(why)] = by[first(why)] || []).push(w); });
+    quiet = '<h3>' + (many ? 'Not at this step' : 'Nothing in this run') + ' <small>' + (offs.length === 1 ? 'an arrow of this block that carried nothing' : 'arrows of this block that carried nothing') + (many ? ' at this step' : '') + '</small></h3><div class="io">' + Object.keys(by).map(key => {
+      const ws = by[key], whyOf = w => (fr.wires[w.id] || {}).why || '';
+      const reason = key === first(blockWhy) ? '' : esc(key);
+      const each = ws.map(w => { const r = whyOf(w) === blockWhy ? '' : rest(whyOf(w)); return r ? esc(r) : when(w); }).map(t => t === 'It carries nothing at any step of this run.' && noneSaid ? 'Nor at any other step.' : t);
+      if (each.indexOf('It carries nothing at any step of this run.') >= 0) noneSaid++;
+      const info = each.every(t => t === each[0]) ? each[0] : ws.map((w, i) => each[i] ? '<span class="gl">' + esc(w.label) + ': ' + each[i] + '</span>' : '').filter(Boolean).join('');
+      const text = [reason, info].filter(Boolean).join(' ');
+      return '<div class="iow off grp"><span class="wn">' + ws.map(w => '<span role="button" tabindex="0" class="gw" data-w="' + w.id + '">' + esc(w.label) + '</span><span class="gd"> ' + (w.to === bid ? 'from ' : 'to ') + esc(p.blocks[w.to === bid ? w.from : w.to].title) + '</span>').join(', ') + '</span>' + (text ? '<span class="hw">' + text + '</span>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  // in the order a reader follows the block: what reaches it first; what it hands on after what it does inside
+  const sec = t => t ? '<section class="sec">' + t + '</section>' : '';
+  return {recv: sec(part(ins, false, 'Receives', 'what reaches this block')), hands: sec(part(outs, true, 'Hands on', 'what the next block gets from it') + quiet)};
 }
 function travelHtml(pid, w, st){
   const p = D.pipelines[pid], fr = frame(pid), v = w.via || {how: 'memory', word: ''}, a = p.blocks[w.from], b = p.blocks[w.to];
   const sa = fr.blocks[w.from] || {}, au = st.auto || {}, at = st.at || {};
   const nm = x => (x.n ? x.n + '. ' : '') + esc(x.title);
   const jump = x => '<button type="button" class="lnk" data-jump="' + pid + '|' + x.id + '">' + nm(x) + '</button>';
-  const cap = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
+  const cap = capWord;
   const asVar = x => '<p>In <code>' + esc(x.fn) + '</code> it is the variable <code>' + esc(x.name) + '</code>, first set at ' + atHtml({fn: x.fn, path: x.path, line: x.line, fid: x.fid}) + '</p>';
-  let h = '<section class="sec"><h3>How it gets there <small>' + esc(v.word) + '</small></h3>', t = '';
-  if (au.out && au.out.ret) t += '<p><b>This is the return value</b> of <code>' + esc(au.out.fn) + '</code>.</p>';
+  let h = '<section class="sec"><h3>How it gets there' + (st.state === 'off' ? ' <small>when it carries something</small>' : '') + '</h3>', t = '';
+  const partAt = st.state !== 'off' && !(au.out && au.out.ret) && sa.call && sa.call.ret ? partPath(sa.call.ret.val, st.val) : null;
+  const holdsAt = st.state !== 'off' && !partAt && !(au.out && au.out.ret) && sa.call && sa.call.ret ? partPath(st.val, sa.call.ret.val, true) : null;   // the return value inside a larger message
+  if (st.state === 'off') {}                       // nothing travels at this step: no value to be or not be a return value
+  else if (au.out && au.out.ret) t += '<p><b>This is the return value</b> of <code>' + esc(au.out.fn) + '</code>.</p>';
   else {
-    if (sa.call && sa.call.ret) t += '<p><b>Not the return value.</b> <code>' + esc(sa.call.fn) + '</code> returns something else, to its caller' + ((sa.call.to && sa.call.to.fn) || sa.call.caller ? ' <code>' + esc((sa.call.to && sa.call.to.fn) || sa.call.caller) + '</code>' : '') + ': see Returns in ' + jump(a) + '.</p>';
+    if (partAt) t += '<p><b>The same as <code>' + esc(partAt) + '</code> in the return value</b> of <code>' + esc(sa.call.fn) + '</code>: see Returns in ' + jump(a) + '.</p>';
+    else if (holdsAt) t += '<p><b>It holds the return value</b> of <code>' + esc(sa.call.fn) + '</code>, at <code>' + esc(holdsAt) + '</code>, inside a larger value: see Returns in ' + jump(a) + '.</p>';
+    else if (sa.call && sa.call.ret) t += '<p>Not the return value of <code>' + esc(sa.call.fn) + '</code>.</p>';
     if (au.out && au.out.name) t += asVar(au.out);
   }
-  const ao = at.out || v.out; if (ao) t += '<p><span class="k">The line that sends it on:</span> ' + atHtml(ao) + '</p>';
-  h += '<div class="hop"><h4>Leaves ' + nm(a) + '</h4>' + (t || '<p class="k">' + esc(a.kind || 'Outside the program’s code.') + '</p>') + '</div>';
-  h += '<div class="hopl ' + v.how + '"></div><div class="hop mid"><h4>' + esc(cap(v.word)) + '</h4>' + (v.carrier ? '<p>' + textHtml(cap(v.carrier)) + '</p>' : '') + (v.note ? '<p>' + textHtml(v.note) + '</p>' : '') + '</div><div class="hopl ' + v.how + '"></div>';
+  const unran = x => 'The drawing names this line, but ' + (x.scope === 'step' ? 'it did not run for this value at this step' : 'it did not run in this run') + ', so the recording does not show which line handled the value here:';
+  const ao = at.out || v.out;
+  // a return value leaves its function at a return statement; a line named in the caller is where the caller takes it,
+  // and is said to be that, with the return statement that handed it back named first where the code shows it
+  // so does a value that is one part of a return value: it leaves inside the whole, and the caller takes the whole
+  const rfn = st.state !== 'off' && (au.out && au.out.ret ? au.out.fn : partAt ? sa.call.fn : null), inCaller = rfn && ao && ao.fn && ao.fn !== rfn;
+  let retAt = null;
+  if (inCaller) {
+    const c = D.code[rfn], f = frameFor(sa, rfn), seen = f ? new Set(f.ev.map(e => e[0])) : null;
+    const rets = c ? c.stmts.filter(L => /^return\b/.test((c.src[L - c.first] || '').trim())) : [];
+    const L = (seen && rets.filter(x => seen.has(x)).pop()) || (rets.length === 1 ? rets[0] : null);
+    if (L) { retAt = {fn: rfn, path: c.path, line: L, text: c.src[L - c.first].trim(), fid: f ? sa.frames[rfn] : '', ran: seen ? seen.has(L) : undefined, scope: 'step'}; t += '<p><span class="k">The line that hands it back:</span> ' + atHtml(retAt) + '</p>'; }
+  }
+  // the recording knows the line that called the function; where the drawing names another line of the caller, that one
+  // only uses the value afterwards, and both are named for what they are
+  const took = inCaller && sa.call && sa.call.to && sa.call.to.fn === ao.fn && sa.call.to.line !== ao.line ? sa.call.to : null;
+  if (took) t += '<p><span class="k">The line where its caller takes ' + (partAt ? 'the whole return value' : 'it') + ':</span> ' + atHtml(took) + '</p>';
+  // a place the drawing names by its function alone is that function's first line, which hands nothing on: said so
+  const fnOnly = x => x.whole ? (x.fn ? 'The drawing names the function ' + x.fn + ', not the line in it that ' : 'The drawing names a function, not the line in it that ') : '';
+  if (ao) t += '<p><span class="k">' + (ao.ran === false ? unran(ao) : took ? 'The line the drawing points to, where the caller uses it next:' : inCaller ? (partAt ? 'The line where its caller takes the whole return value:' : 'The line where its caller takes it:') : ao.whole ? esc(fnOnly(ao)) + (au.out && au.out.ret ? 'returns it' : 'sends it on') + '; its first line:' : 'The line that sends it on:') + '</span> ' + atHtml(ao) + '</p>';
+  h += '<div class="hop"><h4>Leaves ' + nm(a) + '</h4>' + (t || '<p class="k">' + esc(a.kind || 'The drawing names no line of code for this end.') + '</p>') + '</div>';
+  h += '<div class="hopl ' + v.how + '"></div><div class="hop mid"><h4>' + esc(cap(viaWord(v.word, st.state === 'off' ? null : au))) + '</h4>' + (v.carrier ? '<p>' + textHtml(cap(v.carrier)) + '</p>' : '') + (v.note ? '<p>' + textHtml(v.note) + '</p>' : '') + '</div><div class="hopl ' + v.how + '"></div>';
   t = '';
   if (au.in && au.in.param) t += '<p>It arrives as the parameter <code>' + esc(au.in.param) + '</code> of <code>' + esc(au.in.fn) + '</code>.</p>';
   else if (au.in && au.in.name) t += asVar(au.in);
-  const ai = at.in || v.in; if (ai) t += '<p><span class="k">The line that takes it:</span> ' + atHtml(ai) + '</p>';
-  h += '<div class="hop"><h4>Arrives in ' + nm(b) + '</h4>' + (t || '<p class="k">' + esc(b.kind || 'Outside the program’s code.') + '</p>') + '</div>';
+  // where the recording shows the value first held at another line of the same function, both lines are named for what
+  // they are: the one where it arrives (above, "first set at"), and the one the drawing points to, which uses it
+  const ai = at.in || v.in, held = au.in && au.in.name && !au.in.param && ai && au.in.fn === ai.fn && au.in.line && au.in.line !== ai.line;
+  const store = !(b.src && b.src.fn) && ai && ai.fn;   // the value lies in b; the named line is code that reads it from there
+  // a function's first line takes a value only as a parameter; otherwise it names the function, not the line
+  const asParam = ai && ((au.in && au.in.param && au.in.fn === ai.fn) || (b.src && b.src.fn && b.src.fn === ai.fn));   // enters b's own function as its arguments
+  if (ai) t += '<p><span class="k">' + (ai.ran === false ? unran(ai) : held ? 'The line the drawing points to, where it is used:' : ai.whole && !asParam ? esc(fnOnly(ai)) + (store ? 'reads it back' : 'takes it') + '; its first line:' : store ? 'The line that reads it back from there:' : 'The line that takes it:') + '</span> ' + atHtml(ai) + '</p>';
+  h += '<div class="hop"><h4>Arrives in ' + nm(b) + '</h4>' + (t || '<p class="k">' + esc(b.kind || 'The drawing names no line of code for this end.') + '</p>') + '</div>';
+  const usable = x => x && x.line && x.ran !== false;
+  ENDS = st.state === 'off' ? {} : {
+    send: inCaller ? (usable(retAt) ? retAt : null) : usable(ao) && !ao.whole ? ao : null, sendWord: inCaller ? 'hands it back at' : 'sends it at',
+    take: held ? au.in : usable(ai) && !(ai.whole && !asParam) ? ai : null, takeWord: store ? 'read back at' : 'takes it at'};
   return h + '</section>';
 }
 function blockPanel(pid, bid){
+  SHOWN = {}; SHOWNAT = {}; HOWSAID = {};
   const p = D.pipelines[pid], b = p.blocks[bid], sb = frame(pid).blocks[bid] || {state: 'off'}, key = S.sc + '/' + pid + '/' + momIx(pid) + '/' + bid + '/';
   $('pt').innerHTML = (b.n ? b.n + '. ' : '') + esc(b.title) + '<small>' + esc(b.kind || '') + '</small>';
-  let h = '<p class="what">' + textHtml(b.what || '') + '</p>';
+  let h = '<p class="what">' + textHtml(b.what || '') + '</p>' + srcLine();
   h += '<dl class="meta">';
-  if (b.starts) h += '<dt>What starts it</dt><dd>' + textHtml(b.starts.by) + (b.starts.at ? '<span style="display:block;margin-top:2px">' + atHtml(b.starts.at) + '</span>' : '') + (sb.started ? '<span style="display:block;margin-top:2px"><b>In this run:</b> ' + textHtml(sb.started) + '</span>' : '') + (b.n && b.starts.kind !== 'call' ? '<span style="display:block;margin-top:2px;color:var(--muted)">Its number, ' + b.n + ', is the order it ran in. It is started as this line says, not by step ' + (b.n - 1 || 1) + '.</span>' : '') + '</dd>';
-  if (b.runs) h += '<dt>When it runs</dt><dd>' + textHtml(b.runs) + '</dd>';
+  if (b.starts) h += '<dt>What starts it</dt><dd>' + textHtml(b.starts.by) + (b.starts.at ? '<span style="display:block;margin-top:2px">' + atHtml(b.starts.at) + '</span>' : '') + (sb.started ? '<span style="display:block;margin-top:2px"><b>In this run:</b> ' + textHtml(sb.started) + '</span>' : '') + (b.n && b.starts.kind !== 'call' ? '<span style="display:block;margin-top:2px;color:var(--muted)">Its number, ' + b.n + ', is its place in the order the steps run in. It is started as this line says, not by step ' + (b.n - 1 || 1) + '.</span>' : '') + '</dd>';
+  if (b.runs) h += '<dt>When it runs</dt><dd>' + textHtml(b.runs) + (sb.state === 'off' ? ' <span class="k">Not at this step.</span>' : '') + '</dd>';
   if (sb.state !== 'off' && sb.fact) h += '<dt>In this run</dt><dd><span class="fact' + (sb.bad ? ' bad' : '') + '">' + textHtml(sb.fact) + '</span></dd>';
   if (b.src) h += '<dt>Code</dt><dd>' + codeLine(b.src) + '</dd>';
   else if (b.code) h += '<dt>Where</dt><dd><code>' + esc(b.code) + '</code></dd>';
+  // what leaves the block is what a reader asks first: named here, with whom it goes to; the value stands under Hands on
+  const fw = frame(pid).wires, gives = p.wires.filter(w => w.from === bid && (fw[w.id] || {state: 'off'}).state !== 'off');
+  if (gives.length) h += '<dt>Hands on</dt><dd>' + gives.map(w => { const o = p.blocks[w.to], sw = fw[w.id]; return '<button type="button" class="lnk" data-w="' + w.id + '" title="Show the value, the line that sends it and the line that takes it">' + esc(w.label) + '</button>' + (sw.size ? ' <span class="k">' + esc(sizeHere(sw.size, sw.val != null ? V(sw.val).v : null)) + '</span>' : '') + ' <span class="k">to ' + (o.n ? o.n + '. ' : '') + esc(o.title) + '</span>'; }).join('; ') + '</dd>';
   h += '</dl>';
-  if (sb.state === 'off') { h += '<div class="note bad">' + esc(sb.why || 'Not reached in this run.') + '</div>'; }
+  if (sb.state === 'off') { h += '<div class="note idle">' + esc(sb.why || 'It does nothing at this step.') + '</div>'; }
   if (sb.note) h += '<div class="note">' + textHtml(sb.note) + '</div>';
-  if (b.inside) h += '<div><button type="button" class="big" data-open="' + b.inside + '">Open the ' + Object.values(D.pipelines[b.inside].blocks).filter(x => !x.stub && !x.shared).length + ' steps inside as a drawing</button></div>';
-  h += ioHtml(pid, bid);
+  if (b.inside) h += '<div><button type="button" class="big" data-open="' + b.inside + '">Open what it does inside as a drawing (' + plural(Object.values(D.pipelines[b.inside].blocks).filter(x => !x.stub && !x.shared).length, 'block') + ')</button></div>';
+  const io = ioHtml(pid, bid, sb.state === 'off' ? sb.why || '' : '') || {recv: '', hands: ''};
+  h += io.recv;
   const call = sb.call, pnames = call ? call.params.map(x => x.name) : [];
   if (call) h += sigHtml(pid, bid, call);
-  const ins = (sb.in || []).filter(x => !(call && (x.name === 'arguments' || pnames.indexOf(x.name) >= 0)));
+  const again = x => x.val != null && SHOWN[x.val] && !x.at && !x.where && !x.use && !(x.uses || []).length && !x.note;
   const extra = {}; (sb.in || []).forEach(x => { if (pnames.indexOf(x.name) >= 0) extra[x.name] = x; });
-  const outs = (sb.out || []).filter(x => !(call && call.ret && x.name === 'returns'));
-  const retNote = (sb.out || []).find(x => x.name === 'returns');
+  const asParam = x => call && x.val != null && !x.where && !x.at && call.params.find(pr => pr.val === x.val && !extra[pr.name]);
+  (sb.in || []).forEach(x => { const pr = pnames.indexOf(x.name) < 0 && asParam(x); if (pr) { extra[pr.name] = x; x.isParam = true; } });
+  const ins = (sb.in || []).filter(x => !(call && (x.name === 'arguments' || pnames.indexOf(x.name) >= 0)) && !x.isParam && !again(x));
+  const isRet = x => call && call.ret && (x.name === 'returns' || (x.val != null && x.val === call.ret.val && !x.where && !x.at));
+  const outs = (sb.out || []).filter(x => !isRet(x) && !again(x));
+  const retNote = (sb.out || []).find(x => x.name === 'returns') || (sb.out || []).find(isRet);
   let left = '', right = '';
   if (call) {
     left += '<section class="sec"><h3>Parameters <small>' + (call.params.length ? 'what the caller passed for each name in the signature' : 'none') + '</small></h3>';
@@ -1294,8 +1736,8 @@ function blockPanel(pid, bid){
     left += '</section>';
   }
   if (ins.length) {
-    left += '<section class="sec"><h3>' + (call ? 'Reads besides its parameters' : 'Takes in') + ' <small>' + (call ? 'files, settings and what another program printed: where each is, and what the function does with it' : plural(ins.length, 'value')) + '</small></h3>';
-    ins.forEach((x, i) => left += rowHtml({name: x.name, type: x.type, val: x.val, none: x.none, from: x.from, note: x.note, bad: x.bad, means: (DICT.fields[x.name] || {}).means, where: x.where, at: x.at, auto: x.auto, side: 'in', use: x.use, uses: x.uses}, key + 'i' + i));
+    left += '<section class="sec"><h3>' + (call ? 'Reads besides its parameters' : 'Works on') + ' <small>' + (call ? 'files, settings and what another program printed: where each is, and what the function does with it' : 'what it takes from what it receives') + '</small></h3>';
+    ins.forEach((x, i) => left += rowHtml({name: x.name, type: x.type, val: x.val, none: x.none, from: x.from, note: x.note, bad: x.bad, means: (DICT.fields[x.name] || {}).means, where: x.where, at: x.at, auto: x.auto, side: 'in', use: x.use, uses: x.uses, sent: x.sent}, key + 'i' + i));
     left += '</section>';
   }
   if (call && (call.ret || call.raised)) {
@@ -1305,33 +1747,34 @@ function blockPanel(pid, bid){
     left += '</section>';
   }
   if (outs.length) {
-    left += '<section class="sec"><h3>' + (call ? 'Leaves behind besides the return value' : 'Gives out') + ' <small>' + (call ? 'what it wrote to a file, printed or started. The caller does not get these back; each says where it lands' : plural(outs.length, 'value')) + '</small></h3>';
-    outs.forEach((x, i) => left += rowHtml({name: x.name, type: x.type, val: x.val, none: x.none, from: x.from, note: x.note, bad: x.bad, means: (DICT.fields[x.name] || {}).means, where: x.where, at: x.at, auto: x.auto, side: 'out', use: x.use}, key + 'o' + i));
+    left += '<section class="sec"><h3>' + (call ? 'Leaves behind besides the return value' : 'Makes') + ' <small>' + (call ? 'what it wrote to a file, printed or started, and where each lands' : (io.hands ? 'what it produces; what it hands on stands under Hands on, below' : 'what it produces')) + '</small></h3>';
+    outs.forEach((x, i) => left += rowHtml({name: x.name, type: x.type, val: x.val, none: x.none, from: x.from, note: x.note, bad: x.bad, means: (DICT.fields[x.name] || {}).means, where: x.where, at: x.at, auto: x.auto, side: 'out', use: x.use, sent: x.sent}, key + 'o' + i));
     left += '</section>';
   }
   if ((b.does || []).length) {
     const fns = blockFns(b, sb).filter(fn => D.code[fn]);
-    right += '<section class="sec"><h3>Steps <small>in the order of the code; green ran in this run</small>' + (fns.length ? '<span class="r"><button type="button" class="lnk" data-code="' + esc(fns[0]) + '">Open the code window</button></span>' : '') + '</h3>' + stepsHtml(pid, bid) + '</section>';
+    const coded = (b.does || []).some(st => st.fn), traced = (b.does || []).some((st, i) => st.fn && (stepInfo(sb, st) || (sb.took || []).indexOf(i) >= 0));
+    right += '<section class="sec"><h3>Steps <small>' + (!coded ? 'what it does, in order; its code is not on this page' : sb.state === 'off' ? 'what it does, in order; it does nothing at this step' : traced ? 'green ran in the call shown here' : 'the recording has this block\'s calls, not its lines, so which steps ran is not shown') + '</small>' + (fns.length ? '<span class="r"><button type="button" class="lnk" data-code="' + esc(fns[0]) + '">Open the code window</button></span>' : '') + '</h3>' + stepsHtml(pid, bid) + '</section>';
   }
   if (left || right) h += '<div class="cols"><div>' + left + '</div><div>' + right + '</div></div>';
+  h += io.hands;
   h += cmpHtml('b', pid, bid);
   $('pbody').innerHTML = h;
 }
 function wirePanel(pid, wid, viaStub){
+  SHOWN = {}; SHOWNAT = {}; HOWSAID = {};
   const p = D.pipelines[pid], w = p.wires.find(x => x.id === wid), st = frame(pid).wires[wid] || {state: 'off'};
   const a = p.blocks[w.from], b = p.blocks[w.to];
   $('pt').innerHTML = esc(w.label) + '<small>the value that travels along this arrow' + (viaStub ? ' in the drawing above' : '') + '</small>';
-  let h = '<p class="what">' + textHtml(w.what || '') + '</p>';
-  h += '<dl class="meta"><dt>From</dt><dd><button type="button" class="lnk" data-jump="' + pid + '|' + a.id + '">' + (a.n ? a.n + '. ' : '') + esc(a.title) + '</button></dd><dt>To</dt><dd><button type="button" class="lnk" data-jump="' + pid + '|' + b.id + '">' + (b.n ? b.n + '. ' : '') + esc(b.title) + '</button></dd>';
-  if (st.state !== 'off' && st.size) h += '<dt>In this run</dt><dd><span class="fact">' + textHtml(st.size) + '</span></dd>';
+  let h = '<p class="what">' + textHtml(w.what || '') + '</p>' + srcLine();
+  const travel = travelHtml(pid, w, st), endAt = (x, word) => x ? ' <span class="k">' + word + '</span> ' + atHtml({fn: x.fn, path: x.path, line: x.line, fid: x.fid}) : '';
+  h += '<dl class="meta"><dt>From</dt><dd><button type="button" class="lnk" data-jump="' + pid + '|' + a.id + '">' + (a.n ? a.n + '. ' : '') + esc(a.title) + '</button>' + endAt(ENDS.send, ENDS.sendWord) + '</dd><dt>To</dt><dd><button type="button" class="lnk" data-jump="' + pid + '|' + b.id + '">' + (b.n ? b.n + '. ' : '') + esc(b.title) + '</button>' + endAt(ENDS.take, ENDS.takeWord) + '</dd>';
+  if (st.state !== 'off' && st.size) h += '<dt>In this run</dt><dd><span class="fact">' + textHtml(sizeHere(st.size, st.val != null ? V(st.val).v : null)) + '</span></dd>';
   h += '</dl>';
-  if (st.state === 'off') h += '<div class="note bad">' + esc(st.why || 'Nothing travelled here in this run.') + '</div>';
-  h += travelHtml(pid, w, st);
-  if (st.state !== 'off') {
-    const val = V(st.val), oi = originsIn(val);
-    h += cmpHtml('w', pid, wid);
-    h += '<section class="sec"><h3>The value <small>' + esc(sizeOf(val.v) || st.type || '') + '</small><span class="r"><button type="button" class="lnk" data-val="' + st.val + '" data-title="' + esc(w.label) + '">Open in a window</button></span></h3><div class="row"><div class="vw" style="border-top:0">' + (oi ? '<div class="tools">' + oi + '</div>' : '') + tree(st.val) + '</div></div></section>';
-  }
+  if (st.state === 'off') h += '<div class="note idle">' + esc(st.why || 'Nothing travelled here at this step.') + '</div>';
+  if (st.state !== 'off') h += '<section class="sec"><h3>What travelled <small>' + (provOf(st.val) ? PROV[provOf(st.val)][1] + (JSON.stringify(V(st.val).v).indexOf('‹') >= 0 ? '; each part marked ‹…› was replaced or left out when this page was made' : '') : st.val != null && JSON.stringify(V(st.val).v).indexOf('‹') >= 0 ? (scOf().norec ? '' : 'as it was in this run' + ORD + '; ') + 'each part marked ‹…› was replaced or left out when this page was made, and says what it stands for' : scOf().norec ? 'not recorded: the line above says what it is' : st.left && st.left.length ? 'as it was in this run' + ORD : 'whole, as it was in this run' + ORD) + (st.left && st.left.length ? '; some fields of a larger record, ' + leftSay(st.left) : '') + '</small></h3>' + valueView(st.val, w.label, st.sent, true) + (st.note ? '<div class="note">' + textHtml(st.note) + '</div>' : '') + '</section>';
+  h += travel;
+  if (st.state !== 'off') h += cmpHtml('w', pid, wid);
   $('pbody').innerHTML = h;
 }
 function overviewPanel(){
@@ -1346,7 +1789,9 @@ function overviewPanel(){
 }
 function capturePanel(){
   $('pt').innerHTML = 'How the values were recorded<small>what is real on this page, and what is a stand-in</small>';
-  $('pbody').innerHTML = '<p class="what">' + esc(D.meta.capture.line) + '</p><ul class="plain">' + D.meta.capture.how.map(t => '<li style="margin-bottom:6px">' + textHtml(t) + '</li>').join('') + '</ul>';
+  $('pbody').innerHTML = '<p class="what">' + esc(D.meta.capture.line) + '</p><ul class="plain">' + D.meta.capture.how.concat(ORD ? ['The order of fields inside a value is not known to be the program’s: the recorder that made this recording sorted the fields of the values it took line by line. Everything else about each value is as recorded.'] : []).map(t => '<li style="margin-bottom:6px">' + textHtml(t) + '</li>').join('') + '</ul>' +
+    '<p class="what" style="color:var(--muted)">How values are written on this page: as JSON' + (ORD ? '' : ', with fields in the program’s order') + '. A tuple or a set shows as a list (a set in sorted order), a field name that is not text shows as text, a number with no fraction shows without one (1.0 as 1), bytes show as their text, a function shows as its name, and an object shows as its class name and fields. A dashed label on a value says when it is not a recorded value as shown.</p>' +
+    ((D.meta.shownAs || []).length ? '<p class="what" style="color:var(--muted)">The author of this page shows these kinds of recorded objects in another form, everywhere:</p><ul class="plain">' + D.meta.shownAs.map(x => '<li style="margin-bottom:6px"><b>' + esc(x.kind) + '</b>: recorded as <code>' + esc(x.was) + '</code>, shown as <code>' + esc(x.shown) + '</code></li>').join('') + '</ul>' : '');
 }
 function renderPanel(){
   const app = $('app'), pn = $('panel');
@@ -1388,6 +1833,7 @@ document.addEventListener('click', e => {
   const rl = e.target.closest && e.target.closest('a[href="#fmap-root"]'); if (rl) { e.preventDefault(); rootPop(rl); return; }
   if (POP && !e.target.closest('.pop')) { const keep = e.target.closest('[data-id],[data-idfam],[data-term],[data-mask]'); if (!keep) closePop(); }
   const t = e.target.closest('[data-closewin],[data-way],[data-copy],[data-mask],.atb,[data-val],[data-code],[data-codefn],[data-step],[data-id],[data-idfam],[data-term],[data-jump],[data-act],[data-z],[data-sc],[data-open],[data-go],[data-go2],[data-mom],[data-row],[data-w],[data-b]');
+  if (S.foot && !e.target.closest('#foot,.pop,.win')) { S.foot = false; renderFoot(); }
   const win = e.target.closest('.win'); if (win) win.style.zIndex = ++ZTOP;
   if (!t) return;
   const d = t.dataset;
@@ -1396,7 +1842,7 @@ document.addEventListener('click', e => {
   if (d.way) { const first = D.scenarios.find(x => x.way === d.way); if (first && first.id !== S.sc && (!wayOf() || wayOf().id !== d.way)) { S.sc = first.id; S.pipe = rootOf(); S.sel = null; S.closed = false; render(); } return; }
   if (d.copy) {
     e.stopPropagation();
-    const text = (d.title ? d.title + ' = ' : '') + JSON.stringify(V(d.copy).v, null, 1), done = () => { t.textContent = 'Copied'; setTimeout(() => { t.textContent = 'Copy'; }, 1200); };
+    const text = (d.title ? d.title + ' = ' : '') + JSON.stringify(V(d.copy).v, null, 1).replace(/"\uE000(NaN|-?Infinity|-?\d+)"(?!:)/g, '$1').replace(/\uE000/g, ''), done = () => { t.textContent = 'Copied'; setTimeout(() => { t.textContent = 'Copy'; }, 1200); };
     const old = () => { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (x) {} ta.remove(); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, old); else old();
     return;
@@ -1418,7 +1864,10 @@ document.addEventListener('click', e => {
     else if (d.act === 'show') { S.closed = false; render(); }
     else if (d.act === 'root') { rootPop(t); }
     else if (d.act === 'rootsave') { rootSave(); }
+    else if (d.act === 'vmode') { EXPL[d.v] = !EXPL[d.v]; render(); }
+    else if (d.act === 'foot') { S.foot = !S.foot; renderFoot(); }
     else if (d.act === 'lgd') { STORE.lgdOpen = !STORE.lgdOpen; save(); marksAll(); }
+    else if (d.act === 'lgdhide') { STORE.lgdHide = !STORE.lgdHide; save(); marksAll(); }
     else if (d.act === 'fold') { STORE.fold = !STORE.fold; save(); render(); }
     else if (d.act === 'max') setMax(!S.max);
     else if (d.act === 'theme') { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; STORE.theme = r.dataset.theme; save(); }
@@ -1430,7 +1879,7 @@ document.addEventListener('click', e => {
   if (d.go2) { go(d.go2); return; }
   if (d.go) { if (d.go !== S.pipe) { const child = P(); go(d.go, child.parent && child.parent.pipeline === d.go ? {t: 'b', id: child.parent.block} : null); } return; }
   if (d.mom) { S.mom[S.sc + '/' + S.pipe] = +d.mom; render(); return; }
-  if (d.row) { S.open[d.row] = !S.open[d.row]; renderPanel(); syncHash(); return; }
+  if (d.row) { const cur = d.row.indexOf('cmp/') === 0 ? !!S.open[d.row] : t.getAttribute('aria-expanded') === 'true'; S.open[d.row] = !cur; renderPanel(); syncHash(); return; }
   if (d.w) { S.sel = {t: 'w', id: d.w}; S.closed = false; render(); return; }
   if (d.b) { selBlock(d.b); return; }
 });
@@ -1442,6 +1891,7 @@ document.addEventListener('keydown', e => {
   if (t && (e.key === 'Enter' || e.key === ' ') && e.target === t) { e.preventDefault(); t.click(); return; }
   if (e.key === 'Escape') {
     if (POP) { closePop(); return; }
+    if (S.foot) { S.foot = false; renderFoot(); return; }
     const tw = topWin(); if (tw) { closeWin(tw); return; }
     if (S.max && !S.sel && !P().parent) { setMax(false); return; }
     if (S.mode !== 'dock') S.mode = 'dock'; else if (S.sel) S.sel = null; else if (P().parent) { go(P().parent.pipeline, {t: 'b', id: P().parent.block}); return; }
@@ -1487,7 +1937,7 @@ if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => applyZ()).ob
 
 /* ---------- start ---------- */
 (function theme(){ const r = document.documentElement; r.dataset.theme = STORE.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })();
-const hs = decodeURIComponent(location.hash.slice(1)).split('|');   // #run|drawing|block-or-wire|moment|panel|open rows|zoom|window : a view can be linked
+const hs = decodeURIComponent(location.hash.slice(1) || D.meta.start || '').split('|');   // #run|drawing|block-or-wire|moment|panel|open rows|zoom|window : a view can be linked
 if (hs[0] && D.scenes[hs[0]]) S.sc = hs[0];
 S.pipe = rootOf();
 if (hs[1] && D.scenes[S.sc][hs[1]]) S.pipe = hs[1];
@@ -1504,10 +1954,27 @@ if (hs[7]) {
   else if (w[0] === 'code' && S.sel && S.sel.t === 'b') { const b = P().blocks[S.sel.id], sb = frame().blocks[S.sel.id] || {}; const st = w[1] ? b.does[+w[1] - 1] : null; const fn = st && st.fn ? st.fn : blockFns(b, sb)[0]; if (fn) openCode(S.pipe, S.sel.id, fn, st ? +w[1] - 1 : null); }
   else if (w[0] === 'val' && D.vals[w[1]]) openVal(w[1], w[2] || 'value');
 }
+// ?part=N shows the panel scrolled to its N-th screenful (from 0), so a long panel can be photographed whole, in parts
+const PART = +(new URLSearchParams(location.search).get('part') || 0);
+if (new URLSearchParams(location.search).has('whole')) document.documentElement.classList.add('whole');
+// a picture cannot scroll a box: where a value is longer than its box, the picture says how much is not in it
+const WHOLE = document.documentElement.classList.contains('whole');
+if (PART || WHOLE) window.addEventListener('load', () => setTimeout(() => {
+  const b = $('pbody'); if (!b) return;
+  if (WHOLE) [...b.querySelectorAll('.bd, .rdt, .jv, .sent pre')].forEach(e => {
+    const lh = parseFloat(getComputedStyle(e).lineHeight) || 18, more = Math.round((e.scrollHeight - e.clientHeight) / lh);
+    if (more > 0) e.insertAdjacentHTML('afterend', '<div class="note cutp">This value has about ' + Math.round(e.scrollHeight / lh) + ' lines; the picture shows the first ' + Math.round(e.clientHeight / lh) + '. On the page the box scrolls.</div>');
+  });
+  // how many screenfuls the panel takes, so a picture is taken of each once and none twice
+  const stepPx = Math.max(100, b.clientHeight - 80);
+  document.documentElement.dataset.parts = 1 + Math.ceil(Math.max(0, b.scrollHeight - b.clientHeight - 2) / stepPx);
+  if (PART) b.scrollTop = PART * stepPx;
+}, 1500));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { relayout(); if (/[?&]fmapcheck\b/.test(location.search)) selfCheck(); });
 else if (/[?&]fmapcheck\b/.test(location.search)) selfCheck();
 function selfCheck(){
   const dg = $('diagram'), rows = [];
+  document.head.insertAdjacentHTML('beforeend', '<style>*{transition:none!important;animation:none!important}</style>');   // measure the settled page
   const measure1 = () => {
     const R = [...dg.querySelectorAll('.blk')].map(e => ({id: e.dataset.b, x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight}));
     let through = 0, loose = 0, labels = 0; const which = [];
@@ -1520,12 +1987,73 @@ function selfCheck(){
       if (!ends.every(touches)) { loose++; which.push('arrow ' + p.dataset.w + ' with a loose end'); }
     });
     dg.querySelectorAll('.tag').forEach(t => { const w = t.offsetWidth, h = t.offsetHeight, x = t.offsetLeft - w / 2, y = t.offsetTop - h / 2; const on = R.find(r => x < r.x + r.w - 2 && x + w > r.x + 2 && y < r.y + r.h - 2 && y + h > r.y + 2); if (on) { labels++; which.push('label ' + t.dataset.w + ' on block ' + on.id); } });
-    return {through, loose, labels, which};
+    const g = GEO || {};
+    if (g.unbridged) which.push(g.unbridged + ' of ' + g.crossN + ' crossings of two arrows drawn without a bridge');
+    if (g.hidden && g.hidden.length) which.push('label ' + g.hidden.join(', ') + ' lying on a bridge, so the crossing under it cannot be seen');
+    if (g.overlaps) which.push(g.overlaps + ' stretches where two arrows lie on one line (' + g.lying.join('; ') + ')');
+    return {through, loose, labels, crossings: g.crossN || 0, unbridged: g.unbridged || 0, overlaps: g.overlaps || 0, hidden: (g.hidden || []).length, which};
+  };
+  // choose every block and every arrow in turn: the chosen one must be the strongest thing on the drawing, what
+  // leads to it and from it must come forward, and an arrow's panel must open on the value that travelled
+  // a panel reads once: each heading names one thing, every value fits its box, and a value is shown in one form
+  const panelFaults = (what, which) => {
+    const pb = $('pbody'); if (!pb) return;
+    const n = {}; [...pb.querySelectorAll('h3, h4, .vt > b')].forEach(e => { const t = (e.childNodes[0] && e.childNodes[0].nodeType === 3 ? e.childNodes[0].textContent : e.textContent).trim(); if (t) n[t] = (n[t] || 0) + 1; });
+    Object.keys(n).filter(t => n[t] > 1).forEach(t => which.push(what + ': the heading “' + t + '” stands ' + n[t] + ' times'));
+    if ([...pb.querySelectorAll('.bd, .rdt, .bt, .sent pre')].some(e => e.offsetParent && e.scrollWidth > e.clientWidth + 2)) which.push(what + ': a value is wider than its box, so part of it is out of sight');
+    if ([...pb.querySelectorAll('.vv')].some(v => v.querySelectorAll(':scope > .bd, :scope > .rd, :scope > .jv').length > 1)) which.push(what + ': one value is shown in two forms at once');
+    [...pb.querySelectorAll('.samev[data-ref]')].forEach(e => {
+      const to = [...pb.querySelectorAll('[data-vid="' + e.dataset.ref + '"]')], up = e.dataset.dir === 'above';
+      const ok = to.some(t => t.compareDocumentPosition(e) & (up ? Node.DOCUMENT_POSITION_FOLLOWING : Node.DOCUMENT_POSITION_PRECEDING));
+      if (!ok) which.push(what + ': “' + e.textContent.trim().slice(0, 60) + '” points ' + (up ? 'up' : 'down') + (to.length ? ', but the value stands the other way' : ', but the panel does not show that value'));
+    });
+    const said = {}; [...pb.querySelectorAll('.what, .hw, .note, dd, h3 small, .usebox span')].forEach(e => (e.textContent || '').split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(x => x.length >= 25).forEach(x => said[x] = (said[x] || 0) + 1));
+    Object.keys(said).filter(x => said[x] > 1).slice(0, 2).forEach(x => which.push(what + ': the sentence “' + x.slice(0, 70) + '” stands ' + said[x] + ' times'));
+  };
+  const states = (sc, pid) => {
+    const frames = D.scenes[sc.id][pid].frames, pl = D.pipelines[pid], which = []; let mi = 0, most = -1, n = 0;
+    frames.forEach((f, i) => { const on = Object.values(f.blocks).filter(b => b.state === 'on').length; if (on > most) { most = on; mi = i; } });
+    S.sc = sc.id; S.pipe = pid; S.mom[sc.id + '/' + pid] = mi; S.closed = false; S.mode = 'dock';
+    const op = el => +getComputedStyle(el).opacity, ringed = el => { const c = getComputedStyle(el); return c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) >= 2; };
+    Object.keys(pl.blocks).forEach(bid => {
+      if (pl.blocks[bid].stub) return;
+      S.sel = {t: 'b', id: bid}; LAY = null; render(); n++;
+      const el = dg.querySelector('.blk[data-b="' + bid + '"]'), others = [...dg.querySelectorAll('.blk')].filter(e => e !== el);
+      if (!el.classList.contains('sel') || op(el) < 1 || !ringed(el)) which.push('block ' + bid + ' chosen, but not marked as the chosen one');
+      if (others.some(ringed)) which.push('block ' + bid + ' chosen, and another block carries the same mark');
+      pl.wires.filter(w => w.from === bid || w.to === bid).forEach(w => {
+        const pth = dg.querySelector('path.w[data-w="' + w.id + '"]');
+        if (!pth || !pth.classList.contains('near') || ((frames[mi].wires[w.id] || {}).state === 'on' && op(pth) < .9)) which.push('arrow ' + w.id + ' of the chosen block ' + bid + ' does not come forward');
+        const o = w.from === bid ? w.to : w.from, oe = o !== bid && dg.querySelector('.blk[data-b="' + o + '"]');
+        // a neighbour comes forward as before or after only when something travelled between them at this step;
+        // through an idle arrow it says it is linked, so the drawing never shows a hand-over that did not happen
+        const moved = (frames[mi].wires[w.id] || {state: 'off'}).state !== 'off', marked = oe && (oe.classList.contains('pre') || oe.classList.contains('post'));
+        const rel = oe ? ((oe.querySelector('.rel') || {}).textContent || '') : '';
+        if (oe && moved && !marked) which.push('block ' + o + ' got or gave something with the chosen block ' + bid + ' at this step, but is not marked as before or after it');
+        if (oe && !moved && !marked && !/^linked/.test(rel)) which.push('block ' + o + ', linked to the chosen block ' + bid + ' by an arrow idle at this step, says nothing of it');
+      });
+      if (others.filter(e => !e.classList.contains('pre') && !e.classList.contains('post')).some(e => op(e) >= op(el))) which.push('block ' + bid + ' chosen, but a block that has nothing to do with it is as strong');
+      panelFaults('the panel of block ' + bid, which);
+    });
+    pl.wires.forEach(w => {
+      S.sel = {t: 'w', id: w.id}; LAY = null; render(); n++;
+      const st = frames[mi].wires[w.id] || {state: 'off'}, tag = dg.querySelector('.tag[data-w="' + w.id + '"]'), first = $('panel').querySelector('section.sec');
+      if (!tag || !tag.classList.contains('sel')) which.push('arrow ' + w.id + ' chosen, but its label is not marked');
+      panelFaults('the panel of arrow ' + w.id, which);
+      if (st.state !== 'off' && st.val) {
+        const body = first && /^What travelled/.test((first.querySelector('h3') || {}).textContent || '') && first.querySelector('.bd,.rdt,pre');
+        const empty = typeof V(st.val).v === 'string' && !V(st.val).v.trim();
+        if (!body || (!empty && !body.textContent.trim())) which.push('arrow ' + w.id + ' chosen, but its panel does not open on the value that travelled');
+      }
+    });
+    S.sel = null;
+    return {at: sc.id + '/' + pid + ' moment ' + (mi + 1) + ', each block and arrow chosen in turn', chosen: n, states: which.length, which};
   };
   D.scenarios.forEach(sc => Object.keys(D.scenes[sc.id]).forEach(pid => D.scenes[sc.id][pid].frames.forEach((_, mi) => {
     S.sc = sc.id; S.pipe = pid; S.sel = null; S.mom[sc.id + '/' + pid] = mi; LAY = null; renderDiagram();
     rows.push(Object.assign({at: sc.id + '/' + pid + (D.scenes[sc.id][pid].frames.length > 1 ? ' moment ' + (mi + 1) : '')}, measure1()));
   })));
+  D.scenarios.forEach(sc => Object.keys(D.scenes[sc.id]).forEach(pid => rows.push(states(sc, pid))));
   const pre = document.createElement('pre'); pre.id = 'fmapcheck'; pre.setAttribute('translate', 'no'); pre.className = 'notranslate'; pre.textContent = JSON.stringify(rows); document.body.appendChild(pre);
 }
 })();

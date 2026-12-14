@@ -6,8 +6,13 @@ program's code by AST, holds the recorded values, anchors the written steps to l
 bound to a recorded call, and writes the page. It is used by one build per process: its tables are module state."""
 import ast
 import base64
+import hashlib
+import io
 import json
+import os
 import re
+import subprocess
+import tarfile
 from pathlib import Path
 from urllib.parse import quote
 
@@ -41,6 +46,8 @@ DEFAULT_VIA = None      # how a wire with no entry of its own carries its value;
 SRC, TREES, CODE = {}, {}, {}
 MISSING, TIES = [], []
 VALS, VKEY = {}, {}
+SHOWN_AS = {}     # kinds of recorded objects the spec's clean_value shows in another form, each with one example
+ORDER = True      # the recording keeps the order of fields inside every value (set by build from the recorder's settings)
 TEXTS = {}              # a long text -> its parts: [start, end, kind, where]
 FRAMES, FKEY, MISMATCH = {}, {}, []
 CODE_WORDS = None
@@ -49,12 +56,93 @@ SCENES, SCENARIOS = {}, []
 DICT = {"fields": {}, "params": {}, "ids": {}, "terms": {}}
 
 
-def configure(code_dir, prefix=None, repo_root=None):
-    """Point the machinery at a program's source folder."""
+TRACED = set()        # functions the recording follows in some run, as calls or lines
+TRACED_LINES = set()  # functions whose lines it records
+
+
+def configure(code_dir, prefix=None, repo_root=None, shown_as=None):
+    """Point the machinery at a program's source folder. shown_as: the folder the page names and links to, when the
+    code is read from a copy of it (a commit taken out of git): the copy's own path never reaches the page."""
     global CODE_DIR, CODE_PREFIX, REPO_ROOT
     CODE_DIR = Path(code_dir)
-    CODE_PREFIX = prefix if prefix is not None else CODE_DIR.name + "/"
-    REPO_ROOT = repo_root if repo_root is not None else quote(CODE_DIR.resolve().parent.as_posix(), safe=":/")
+    shown = Path(shown_as) if shown_as else CODE_DIR
+    CODE_PREFIX = prefix if prefix is not None else shown.name + "/"
+    REPO_ROOT = repo_root if repo_root is not None else quote(shown.resolve().parent.as_posix(), safe=":/")
+
+
+# ------------------------------------------------------------------ the code a recording ran
+def _git(folder, *args):
+    # optional locks off: reading a project's state never writes into its .git
+    return subprocess.run(["git", "-C", str(folder), *args], capture_output=True, timeout=120,
+                          env=dict(os.environ, GIT_OPTIONAL_LOCKS="0"))
+
+
+def fingerprint(code_dir):
+    """What the code folder holds: each .py file's sha256 by its path in the folder, and its git commit when it is in
+    a repository, with whether its files differ from that commit. fmap.py collect --code stores it in the recording."""
+    code_dir = Path(code_dir)
+    # line endings do not count: a Windows checkout and a git archive of one commit differ only in them
+    # only the folder's own modules: the build reads nothing else (a venv, tests or build output below it do not count)
+    files = {p.name: hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest() for p in sorted(code_dir.glob("*.py"))}
+    out = {"files": files}
+    try:
+        head = _git(code_dir, "rev-parse", "HEAD")
+        if head.returncode == 0:
+            out["commit"] = head.stdout.decode().strip()
+            prefix = _git(code_dir, "rev-parse", "--show-prefix").stdout.decode().strip()
+            changed = _git(code_dir, "status", "--porcelain", "--", ".").stdout.decode(errors="replace").splitlines()
+            out["dirty"] = any(line[3:].strip().strip('"') in {prefix + f for f in files} for line in changed)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return out
+
+
+def drift(recorded, code_dir):
+    """The files the recording ran that now read differently in code_dir, or are gone. Line numbers on the page come
+    from code_dir, so any of these puts a recorded line next to the wrong code."""
+    now = fingerprint(code_dir)["files"]
+    return sorted(k for k, h in (recorded.get("files") or {}).items() if now.get(k) != h)
+
+
+def code_at(code_dir, commit, into):
+    """The code folder as it was at a commit, taken out of git into the folder `into`; returns the copy's folder."""
+    code_dir = Path(code_dir).resolve()
+    try:
+        pre = _git(code_dir, "rev-parse", "--show-prefix")
+    except OSError:
+        raise SystemExit("--code-at needs git on the PATH")
+    if pre.returncode:
+        raise SystemExit(f"--code-at needs --code to be inside a git repository: {code_dir}")
+    prefix = pre.stdout.decode().strip()
+    top = _git(code_dir, "rev-parse", "--show-toplevel").stdout.decode().strip()   # archive paths count from the top
+    tar = _git(top, "archive", "--format=tar", commit, *([prefix.rstrip("/")] if prefix else []))
+    if tar.returncode:
+        raise SystemExit(f"git archive {commit} failed: " + tar.stderr.decode(errors="replace").strip())
+    root = Path(into).resolve()
+    with tarfile.open(fileobj=io.BytesIO(tar.stdout)) as t:
+        for m in t.getmembers():
+            # regular files and folders inside the copy only; a link, or a name that leads outside, is left out
+            if not (m.isfile() or m.isdir()) or not (root / m.name).resolve().is_relative_to(root):
+                continue
+            try:
+                t.extract(m, into, filter="data")
+            except TypeError:                              # Python without extraction filters
+                t.extract(m, into)
+    return Path(into) / prefix
+
+
+def arrives_next(frames, moments, wid, into=""):
+    """A value made at one step and read at the next (a tool's result going back to a model, a file read on the next
+    round): its arrow carries it at the step that reads it. At the step that made it, the arrow is off and says when
+    it goes. into: the block that reads it, for that sentence."""
+    made = [fr["wires"].get(wid) for fr in frames]
+    for i, fr in enumerate(frames):
+        before = made[i - 1] if i else None
+        if before and before.get("state") == "on":
+            fr["wires"][wid] = dict(before, made_at=i - 1)
+        elif made[i] and made[i].get("state") == "on":
+            fr["wires"][wid] = Run.OFF("Made at this step and read at the next: it goes" + (f" into {into}" if into else "")
+                                       + " at " + (moments[i + 1]["label"] if i + 1 < len(moments) else "the next step") + ".")
 
 
 # ------------------------------------------------------------------ masks: long machine paths become labelled words
@@ -204,7 +292,8 @@ def statement_at(node, line):
 
 
 def at(name, find=None, nth=0):
-    """One line of the program's code: by function and a text on the line, or the function's first line.
+    """One line of the program's code: by function and a text on the line, or the function as a whole (its first line,
+    marked whole: the page then says it names the function, not a line that sends or takes a value).
     name is module.function, or a module alone (then the text is searched in the whole module)."""
     mod = name.split(".")[0]
     text = lines(mod)
@@ -222,16 +311,23 @@ def at(name, find=None, nth=0):
             MISSING.append((name, find))
             return None
         line = chosen[min(nth, len(chosen) - 1)]
+        if c and text[line - 1].strip().startswith("#"):
+            # text found in a comment: the line meant is the statement under it, which is the one that runs
+            after = [n for n in c["stmts"] if n > line]
+            line = after[0] if after else line
     fn = fn_at(mod, line)
     if fn:
         try:
             code_of(fn)
         except StopIteration:
             fn = None
-    return {"fn": fn, "path": path_of(mod), "line": line, "text": text[line - 1].strip()}
+    d = {"fn": fn, "path": path_of(mod), "line": line, "text": text[line - 1].strip()}
+    if find is None:
+        d["whole"] = True        # the function as a whole: its first line, not a line that handles a value
+    return d
 
 
-def step(text, mod=None, find=None, nth=0):
+def step(text, mod=None, find=None, nth=None):
     """One step of a block: its words, and the line it stands for (the function's first line, or the line of that
     function holding find; nth picks among several). A step without mod is a step of something not in the code."""
     if mod is None:
@@ -244,11 +340,11 @@ def step(text, mod=None, find=None, nth=0):
         inside = [n for n in hits if node.lineno <= n <= node.end_lineno]
     except StopIteration:
         inside = []
-    if len(inside) > 1 and not nth:
+    if len(inside) > 1 and nth is None:                # chosen by the spec when it gives nth, 0 included
         TIES.append((mod, find, inside))
     chosen = inside or hits
     if chosen:
-        return {"text": text, "line": chosen[min(nth, len(chosen) - 1)], "path": path_of(mod.split('.')[0])}
+        return {"text": text, "line": chosen[min(nth or 0, len(chosen) - 1)], "path": path_of(mod.split('.')[0])}
     MISSING.append((mod, find))
     return {"text": text, "line": None}
 
@@ -271,8 +367,16 @@ def code_words():
                 if name and node.value is not None:
                     for sub in ast.walk(node.value):
                         owner.setdefault(id(sub), name)
+        lookups = set()
         for node in ast.walk(tree_):
-            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            if isinstance(node, ast.Subscript) and isinstance(node.ctx, ast.Load):
+                lookups.add(id(node.slice))
+            elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ("get", "pop") and node.args:
+                lookups.add(id(node.args[0]))
+            elif isinstance(node, ast.Compare) and any(isinstance(op, (ast.In, ast.NotIn)) for op in node.ops):
+                lookups.add(id(node.left))
+        for node in ast.walk(tree_):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in lookups:
                 for piece in re.split(r"\{[^{}]*\}", node.value):
                     piece = piece.strip()
                     if len(piece) >= 16:
@@ -282,7 +386,9 @@ def code_words():
 
 
 def text_spans(text, srcs):
-    """The parts of one long text: the program's fixed words first, then words from each source of srcs, in its order."""
+    """The parts of one long text: the program's fixed words first, then words from each source of srcs, in its order.
+    A source marked {"first": True} is matched before the program's words: text that another party wrote, even where
+    the code under study holds a copy of it (a server's own instructions, read in a client's prompt)."""
     global CODE_WORDS
     if CODE_WORDS is None:
         CODE_WORDS = code_words()
@@ -296,23 +402,29 @@ def text_spans(text, srcs):
             taken[i] = True
         spans.append([a, b, kind, where])
 
+    def from_sources(kinds):
+        for kind in kinds:
+            for piece in sorted((t for t in srcs[kind]["text"] if len(t) >= 8), key=len, reverse=True):
+                at_ = text.find(piece)
+                while at_ >= 0:
+                    place(at_, at_ + len(piece), kind, None)
+                    at_ = text.find(piece, at_ + len(piece))
+
+    from_sources([k for k in srcs if srcs[k].get("first")])
     # a sentence written in two templates goes to the template that holds most of this text
     hits = [(piece, mod, line, name) for piece, mod, line, name in CODE_WORDS if piece in text]
-    score = {}
+    # and words found in two files go to the file that holds most of this text: the one that wrote it
+    score, by_mod = {}, {}
     for piece, mod, line, name in hits:
         score[(mod, line)] = score.get((mod, line), 0) + len(piece) * text.count(piece)
-    hits.sort(key=lambda h: (-score[(h[1], h[2])], -len(h[0])))
+        by_mod[mod] = by_mod.get(mod, 0) + len(piece) * text.count(piece)
+    hits.sort(key=lambda h: (-by_mod[h[1]], -score[(h[1], h[2])], -len(h[0])))
     for piece, mod, line, name in hits:
         at_ = text.find(piece)
         while at_ >= 0:
             place(at_, at_ + len(piece), "code", f"{path_of(mod)}:{line}" + (f" ({name})" if name else ""))
             at_ = text.find(piece, at_ + len(piece))
-    for kind in srcs:
-        for piece in sorted((t for t in srcs[kind]["text"] if len(t) >= 8), key=len, reverse=True):
-            at_ = text.find(piece)
-            while at_ >= 0:
-                place(at_, at_ + len(piece), kind, None)
-                at_ = text.find(piece, at_ + len(piece))
+    from_sources([k for k in srcs if not srcs[k].get("first")])
     # neighbouring code parts from the same place read as one
     spans.sort()
     merged = []
@@ -384,6 +496,10 @@ def clean(v):
         if CLEAN is not None:
             shown = CLEAN(v)
             if shown is not None:
+                # the spec shows this kind of recorded object in another form: the page lists each kind once, with this example
+                kind = str(v.get("__class__") or next((k.strip("_") for k in v if k.startswith("__")), "a record"))
+                brief = lambda x: (lambda t: t if len(t) <= 160 else t[:157] + "...")(json.dumps(x, ensure_ascii=False, default=str))  # noqa: E731
+                SHOWN_AS.setdefault(kind, {"kind": kind, "was": brief(v), "shown": brief(shown)})
                 return shown
         if "__bytes__" in v:
             return v["__bytes__"] if v["__bytes__"] is not None else f"‹{v['length']} bytes, not text›"
@@ -395,8 +511,44 @@ def clean(v):
     return v
 
 
+NUM = "\ue000"       # in the page's data: the text after it is a number or a field name the browser must not change
+_INTKEY = re.compile(r"(0|[1-9]\d{0,9})\Z")
+
+
+def exact(v):
+    """A value as the page's data can hold it without the browser showing something else: a browser reads the data as
+    JSON, where NaN and the infinities do not exist, a whole number beyond 2**53 is rounded, and fields named like
+    whole numbers move to the front in number order. Each of these is kept as text behind NUM, which the page shows
+    as the number or the name it is."""
+    if isinstance(v, float):
+        return v if v == v and abs(v) != float("inf") else NUM + ("NaN" if v != v else "Infinity" if v > 0 else "-Infinity")
+    if isinstance(v, int) and not isinstance(v, bool):
+        return v if abs(v) <= 9007199254740991 else NUM + str(v)
+    if isinstance(v, list):
+        new = [exact(x) for x in v]
+        return v if all(a is b for a, b in zip(new, v)) else new
+    if isinstance(v, dict):
+        ints = {k for k in v if isinstance(k, str) and _INTKEY.match(k) and int(k) < 4294967295}
+        moved = bool(ints) and list(v) != sorted(ints, key=int) + [k for k in v if k not in ints]
+        new = {(NUM + k if moved and k in ints else k): exact(x) for k, x in v.items()}
+        return v if not moved and all(new[k] is v[k] for k in v) else new
+    return v
+
+
+def _fp(v):
+    """A value's fingerprint, field order included."""
+    return hashlib.blake2b(json.dumps(v, ensure_ascii=False, separators=(",", ":"), default=str, sort_keys=not ORDER).encode("utf-8"), digest_size=8).digest()
+
+
+class Picked(dict):
+    """Some fields of a larger record; left: the fields left out, which the page names so the value is not taken for the whole."""
+    left: list = []
+
+
 def pick(d, *keys):
-    return {k: d[k] for k in keys if k in d}
+    p = Picked({k: d[k] for k in keys if k in d})
+    p.left = [k for k in d if k not in keys] if isinstance(d, dict) else []
+    return p
 
 
 def plural(n, word):
@@ -427,6 +579,8 @@ def anchor(pipes):
                     if node is None:                                                    # a comment: the step is the statement under it
                         after = [n for n in c["stmts"] if n >= st["line"]]
                         node = statement_at(c["_node"], after[0]) if after else None
+                        if node is not None:                                            # and the page names that line
+                            st["line"] = node.lineno
                     st["a"] = node.lineno if node else st["line"]
                     if node is not None and isinstance(node, (ast.If, ast.For, ast.While)) and st["line"] < node.body[0].lineno:
                         st["probe"] = [node.lineno, node.body[0].lineno - 1]             # the condition or the loop's head ran
@@ -508,8 +662,15 @@ def uses_after(fn, line, names=None):
     return [{"fn": fn, "path": c["path"], "line": n, "text": text[n - 1].strip()} for n in found]
 
 
-def to_of(frm):
-    """The line that called a function, and what that line does with what comes back."""
+def _is_call_of(expr, callee):
+    """Whether an expression is the call of that function itself (awaited or not), not a call that holds it."""
+    expr = expr.value if isinstance(expr, ast.Await) else expr
+    name = (callee or "").split(".")[-1]
+    return isinstance(expr, ast.Call) and (not name or ast.unparse(expr.func).split(".")[-1] == name)
+
+
+def to_of(frm, callee=None):
+    """The line that called a function, and what that line does with what comes back. callee: the function called."""
     if not frm or not (CODE_DIR / f"{frm['mod']}.py").is_file():
         return None
     mod, line = frm["mod"], frm["line"]
@@ -517,7 +678,17 @@ def to_of(frm):
     fn = fn_at(mod, line)
     d = {"fn": fn, "path": path_of(mod), "line": line, "text": text[line - 1].strip()}
     if not fn:
-        d["how"] = "inplace"
+        # module level (a script's main block): what the statement does, without later uses inside a function
+        node = statement_at(ast.parse("\n".join(text)), line)
+        names = targets_of(node) if node is not None else []
+        if isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)) and names:
+            d["how"], d["names"] = "kept", [ast.unparse(t) for t in (node.targets if isinstance(node, ast.Assign) else [node.target])]
+        elif isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
+            d["how"] = "dropped" if _is_call_of(node.value, callee) else "inplace"
+        elif isinstance(node, (ast.If, ast.While, ast.Assert)):
+            d["how"] = "tested"
+        else:
+            d["how"] = "inplace"
         return d
     try:
         c = code_of(fn)
@@ -529,13 +700,39 @@ def to_of(frm):
     if "<lambda>" in frm.get("fn", ""):
         d["how"], d["fn"] = "lambda", None
     elif isinstance(node, ast.Return):
-        d["how"] = "returned"
+        inner = node.value.value if isinstance(node.value, ast.Await) else node.value
+        name = (callee or "").split(".")[-1]
+        # what the return expression does with the call's value, said by where the call sits in it:
+        # returned  `return f()` (also as one branch of `a if c else b`): handed straight on
+        # part      `return f()["x"]`, `return f().x`: one part of it is handed on
+        # passed    `return g(f())`: given to g, and what g gives back is handed on
+        # wrapped   `return {"x": f()}`, `return [f(), y]`: put inside a larger value
+        # used      anything else (`return f() + 1`, `return f() or d`): used to work out the return value
+        is_it = lambda e: isinstance(e, ast.Call) and (not name or ast.unparse(e.func).split(".")[-1] == name)  # noqa: E731
+        top = inner.body if isinstance(inner, ast.IfExp) and is_it(inner.body) else inner.orelse if isinstance(inner, ast.IfExp) and is_it(inner.orelse) else inner
+        parent = {id(ch): nd for nd in ast.walk(top) if nd is not None for ch in ast.iter_child_nodes(nd)} if top is not None else {}
+        call = next((nd for nd in ast.walk(top) if is_it(nd)), None) if top is not None else None
+        if call is None or call is top:
+            d["how"] = "returned" if call is top else "used"
+        else:
+            up, node_ = parent.get(id(call)), call
+            while isinstance(up, (ast.Subscript, ast.Attribute)) and up.value is node_:
+                node_, up = up, parent.get(id(up))
+            if node_ is top:
+                d["how"], d["part"] = "part", ast.unparse(top)[len(ast.unparse(call)):]
+            elif node_ is call and isinstance(up, ast.Call) and call is not up.func:
+                d["how"], d["into"] = "passed", ast.unparse(up.func)
+            elif isinstance(up, (ast.Dict, ast.List, ast.Tuple, ast.Set)) or (isinstance(up, ast.keyword) and isinstance(parent.get(id(up)), ast.Call) and ast.unparse(parent[id(up)].func) == "dict"):
+                d["how"] = "wrapped"
+            else:
+                d["how"] = "used"
     elif names and not isinstance(node, (ast.For, ast.AsyncFor)):
         shown = [ast.unparse(t) for t in (node.targets if isinstance(node, ast.Assign) else [node.target] if isinstance(node, (ast.AnnAssign, ast.AugAssign)) else [])]
         d["how"], d["names"] = "kept", shown or names
         d["uses"] = uses_after(fn, line, names)
-    elif isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
-        d["how"] = "dropped"
+    elif isinstance(node, ast.Expr) and isinstance(node.value, (ast.Call, ast.Await)):
+        # dropped only when the statement is the call itself; `rows.append({**f()})` uses the value on the spot
+        d["how"] = "dropped" if _is_call_of(node.value, callee) else "inplace"
     elif isinstance(node, (ast.If, ast.While, ast.Assert)):
         d["how"] = "tested"
     else:
@@ -561,6 +758,53 @@ class Run:
         self.frs = sorted((t for t in sc["trace"] if "frame" in t), key=lambda t: t["began"])
         self.seq_fn = {t["seq"]: t["fn"] for t in self.tr}
         self.srcs = {}
+        self._seen = None
+
+    # ---- is a value the page shows one the recorder took?
+    def _index(self):
+        """Fingerprints of every value in this run's recording and of every part of one (field order included), the
+        recorded texts, and the same for what was kept of the run beside the recording (the scenario's other fields)."""
+        seen, kept, texts = set(), set(), []
+
+        def walk(v, into):
+            into.add(_fp(v))
+            if isinstance(v, dict):
+                for x in v.values():
+                    walk(x, into)
+            elif isinstance(v, list):
+                for x in v:
+                    walk(x, into)
+            elif isinstance(v, str) and len(v) >= 16 and into is seen:
+                texts.append(v)
+        for t in self.sc["trace"]:
+            walk(clean(t), seen)
+        for k, x in self.sc.items():
+            if k != "trace":
+                walk(clean(x), kept)
+        self._seen, self._kept, self._texts = seen, kept, "\x00".join(texts)
+
+    def prov(self, v):
+        """Where a value the page shows comes from, found by comparing it with the recording:
+        "rec"    the recorder took it in this run: a recorded value or a part of one, as it was
+        "cut"    a passage of a recorded text
+        "parts"  put together by the spec from recorded values: every part was recorded, the whole was not
+        "kept"   not recorded, but found in what was kept of the run beside the recording (or made of such parts)
+        "made"   holds something found in neither: written or computed by the spec"""
+        if self._seen is None:
+            self._index()
+        f = _fp(v)
+        if f in self._seen:
+            return "rec"
+        if isinstance(v, (dict, list)):
+            sub = {self.prov(x) for x in (v.values() if isinstance(v, dict) else v)}
+            if "made" in sub:
+                return "made"
+            if "kept" in sub:
+                return "kept"
+            return "rec" if isinstance(v, Picked) and sub <= {"rec"} else "parts"
+        if isinstance(v, str) and len(v) >= 8 and v in self._texts:
+            return "cut"
+        return "kept" if f in self._kept else "made"
 
     # ---- the recording
     def calls(self, fn, run=None, phase=None):
@@ -608,16 +852,53 @@ class Run:
                                  "ev": [[ev[0], {k: self.val(clean(v)) for k, v in ev[1].items() if k not in HIDDEN_NAMES}] if len(ev) > 1 else [ev[0]] for ev in f["lines"]]}
         return FKEY[key]
 
-    def placed(self, a):
-        """A place in the code with the line record that shows it, and whether the line ran in this run."""
+    def ran_lines(self, fn):
+        """The lines of fn that ran anywhere in this run; None where the recording has none of its lines."""
+        mine = [f for f in self.frs if f["fn"] == fn]
+        return {ev[0] for f in mine for ev in f["lines"]} if mine else None
+
+    def ran_uses(self, uses, fn):
+        """Of a value's later uses in fn, those whose line ran in this run (all of them where that is not known)."""
+        ran = self.ran_lines(fn)
+        return [u for u in uses if ran is None or u["line"] in ran]
+
+    def placed(self, a, within=None):
+        """A place in the code with the line record that shows it, and whether the line ran. within: the recorded call
+        the block stands for at this step; then the line must have run in that call or in the caller around it, not merely somewhere in the run,
+        or the page would show a line that handled another value as the one that handled this one."""
         if not a:
             return None
         d = dict(a)
+        if a["fn"] and within is not None and (a["fn"] in TRACED or a["fn"] == within.get("fn")):
+            # the line's function at this step: a frame inside the call's caller (the call itself, a helper, or a
+            # sibling call the caller made with the value), or around the call, in the same process. The caller is
+            # the smallest recorded frame or call around this one; where none is recorded, the call alone
+            span = lambda t: (t["began"], t.get("ended", t["began"]))  # noqa: E731
+            cb, ce = span(within)
+            around = [t for t in self.frs + self.tr if t is not within and pid_of(t) == pid_of(within)
+                      and span(t)[0] <= cb + 1e-6 and span(t)[1] >= ce - 1e-6 and span(t) != (cb, ce)]
+            wb, we = min((span(t) for t in around), key=lambda x: x[1] - x[0], default=(cb, ce))
+            near = lambda t: t["fn"] == a["fn"] and pid_of(t) == pid_of(within) and (  # noqa: E731
+                t is within or (span(t)[0] >= wb - 1e-6 and span(t)[1] <= we + 1e-6)
+                or (span(t)[0] <= cb + 1e-6 and span(t)[1] >= ce - 1e-6))
+            fs = [t for t in self.frs if near(t)]
+            if fs:
+                f = next((t for t in fs if any(ev[0] == a["line"] for ev in t["lines"])), fs[0])
+                d["fid"], d["ran"], d["scope"] = self.reg(f), any(ev[0] == a["line"] for ev in f["lines"]), "step"
+            elif any(near(t) for t in self.tr):
+                pass                                       # called there, but its lines are not recorded: not known
+            elif a["fn"] in TRACED_LINES or a["fn"] in self.seq_fn.values() or a["fn"] in TRACED:
+                d["ran"], d["scope"] = False, "step"       # followed by the recording, and not entered in this call
+            return d
         if a["fn"]:
             mine = [f for f in self.frs if f["fn"] == a["fn"]]
             ran = [f for f in mine if any(ev[0] == a["line"] for ev in f["lines"])]
             if mine:
                 d["fid"], d["ran"] = self.reg((ran or mine)[0]), bool(ran)
+            elif a["fn"] in TRACED and a["fn"] not in self.seq_fn.values():
+                # the recording follows this function, and in this run it was never entered: the line named in the
+                # drawing is not the one that handled the value here
+                d["ran"] = False
         return d
 
     def find_var(self, sbk, vid):
@@ -635,11 +916,14 @@ class Run:
     # ---- values and the scene's pieces
     def val(self, v, skip=()):
         """Store a value once; its id. skip: sources its parts are not to be marked as from."""
+        p = self.prov(v)
+        v = exact(v)
         marks = marks_of(v, self.srcs, skip)
-        k = json.dumps([v, marks], sort_keys=True)
+        # field order is part of a value: two records that differ only in it are two values
+        k = json.dumps(v, sort_keys=not ORDER) + json.dumps([marks, p], sort_keys=True)
         if k not in VKEY:
             VKEY[k] = "v" + str(len(VALS))
-            VALS[VKEY[k]] = {"v": v, "marks": marks}
+            VALS[VKEY[k]] = {"v": v, "marks": marks, **({} if p == "rec" else {"p": p})}
             note_texts(v, self.srcs)
         return VKEY[k]
 
@@ -648,6 +932,8 @@ class Run:
         d = {"name": name, "type": type_}
         if v is not ...:
             d["val"] = self.val(v, skip)
+            if getattr(v, "left", None):
+                d["left"] = list(v.left)
         for key, x in (("from", frm), ("note", note), ("none", none)):
             if x:
                 d[key] = x
@@ -657,7 +943,10 @@ class Run:
 
     def W(self, v, sz=None, type_="", skip=()):
         """A wire that carried a value in this run."""
-        return {"state": "on", "val": self.val(v, skip), "size": sz if sz is not None else size(v), "type": type_}
+        d = {"state": "on", "val": self.val(v, skip), "size": sz if sz is not None else size(v), "type": type_}
+        if getattr(v, "left", None):
+            d["left"] = list(v.left)     # some fields of a larger record: the page names the rest
+        return d
 
     @staticmethod
     def OFF(why):
@@ -678,11 +967,14 @@ def fill(run, scenes):
     ran, its lines; every port: where its value lives and which lines use it; every wire: the lines that send and take it."""
     tr, frs = run.tr, run.frs
     for pid, scene_ in scenes.items():
+        bounds = {}                                        # step -> {block id: the recorded call it stands for}
         for mom, frame_ in enumerate(scene_["frames"]):
+            bound = bounds[mom] = {}
             for bid, sb in frame_["blocks"].items():
                 X = sb.pop("rec", None)
                 if X is None:
                     continue
+                bound[bid] = X
                 bdef = PIPES[pid]["blocks"][bid]
                 fn = X["fn"]
                 c = code_of(fn)
@@ -702,10 +994,12 @@ def fill(run, scenes):
                 call = {"fn": fn, "params": params, "n": same.index(X) + 1, "of": len(same)}
                 hop, last = X, None
                 for _ in range(4):                                     # follow the value while each caller hands it straight on
-                    t = to_of(hop.get("from"))
+                    t = to_of(hop.get("from"), hop.get("fn"))
                     if t is None:
                         break
                     t = run.placed(t) if t.get("fn") else t
+                    if t.get("uses") and t.get("fn"):
+                        t["uses"] = run.ran_uses(t["uses"], t["fn"])
                     for u in t.get("uses", []):
                         u["fid"] = t.get("fid")
                     if last is None:
@@ -753,7 +1047,7 @@ def fill(run, scenes):
                     f = run.pick_frame(fn, X)
                     if f is not None:
                         sb.setdefault("frames", {})[fn] = run.reg(f)
-                if sorted(sb.get("took", [])) != took:
+                if "took" in sb and sorted(sb["took"]) != took:   # only where the spec wrote which steps it expects
                     MISMATCH.append((run.key, pid, mom, bid, sorted(sb.get("took", [])), took))
                 sb["took"] = took
             for bid, sb in frame_["blocks"].items():
@@ -773,7 +1067,7 @@ def fill(run, scenes):
                                 port["auto"] = found
                         spot = port.get("at") or port.get("auto")
                         if side == "in" and spot and spot.get("fn"):
-                            later = uses_after(spot["fn"], spot["line"], [spot["name"]] if spot.get("name") else None)
+                            later = run.ran_uses(uses_after(spot["fn"], spot["line"], [spot["name"]] if spot.get("name") else None), spot["fn"])
                             if later:
                                 port["uses"] = [{**u, "fid": spot.get("fid")} for u in later]
             for w in PIPES[pid]["wires"]:
@@ -782,8 +1076,11 @@ def fill(run, scenes):
                     continue
                 for end in ("out", "in"):
                     if w["via"].get(end):
-                        ws.setdefault("at", {})[end] = run.placed(w["via"][end])
-                src_b, dst_b = frame_["blocks"].get(w["from"], {}), frame_["blocks"].get(w["to"], {})
+                        # a value read a step after it was made (arrives_next) was sent at that earlier step
+                        at_step = bounds.get(ws.get("made_at"), bound) if end == "out" else bound
+                        ws.setdefault("at", {})[end] = run.placed(w["via"][end], at_step.get(w["from"] if end == "out" else w["to"]))
+                made = scene_["frames"][ws["made_at"]] if ws.get("made_at") is not None else frame_
+                src_b, dst_b = made["blocks"].get(w["from"], {}), frame_["blocks"].get(w["to"], {})
                 auto = {}
                 ret = (src_b.get("call") or {}).get("ret")
                 if ret and ret["val"] == ws["val"]:
@@ -806,7 +1103,7 @@ def fill(run, scenes):
 # ------------------------------------------------------------------ the whole build
 def build(spec, recording, viewer, font, out, meanings=None, masked_out=None, why=False):
     """Build the page from a spec module (see fmap.py for what it defines). Returns the page's data."""
-    global PIPES, BASE, VIA, WHERE, USE, DICT, ID_PATTERN, HIDDEN_NAMES, READ_LONG, CLEAN, DEFAULT_VIA, CODE_PREFIX, REPO_ROOT, PATHS
+    global PIPES, BASE, VIA, WHERE, USE, DICT, ID_PATTERN, HIDDEN_NAMES, READ_LONG, CLEAN, DEFAULT_VIA, CODE_PREFIX, REPO_ROOT, PATHS, ORDER
     opt = lambda name, default=None: getattr(spec, name, default)  # noqa: E731
     CODE_PREFIX = opt("CODE_PREFIX", CODE_PREFIX)
     PATHS = dict(opt("PATHS", {}))
@@ -815,8 +1112,25 @@ def build(spec, recording, viewer, font, out, meanings=None, masked_out=None, wh
     READ_LONG, CLEAN, DEFAULT_VIA = opt("READ_LONG", READ_LONG), opt("clean_value"), opt("DEFAULT_VIA", DEFAULT_VIA)
 
     raw = Path(recording).read_text(encoding="utf-8")
+    ran = json.loads(raw).get("code")
+    if ran and CODE_DIR is not None:
+        moved = drift(ran, CODE_DIR)
+        if moved:
+            hint = (f" Build from the commit it ran with --code-at {ran['commit'][:12]}, or" if ran.get("commit") and not ran.get("dirty")
+                    else " Its files were not all committed when it ran, so")
+            raise SystemExit(f"The code in --code is not the code the recording ran: {len(moved)} file(s) read differently or are gone ("
+                             + ", ".join(moved[:6]) + (", ..." if len(moved) > 6 else "") + ")." + hint + " record the runs again.")
+    elif not ran:
+        print("note: the recording does not say which code it ran (fmap.py collect --code stores that); "
+              "its line numbers are matched to --code as it is now.")
     rec = mask_recording(raw, spec.masks(json.loads(raw)) if hasattr(spec, "masks") else (), opt("MASK_PATTERNS", ()),
                          opt("ENV_FUNCTIONS", ()), opt("ENV_KEEP", ()), opt("ENV_PAIRS", (("k", "v"), ("key", "value"))))
+    # does the recording keep the order of fields inside its values? Each process says so in its settings record
+    told = [t["settings"] for sc in rec["scenarios"] for t in sc["trace"] if "settings" in t]
+    ORDER = not any(sc["trace"] for sc in rec["scenarios"]) or (bool(told) and all(x.get("order") == "kept" for x in told))
+    if not ORDER:
+        print("note: this recording was made by a recorder that sorted the fields of line-by-line values, so the order of fields "
+              "inside a value is not known to be the program's. The page says so at each value; record the runs again to show the real order.")
     DICT = load_meanings(meanings)
     if hasattr(spec, "meanings"):
         DICT = spec.meanings(DICT) or DICT
@@ -832,9 +1146,23 @@ def build(spec, recording, viewer, font, out, meanings=None, masked_out=None, wh
     WHERE = spec.where() if hasattr(spec, "where") else {}
     USE = spec.use() if hasattr(spec, "use") else {}
 
+    global TRACED
+    TRACED = {t["fn"] for sc in rec["scenarios"] for t in sc["trace"] if t.get("fn")}
+    TRACED_LINES.clear()
+    TRACED_LINES.update(t["fn"] for sc in rec["scenarios"] for t in sc["trace"] if "frame" in t)
     for sc in rec["scenarios"]:
         run = Run(sc)
         scenes, card = spec.scene(run)
+        if not sc["trace"]:
+            card["norec"] = True       # no recording: the page shows the card's "source" over this run's values
+        for sn in scenes.values():     # a travelled form the spec gives as text: is that text in the recording?
+            for fr in sn.get("frames", []):
+                held = list(fr.get("wires", {}).values()) + [p for b in fr.get("blocks", {}).values() for side in ("in", "out") for p in b.get(side) or []]
+                for x in held:
+                    for form in (x.get("sent") or []) if isinstance(x, dict) else []:
+                        p = run.prov(form.get("text"))
+                        if p != "rec":
+                            form["p"] = p
         fill(run, scenes)
         if hasattr(spec, "after_fill"):
             scenes = spec.after_fill(run, scenes)
@@ -843,7 +1171,7 @@ def build(spec, recording, viewer, font, out, meanings=None, masked_out=None, wh
 
     root = opt("ROOT") or next(p["id"] for p in PIPES.values() if p.get("parent") is None)
     data = {
-        "meta": spec.meta(rec), "origins": opt("ORIGINS", {}), "ways": opt("WAYS", []),
+        "meta": {**spec.meta(rec), **({} if ORDER else {"order": "lost"}), **({"shownAs": list(SHOWN_AS.values())} if SHOWN_AS else {})}, "origins": opt("ORIGINS", {}), "ways": opt("WAYS", []),
         "texts": {f"{len(t)}|{t[:80]}|{t[-40:]}": sp for t, sp in TEXTS.items()},
         "scenarios": SCENARIOS, "root": root, "pipelines": PIPES, "scenes": SCENES, "vals": VALS,
         "code": {k: {kk: vv for kk, vv in v.items() if not kk.startswith("_")} for k, v in CODE.items()}, "frames": FRAMES, "dict": DICT,
@@ -852,6 +1180,10 @@ def build(spec, recording, viewer, font, out, meanings=None, masked_out=None, wh
     html = write_page(data, viewer, font, out)
     if masked_out:
         Path(masked_out).write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+    other = {p: sum(1 for v in VALS.values() if v.get("p") == p) for p in ("cut", "parts", "kept", "made")}
+    if any(other.values()):
+        print(f"values not found in the recording as shown, each marked so on the page: {other['parts']} put together by the spec, "
+              f"{other['cut']} passages of a text, {other['kept']} kept beside the recording, {other['made']} written by the spec")
     print("ok", out, f"{len(html) // 1024} KB, {len(VALS)} values, {len(FRAMES)} line records, {len(CODE)} functions", "UNMASKED PATHS LEFT" if re.search(r"Users\\\\+[A-Za-z]", html) else "")
     if why:
         print_why()

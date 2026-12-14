@@ -7,7 +7,9 @@ Which functions: FMAP_FUNCTIONS holds the path of a file, or the names themselve
     module.function          recorded as a call and line by line
     module.Class.method      a name with more than one dot is recorded line by line only
     module.function lines    line by line only, not wrapped as a call
-Blank lines and lines starting with # are skipped. module is a file's name without .py, as the program imports it.
+Blank lines and lines starting with # are skipped. module is a file's name without .py. For a module inside a
+package, write the name as the program imports it (package.module.function): the very module the program uses is
+recorded, and the records name it module.function.
 
 Environment variables read at each record:
     FMAP_TRACE     the file the records are appended to
@@ -21,6 +23,10 @@ read once, at install():
                    whole, only the variables whose names start with one of these (the recorder's own excepted)
     FMAP_HANDLES   Class.attribute entries, separated by commas: an object of that class is written as
                    {"__<class, lower case>__": str(object.attribute)}, a handle instead of its insides
+
+Each process's first record is {"settings": ...}: the functions, handles, kept environment prefixes and line cap it
+recorded with, so a recording can be made again the same way from the recording alone. "order": "kept" says that
+every record's fields stand in the program's order (a recorder before code-map 0.5.1 sorted those of line records).
 
 usage, from the program's entry point (or a small wrapper script that then calls the program's main):
     import record; record.install()
@@ -62,11 +68,26 @@ def read_names(text):
         if not line or line.startswith("#"):
             continue
         name, *flags = line.split()
-        if "lines" in flags or name.count(".") > 1:
+        if "lines" in flags:
             lines_only.append(name)
         else:
             calls.append(name)
     return calls, lines_only
+
+
+def _home(name, homes):
+    """A name with a package in front (package.module.function): the name the records use (module.function), with
+    the module kept in homes. Any other name comes back as it is."""
+    parts = name.split(".")
+    for i in range(len(parts) - 1, 1, -1):
+        try:
+            module = importlib.import_module(".".join(parts[:i]))
+        except ImportError:
+            continue
+        short = ".".join(parts[i - 1:])
+        homes[short] = module
+        return short
+    return name
 
 
 def plain(value, depth=0):
@@ -94,6 +115,8 @@ def plain(value, depth=0):
             kept = {str(k): str(v) for k, v in value.items() if KEEP_ENV and str(k).startswith(KEEP_ENV) and k not in OWN_VARS}
             return {**kept, "__others__": len(value) - len(kept)}
         return {str(k): plain(v, depth + 1) for k, v in value.items()}
+    if isinstance(value, tuple) and hasattr(value, "_fields"):   # a named tuple keeps its field names, as a dataclass does
+        return {"__class__": type(value).__name__, **{f: plain(getattr(value, f), depth + 1) for f in value._fields}}
     if isinstance(value, (list, tuple)):
         return [plain(v, depth + 1) for v in value]
     if isinstance(value, (set, frozenset)):
@@ -173,7 +196,7 @@ def _snapshot(frame):
         if key.startswith((".", "__")):
             continue
         try:
-            found[key] = json.dumps(plain(value), sort_keys=True, default=repr)
+            found[key] = json.dumps(plain(value), default=repr)     # as the program holds it: its fields are not sorted
         except Exception:  # a value that cannot be written down stays a name without a value
             found[key] = '"<not shown>"'
     return found
@@ -236,9 +259,16 @@ def install(names=None, lines_only=None):
     global NAMES, LINES_ONLY, KEEP_ENV, HANDLES
     if names is None and lines_only is None:
         names, lines_only = read_names(_setting("FMAP_FUNCTIONS"))
-    NAMES, LINES_ONLY = list(names or []), list(lines_only or [])
+    homes = {}
+    names, lines_only = [_home(n, homes) for n in names or []], [_home(n, homes) for n in lines_only or []]
+    # a method (module.Class.method) is recorded line by line only
+    NAMES, LINES_ONLY = [n for n in names if n.count(".") == 1], lines_only + [n for n in names if n.count(".") > 1]
     KEEP_ENV = tuple(p.strip() for p in os.environ.get("FMAP_KEEP_ENV", "").split(",") if p.strip())
     HANDLES = dict(h.strip().split(".", 1) for h in os.environ.get("FMAP_HANDLES", "").split(",") if "." in h)
+    # the first record of each process: the settings it records with, so the recording can be made again the same way
+    _write({"settings": {"functions": NAMES, "lines_only": LINES_ONLY, "handles": [f"{c}.{a}" for c, a in HANDLES.items()],
+                         "keep_env": list(KEEP_ENV), "line_cap": LINE_CAP if isinstance(LINE_CAP, int) else "set by the caller",
+                         "python": sys.version.split()[0], "phase": _phase(), "run": _run(), "order": "kept"}})
     for name in NAMES + LINES_ONLY:
         module_name, rest = name.split(".", 1)
         _targets[(module_name, rest)] = name
@@ -246,9 +276,17 @@ def install(names=None, lines_only=None):
     threading.settrace(_global)
     for name in NAMES:
         module_name, function_name = name.split(".")
-        module = importlib.import_module(module_name)
+        module = homes.get(name) or importlib.import_module(module_name)
         function = getattr(module, function_name)
         if inspect.isgeneratorfunction(function) or hasattr(function, "__wrapped__") and \
                 inspect.isgeneratorfunction(function.__wrapped__):
             continue
-        setattr(module, function_name, wrap(name, function))
+        recorded = wrap(name, function)
+        setattr(module, function_name, recorded)
+        # a module already loaded that took the function by `from module import function` holds it under its own name
+        for other in list(sys.modules.values()):
+            held = getattr(other, "__dict__", None)
+            if isinstance(held, dict) and other is not module:
+                for key, value in list(held.items()):
+                    if value is function:
+                        held[key] = recorded

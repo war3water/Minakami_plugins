@@ -37,7 +37,8 @@ You are running `function-map` from the `code-map` plugin. You make one page tha
 **Tools** (Python, standard library only; run each as its own command, with the repository root as the working directory; `python3` where `python` is not Python 3; the quoted path form only when the path contains a space):
 
 ```text
-python ${CLAUDE_SKILL_DIR}/tools/fmap.py build <spec.py> --recording <trace.json> --code <source folder> --out <page.html>
+python ${CLAUDE_SKILL_DIR}/tools/fmap.py collect --out <recording.json> --code <source folder> <run>=<trace.jsonl> ...
+python ${CLAUDE_SKILL_DIR}/tools/fmap.py build <spec.py> --recording <recording.json> --code <source folder> [--code-at <commit>] --out <page.html>
 python ${CLAUDE_SKILL_DIR}/tools/fmap_check.py <page.html>
 python ${CLAUDE_SKILL_DIR}/tools/fmap_look.py <page.html> --out <folder>
 ```
@@ -59,12 +60,12 @@ The run is long. Keep a notes file in your work folder: what the user agreed to,
 1. **Agree what the page is for.** Read the arguments (`$ARGUMENTS`; where the runtime leaves that placeholder as written, the words after the skill's name in the user's message) and the code, then propose in a few lines: the flow to map and where it starts; the configuration it will be recorded in and why that is the one this user's project actually runs; the runs you would record and what each one shows that the others do not; and where the files will go: the page where `--out` says, else a folder outside the repository that you propose. Ask only what the code cannot tell you. Do not start recording before the user answers.
 2. **Get the values.** Follow `references/method.md`, "Real values", after the user's yes.
 3. **Write the spec and build.** Follow `references/method.md` for what to draw and say, and `references/spec.md` for the form.
-4. **Close every gap.** Run `fmap_check.py`. Each gap it lists is filled from the code, the recording or the user, or written on the page as not known, with where you looked; a meaning the code states is never "not known", and a gap is never hidden. Then run `fmap_look.py` and look at the pictures yourself: the layout faults it reports are fixed, and what looks wrong to you is fixed too.
-5. **Read it cold.** Hand the page to a fresh reader as `references/cold-read.md` says. Every question that reader could not answer from the page is a gap: close it and build again. Repeat until a round finds nothing new. Stop earlier when the questions left are ones the code, the recording and the user cannot answer, or about wording a person would not stumble on; name them to the user.
+4. **Close every gap.** Run `fmap_check.py`. Each gap it lists is filled from the code, the recording or the user, or written on the page as not known, with where you looked; a meaning the code states is never "not known", and a gap is never hidden. Then run `fmap_look.py` and look at the pictures yourself: the faults it reports are fixed, and what looks wrong to you is fixed too.
+5. **Read it cold.** Hand the page to a fresh reader as `references/cold-read.md` says. What that reader got wrong, could not find, or lost time on is yours to fix; then build again. That file says when a second read is worth its cost; what stays open is named to the user.
 6. **Hand over.** Give the user the page's path and, in a few lines: what the page shows, how the values were obtained, what is not on it and why, and what you cleaned up.
 
 ## Done when
 
-- The page opens from disk with no server, `fmap_check.py` reports no gaps (or each remaining one is on the page as not known), and `fmap_look.py` reports no layout faults.
-- A cold reader found nothing new in the last round, or what is open is named to the user.
+- The page opens from disk with no server, `fmap_check.py` reports no gaps (or each remaining one is on the page as not known), and `fmap_look.py` reports no faults, in the layout or with any block or arrow chosen.
+- A cold reader could do what the page is for (tell the flow, copy the real value, name the lines), and what is open is named to the user.
 - No temporary copy, process or browser profile is left, and the repository is unchanged.

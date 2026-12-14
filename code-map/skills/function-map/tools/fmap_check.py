@@ -16,7 +16,10 @@ from collections import defaultdict
 from pathlib import Path
 
 ID = re.compile(r"\b([a-z])-(\d{3,})\b")
+PRIVATE = re.compile(r"[A-Za-z]:[\\/]+Users[\\/]+(?!Public\b)[^\\/\"'‹ ]+|(?<![\w.])/home/[^/\"' ]+|(?<![\w.])/Users/(?!Shared\b)[^/\"' ]+")
 MASK = re.compile(r"‹[^›]+›")
+# a line that cannot be named because its program is not here: the page says so, which is an answer
+OUTSIDE = re.compile(r"not in (this|the) repository|outside (this|the) repository", re.I)
 
 
 def load(page: Path) -> dict:
@@ -95,6 +98,8 @@ def gaps(D: dict) -> list[dict]:
             gap("meaning: field", sorted(places)[0], f"the field {key!r} ({len(places)} place{'s' if len(places) != 1 else ''}) has no meaning")
 
     # ---- blocks and arrows
+    as_param = {(pid, wid) for sc in D.get("scenes", {}).values() for pid, s in sc.items() for fr in s.get("frames", [])
+                for wid, w in fr.get("wires", {}).items() if ((w.get("auto") or {}).get("in") or {}).get("param")}
     for pid, pl in D.get("pipelines", {}).items():
         for bid, b in pl.get("blocks", {}).items():
             if b.get("stub"):
@@ -114,10 +119,18 @@ def gaps(D: dict) -> list[dict]:
             via = w.get("via") or {}
             if not via.get("how"):
                 gap("arrow: how", where, "not said how the value travels: inside one call, through a file, or to another process")
-            elif via["how"] != "memory" and not (via.get("out") or via.get("in")):
+            elif via["how"] != "memory" and not (via.get("out") or via.get("in")) and not OUTSIDE.search(via.get("note") or ""):
                 gap("arrow: lines", where, f"travels {via['how'] == 'file' and 'through a file' or 'between processes'}, but neither the line that sends it nor the line that takes it is named")
             if via.get("how") and via["how"] != "memory" and not via.get("carrier"):
                 gap("arrow: carrier", where, "not said what carries it: which file, which stream, which command line")
+            # a function named alone stands at its first line, which neither sends a value nor, outside a parameter, takes one
+            for end, verb in (("out", "sends"), ("in", "takes")):
+                a = via.get(end) or {}
+                # a value that enters the block's own function as its arguments arrives at that first line
+                entered = end == "in" and (pid, w["id"]) in as_param or (end == "in" and a.get("fn") and
+                                                                          ((pl.get("blocks", {}).get(w.get("to")) or {}).get("src") or {}).get("fn") == a.get("fn"))
+                if a.get("whole") and not entered:
+                    gap("arrow: line", where, f"names only the function {a.get('fn')} as the line that {verb} it; name the line: at(function, a text on that line)")
 
     # ---- what each run shows
     for sc, scene in D.get("scenes", {}).items():
@@ -157,14 +170,43 @@ def gaps(D: dict) -> list[dict]:
         if unlooked(means):
             gap("meaning: not known", key, "says not known without saying where it was looked for")
 
+    # ---- a value the spec wrote, on a block or an arrow, with no word of the author's on what it is
+    norec = {s.get("id") for s in D.get("scenarios", []) if s.get("norec")}
+    said = set()
+    for run, scenes in (D.get("scenes") or {}).items():
+        if run in norec:
+            continue
+        for pid, sn in scenes.items():
+            for fr in sn.get("frames", []):
+                held = [(wid, "the arrow's value", w) for wid, w in (fr.get("wires") or {}).items()]
+                held += [(bid, p.get("name", "?"), p) for bid, b in (fr.get("blocks") or {}).items() for side in ("in", "out") for p in b.get(side) or []]
+                for where, name, x in held:
+                    val = vals.get(x.get("val")) if isinstance(x, dict) else None
+                    if val and val.get("p") == "made" and not (x.get("note") or "").strip() and (pid, where, name) not in said:
+                        said.add((pid, where, name))
+                        gap("value: not recorded", f"{pid}/{where}: {name}", "holds something that is not in the recording of its run and has no note: show the "
+                            "recorded value in its own form, or say in its note what this is and how it was made")
+
+    # ---- a path that names the person or machine the page was built on
+    text = json.dumps(D, ensure_ascii=False)
+    for m in sorted(set(PRIVATE.findall(text)))[:5]:
+        gap("page: private path", m, "a home or temporary folder of the machine the page was built on; mask it in the "
+                                     "spec, or leave the repository's folder out of meta (repoRoot \"\"): the reader sets it in the page")
+
     # ---- the page as a whole
     meta = D.get("meta") or {}
     cap = meta.get("capture") or {}
+    if meta.get("order") == "lost":
+        gap("page: field order", "the recording", "made by a recorder that sorted the fields of line-by-line values; the page says at each value that "
+            "the order of its fields is not known. Record the runs again with this version's record.py to show the real order")
     if not cap.get("line") or not cap.get("how"):
         gap("page: how recorded", "meta.capture", "the page does not say how its values were obtained (recorded, from tests, or worked out from the code)")
     for s in D.get("scenarios", []):
         if not (s.get("small") or "").strip():
             gap("page: run", s.get("id", "?"), "a run without the line that says what was set up differently for it")
+        if s.get("norec") and not (s.get("source") or "").strip():
+            gap("page: run", s.get("id", "?"), "a run without a recording whose card has no \"source\": the sentence that says what its "
+                "values are (a capture and what was done to it, taken from tests, or worked out from the code)")
     for o, info in (D.get("origins") or {}).items():
         used = any(o in (val.get("marks") or {}).values() for val in vals.values())
         if used and not (info or {}).get("legend"):
