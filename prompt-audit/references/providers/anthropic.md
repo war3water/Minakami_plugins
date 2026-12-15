@@ -2,7 +2,7 @@
 
 Cite as `[ref: providers/anthropic.md §<section>]`. Universal patterns are in `general.md`; universal guidance for tool-using agents is in `agentic.md`.
 
-**How to read this file.** The sections under "All Claude models" apply to every Claude model unless an entry names an exception. When the user named a model in the table below, also read its model file and apply it; it holds that model's own advice and nothing about other models. When the user named only "Claude", or a model the table doesn't list, this file is the whole provider-specific basis.
+**How to read this file.** "All Claude models" applies to every Claude model unless an entry names an exception; a listed model's file adds that model's own advice. For "Claude" alone, or a model the table doesn't list, this file is the whole provider-specific basis.
 
 Weight D4 and D5 up for these models: precise obedience makes over-constraint and unresolved collisions costly.
 

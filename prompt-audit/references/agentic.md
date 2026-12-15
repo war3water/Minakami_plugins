@@ -1,6 +1,6 @@
 # Agentic prompts — guidance for tool-using agents
 
-Read this file when the prompt under audit drives a tool-using agent: system prompts or agent instructions with tools, runbooks, long-running or unattended runs. Cite as `[ref: agentic.md §<section>]`. Everything here holds across vendors; agentic guidance for one provider or model is in that provider's file under `providers/`.
+For prompts that drive a tool-using agent: system prompts or instructions with tools, runbooks, long-running or unattended runs. Holds across vendors; provider- and model-specific agentic guidance is under `providers/`. Cite as `[ref: agentic.md §<section>]`.
 
 ## Universal
 

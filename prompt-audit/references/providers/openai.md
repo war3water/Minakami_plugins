@@ -2,7 +2,7 @@
 
 Cite as `[ref: providers/openai.md §<section>]`. Universal patterns are in `general.md`; universal guidance for tool-using agents is in `agentic.md`.
 
-**How to read this file.** The sections under "All OpenAI models" apply to every OpenAI model unless an entry names an exception. When the user named a model in the table below, also read its model file and apply it; it holds that model's own advice and nothing about other models. When the user named only "GPT" or "Codex", or a model the table doesn't list, this file is the whole provider-specific basis.
+**How to read this file.** "All OpenAI models" applies to every OpenAI model unless an entry names an exception; a listed model's file adds that model's own advice. For "GPT" or "Codex" alone, or a model the table doesn't list, this file is the whole provider-specific basis.
 
 Weight D1, D5, and D6 up for these models: explicit goals and defaults are load-bearing, contradictions degrade output disproportionately, and format specs are honored literally.
 
