@@ -35,6 +35,7 @@ Paths in the File column are relative to the plugin's `skills/` folder.
 | S-NODE-CLI | Node.js CLI: `--env-file` | <https://nodejs.org/api/cli.html#--env-filefile> | 2026-10-18 |
 | S-FAPI | FastAPI: First Steps (interactive docs) | <https://fastapi.tiangolo.com/tutorial/first-steps/> | 2026-10-18 |
 | S-DKR | Docker: `docker container run` | <https://docs.docker.com/reference/cli/docker/container/run/> | 2026-10-18 |
+| S-PROMPT-AUDIT | prompt-audit plugin (this marketplace): the audit-prompt skill and its runbook | <https://github.com/war3water/Minakami_plugins/tree/main/prompt-audit> | 2026-12-14 |
 
 ## Claims
 
@@ -70,3 +71,4 @@ Paths in the File column are relative to the plugin's `skills/` folder.
 | C30 | `init-agent-coord/SKILL.md` Step B6 | Codex stops adding instruction files once their combined size reaches `project_doc_max_bytes`, 32 KiB by default | S-CODEX-AGENTS |
 | C31 | `init-agent-coord/SKILL.md` Step B6 | `/doctor prompt-audit` in Claude Code (v2.1.283+) checks instruction files, `AGENTS.md` included, for instructions written for older models, references to files or commands that don't exist, and files that contradict each other; it proposes edits and changes nothing until asked | S-CC-MEMORY, S-CC-BP |
 | C32 | `init-agent-coord/templates/AGENTS.md.tmpl` (what it leaves out) | A rule file works best when it holds only what the agent can't work out from the code; general coding practice and tool facts another doc holds are not seeded | S-CC-BP |
+| C33 | `init-agent-coord/SKILL.md` Step B6 | The prompt-audit plugin's audit-prompt skill audits one prompt, given as a file path, for the model the user names; it runs in Claude Code and Codex, and writes a rewrite only to a path the user has confirmed | S-PROMPT-AUDIT |

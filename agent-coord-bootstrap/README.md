@@ -66,7 +66,7 @@ If the project already has agent docs (`AGENTS.md`, `CLAUDE.md` with content, `.
 - lists the rules of yours that are worth a second look: a rule about a file or tool the project no longer has, an absolute rule that gives no reason, two rules that disagree. They are kept as written unless your reply retires or rewords them;
 - shows the settings and a source → destination table.
 
-The report ends with the size of the new `AGENTS.md` and names Claude Code's `/doctor prompt-audit`, which checks whether rules still fit the model you use. This skill doesn't make that judgment; it carries your rules over.
+The report ends with the size of the new `AGENTS.md` and says where to check whether your rules still fit the model you use: Claude Code's `/doctor prompt-audit`, or the `prompt-audit` plugin in this marketplace, which also runs in Codex. This skill doesn't make that judgment; it carries your rules over.
 
 Content with no obvious home goes to `.agent_works/upgrade_parking.md`. A content-bearing `CLAUDE.md` becomes an alias only after its content is merged. `README.md` is never touched; the report points you at `review-readme`.
 
@@ -139,6 +139,7 @@ These runs used Opus 5.5 at medium effort and GPT-6.3 Astra, compared 0.7.2 with
 - **Upgrade from an old `CLAUDE.md`** (seven rules, two about files that are gone): 0.7.2 needed 2–3 replies before it wrote anything and its plan flagged the outdated rules in 1/4 runs. 0.8.0 needs one reply and flags both (8/8). A plain approval kept all seven rules (6/6); a reply that retires the two removed exactly those (2/2).
 - **Running the skill again on a 0.7.2 project:** without the record of earlier text, old seeded wording stayed as the project's own in 3/4 runs and `AGENTS.md` grew from 171 lines to 177–181. With it: 0/8, and 142–152 lines. The team's own rules were kept on a plain approval (6/6), and the handoff and README were untouched (8/8).
 - **No regressions:** the handoff across tools finished 20/20 remaining steps. The 0.6.2 clean-up upgrade archived all 8 working files with none lost (3/3). A fresh setup took one confirmation and wrote nothing before it (2/2).
+- **The audit pointer (0.8.1):** the report's next step also names this marketplace's `prompt-audit` plugin. In one re-run upgrade per model the report printed the line as written, no run went looking for the plugin, and the upgrade itself was unchanged (no old wording left, no rule of the team's lost).
 - **Not tested:** the secrets rule, the Communication section, and the rule against weakening a failing check; other models; large repositories; macOS.
 
 ## review-readme

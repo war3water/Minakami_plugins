@@ -260,7 +260,7 @@ Next steps:
   1. Review .agent_works/upgrade_parking.md and re-home or delete each block.
   2. Read the merged AGENTS.md once end to end — confirm the folded-in rules read correctly.
   3. README.md was not touched — run this plugin's review-readme skill to check it against best practices for this kind of project.
-  4. Your own rules were carried over, not judged. To check them against the model you use now, run `/doctor prompt-audit` in Claude Code, or ask your agent to review AGENTS.md for rules written for earlier models, rules about things the project no longer has, and rules that disagree with each other. It proposes; you decide.
+  4. Your own rules were carried over, not judged. To check them against the model you use now, run `/doctor prompt-audit` in Claude Code, or, if you have the prompt-audit plugin installed (it comes from the same marketplace as this one and also runs in Codex), its audit-prompt skill on AGENTS.md. With neither, ask your agent to review AGENTS.md for rules written for earlier models, rules about things the project no longer has, and rules that disagree with each other. Each of these proposes; you decide.
   5. <only if working files moved> .local/agent_works-archive/ holds the working files moved out of .agent_works/ — delete what you no longer need. <only if any were kept> Move each kept working file next to the code that uses it and update its references.
 ```
 
