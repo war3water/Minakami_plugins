@@ -85,7 +85,7 @@ The front-end and back-end items apply, plus:
 - Architecture overview, or a link to `ARCHITECTURE.md`. [AR]
 - Development: the F5 contract (clone, configure `.env`, launch with the debugger attached) and troubleshooting. [MS-DX, GL]
 
-## Sources (fetched 2026-10-15)
+## Sources (fetched 2026-12-14)
 
 - **SR**: Standard Readme spec. <https://github.com/RichardLitt/standard-readme/blob/main/spec.md>. Written for libraries. Order: Title, Short Description, Install, Usage, …, Contributing, License last.
 - **MAR**: Make a README. <https://www.makeareadme.com/>
@@ -100,7 +100,7 @@ The front-end and back-end items apply, plus:
 - **VITE**: Vite server options and env. <https://vite.dev/config/server-options>, <https://vite.dev/guide/env-and-mode>
 - **CRA**: Create React App, proxying (CRA is deprecated for new apps). <https://create-react-app.dev/docs/proxying-api-requests-in-development/>
 - **NEXT**: Next.js rewrites. <https://nextjs.org/docs/app/api-reference/config/next-config-js/rewrites>
-- **NODE**: Node.js debugging. <https://nodejs.org/en/learn/getting-started/debugging>
+- **NODE**: Node.js debugging. <https://nodejs.org/learn/getting-started/debugging>
 - **VSC**: VS Code debug configuration, compounds. <https://code.visualstudio.com/docs/debugtest/debugging-configuration>
 - **MS-DX** and **MS-PR**: Microsoft Code-With Engineering Playbook, developer experience and project docs. <https://microsoft.github.io/code-with-engineering-playbook/developer-experience/>, <https://microsoft.github.io/code-with-engineering-playbook/documentation/guidance/project-and-repositories/>
 - **STRTMA**: GitHub, Scripts To Rule Them All. <https://github.com/github/scripts-to-rule-them-all>
@@ -108,7 +108,7 @@ The front-end and back-end items apply, plus:
 - **12F**: The Twelve-Factor App, config and dev/prod parity. <https://12factor.net/config>
 - **DIA**: Diátaxis, reference. <https://diataxis.fr/reference/>
 - **GL**: GitLab docs, topic types (troubleshooting last). <https://docs.gitlab.com/development/documentation/topic_types/>
-- **HF-M** and **HF-D**: Hugging Face model and dataset cards. <https://huggingface.co/docs/hub/model-cards>, <https://huggingface.co/docs/hub/datasets-cards>
+- **HF-M** and **HF-D**: Hugging Face model and dataset cards. <https://huggingface.co/docs/hub/model-cards> (the get-started snippet is in <https://huggingface.co/docs/hub/model-card-annotated>), <https://huggingface.co/docs/hub/datasets-cards>
 - **PWC**: Papers with Code, ML code completeness checklist. <https://github.com/paperswithcode/releasing-research-code>
 - **PYVENV**: Python docs, venv: the activation command per platform and shell. <https://docs.python.org/3/library/venv.html>
 - **NODE-CLI**: Node.js CLI, `--env-file` (v20.6.0+). <https://nodejs.org/api/cli.html#--env-filefile>

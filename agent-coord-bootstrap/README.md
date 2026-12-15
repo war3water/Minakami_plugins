@@ -169,6 +169,8 @@ Each held-out ship rule was fixed before its runs. On the back-end projects, 0.6
 
 **Measured:** eight stale claims were planted in a copy of the plugin, and all four models fixed 8/8.
 
+**Last run (2026-12-14, released as 0.8.2):** every source loaded and 29 of 31 claims were current. The run corrected one registry note and one claim's source, updated two moved URLs, registered eight statements that had no row, and replaced one example command in the README template.
+
 ## Design constraints
 
 - **Run once per project.** No hooks and no session-start checks.
