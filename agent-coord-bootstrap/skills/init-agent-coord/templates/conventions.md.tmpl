@@ -17,8 +17,10 @@
   once (VS Code `compounds`, or your IDE's equivalent).
 - A missing prerequisite gets one line, not a traceback: what was
   looked for and where (the interpreter that ran, the address it
-  tried), and the command or README §Debug row that fixes it, with a
-  non-zero exit code. Any other error still surfaces in full.
+  tried), the error that showed it (its code or message), and the
+  command or README §Debug row that fixes it, with a non-zero exit
+  code. Catch only the failure that means "missing"; any other error
+  still surfaces in full.
 - Code a breakpoint can't reach: a git hook, a plugin loaded by a host
   application, code sent into another process or a container. README
   §Debug names it and the way in: a command that runs the same code

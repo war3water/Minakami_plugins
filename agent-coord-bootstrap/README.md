@@ -59,13 +59,18 @@ The skill writes **no tool settings**. Permissions, approval modes, and sandboxi
 
 ### Existing projects: upgrade mode
 
-If the project already has agent docs (`AGENTS.md`, `CLAUDE.md` with content, `.agent_works/`, an older layout of this plugin), the skill first asks **Upgrade** or **Pause**. Choosing Upgrade starts the planning; it doesn't approve anything. The skill then:
+If the project already has agent docs (`AGENTS.md`, `CLAUDE.md` with content, `.agent_works/`, an older layout of this plugin), the skill reads them and shows one plan. It asks nothing before the plan and changes nothing until you approve it. The plan:
 
-- sorts every block into template duplicate, unique (always kept), or conflict (your rule wins unless you say otherwise);
-- shows the settings and a source → destination plan, with every dropped duplicate quoted in full;
-- changes nothing until you approve that plan.
+- opens with the git state when that matters: uncommitted changes, or no repository;
+- sorts every block into template text (the current template replaces it), yours (always kept), or a conflict with the template (your rule wins unless you say otherwise);
+- lists the rules of yours that are worth a second look: a rule about a file or tool the project no longer has, an absolute rule that gives no reason, two rules that disagree. They are kept as written unless your reply retires or rewords them;
+- shows the settings and a source → destination table.
+
+The report ends with the size of the new `AGENTS.md` and names Claude Code's `/doctor prompt-audit`, which checks whether rules still fit the model you use. This skill doesn't make that judgment; it carries your rules over.
 
 Content with no obvious home goes to `.agent_works/upgrade_parking.md`. A content-bearing `CLAUDE.md` becomes an alias only after its content is merged. `README.md` is never touched; the report points you at `review-readme`.
+
+Running the skill again after a plugin update uses the same mode. The plugin keeps a record of every block its templates have seeded (`earlier-template-text.md`, built from the templates' git history). A block in your `AGENTS.md` that matches the record word for word is the plugin's text, not yours: the plan names it, and it is replaced by the current wording, or it goes if the template no longer has that rule. Say so in your reply if you want one kept; it then stays as your own rule. A block you edited, even by one sentence, is yours and stays.
 
 Upgrading from 0.1 to 0.5.x:
 
@@ -82,17 +87,19 @@ Upgrading from 0.6.x: anything else in `.agent_works/` (old audit folders, skill
 
 ### What the template says, and what it leaves out
 
-`AGENTS.md` carries the rules that keep a codebase from decaying:
+`AGENTS.md` carries what an agent can't work out from the code, and two code conventions:
 
-- a feature is done when a runnable check pins it;
+- a feature is done when a runnable check has exercised it;
 - every capability, dormant ones included, is listed in README §Features;
-- check before deleting anything public-facing;
-- every layer earns its existence; one implementation per behavior;
+- check before deleting something public-facing on your own initiative;
 - debug profiles are recorded at creation, including how to start and debug a front end and a back end together;
 - an entry point that needs a particular interpreter or a running service says in one line what's missing and how to get it, and README §Debug names code a breakpoint can't reach;
-- a task's working files live in `.local/` and are deleted when the task is done, so old notes don't show up in later searches next to live code.
+- a task's working files live in `.local/` and are deleted when the task is done, so old notes don't show up in later searches next to live code;
+- comments only for a non-obvious why, and no layer with a single use.
 
 The rules are one line each where the decision happens, and `conventions.md` holds the examples.
+
+`AGENTS.md` is read in every session, so each line has to earn that. Up to 0.7 the template carried nine lines of general coding practice. 0.8 keeps the two above, because in this plugin's tests they still changed what a model wrote, and leaves out the rest: MVP-first, dependency discipline, validating at boundaries, no features beyond the task, extend don't fork, one responsibility per module, small diffs (see the 0.8 notes below). If your project needs one of those, add it as your own rule; the skill never removes a rule you wrote.
 
 The template declares **no git operations**: nothing about commits, branches, or history. Your tool's own defaults and permission settings govern those. If the folder is not a git repository, the setup confirmation tells you so and asks whether to set up git first.
 
@@ -116,6 +123,23 @@ These runs used the same four models, compared 0.6.2 with 0.7.0 and with no `AGE
 - **No regressions:** in the handoff experiment above, 0.7.0 finished 20/20 of the remaining steps, the same as 0.6.2. code-cleanup's working files were removed after every run inside both templates.
 - **Older layouts (0.7.1, 2026-10-28):** projects set up with 0.1.0 and 0.5.4 lost no file, decision or open item in any upgrade run. With 0.7.0, the GPT models carried the old work queue's rules (claiming tickets, replacing the handoff every session) into the new `AGENTS.md` in 6/6 runs; with 0.7.1 that was 0/10. Claude was clean on both versions.
 - **Debugging prerequisites (0.7.2, 2026-11-07, Opus 5.5 and GPT-6.1 Sol, one run each per version):** asked for a command that talks to a server that wasn't running, every run printed one line with no traceback. With 0.7.2 that line also said how to start the server or change its address (2/2; 0.7.1: 0/2). For a git pre-commit hook, every run gave a way to debug it; with 0.7.2, README §Debug also said git runs it outside the debugger (2/2; 0.7.1: 0/2). No regressions: the 20,000-task benchmark left no files on either version, and an ordinary feature got no added checks or README §Debug text.
+
+### What the 0.8 changes are based on
+
+These runs used Opus 5.5 at medium effort and GPT-6.3 Astra, compared 0.7.2 with 0.8.0 and with no `AGENTS.md` (2026-12-14), and were scored from file state, hidden tests, and the agents' tool calls. The projects are small and every run was on Windows. The harness and raw results are kept outside this repo.
+
+- **The file changed what a task cost, not whether it was done right:** on a bug fix, a feature, a rename, a Python option, and a command for a server that wasn't running, every run passed every hidden check with 0.7.2, with 0.8.0, and with no `AGENTS.md`.
+- **Cost on GPT, input tokens per run:** the bug fix took 361–635k with 0.7.2, 203–263k with 0.8.0, and 204–266k with no `AGENTS.md`. The feature: 756–785k, 330–373k, 304–341k. The rename: 1,295–1,862k, 194–267k, 148–165k. Opus changed little (the rename: 150–176k to 119–123k).
+- **The cost was a few lines, not the file's length:** a build with 29 fewer lines cost GPT the same (the feature: 703k against 704k). 0.8.0 has 13 fewer lines than 0.7.2 and about as many words. What changed the cost was giving three rules their scope (checking before a deletion applies to deletions the agent starts itself; a project with nothing to install needs no environment; the request for the task at hand is not a requirement) and the two sentences in the next two points.
+- **Unasked work with 0.7.2:** it asked before a rename it had been told to do in 3/4 runs (0.8.0: 0/6). Opus kept the old command name as an alias in 2/2 (0/3) and made a virtualenv for a project with nothing to install in 2/2 (0/3). GPT wrote a requirements doc for a one-off request in 7/10 runs (0/15).
+- **Temp files:** with every earlier version GPT pointed each test run's temp folder into `.local/` and then deleted it with link and path checks, 7–16 calls a run. Opus never did. 0.8.0 says what a test run or a tool writes to the system temp directory is not a working file: on the bug fix, the feature, and the rename, 0 such calls in 9 runs, and the 20,000-task benchmark still left nothing behind (4/4). The Python option is the exception: GPT builds a throwaway virtualenv there on every version, under `.local/` when a template is present, and that task still costs more than with no `AGENTS.md` (449–476k against 248–329k).
+- **A server the project can't start:** told to check "against the real service at least once", GPT searched other folders and drives on the machine for the server in 7/8 runs of earlier builds, 0.7.2 included. 0.8.0 bounds the line to a service the project's own setup can start or reach: 0/4, and that task went from 1,002–1,263k tokens to 606–714k (no `AGENTS.md`: 431–504k).
+- **A missing prerequisite:** 0.7.2's wording made agents replace the error with the hint. The actual error was named in 2/4 runs when the server was down and in 2/4 when the connection dropped; with 0.8.0 it is 8/8 and 8/8. A dropped connection still gets a "start the server" hint in most runs on either version (3/4, 5/8).
+- **General coding lines, one at a time:** the feature on Opus, six runs per arm. With none of the nine lines the code was longer (median 48.5 added source lines against 35) and 3/6 runs wrote their own argument-parsing helper. Any one of the five lines tested brought that to 0/30. "Comments only for a why" also cut comment lines from 2–3 to 0–1. With the two lines kept: median 37 lines, helper in 0/6. GPT's code was the same with or without them. Four of the seven lines left out (dependency discipline, validating at boundaries, one responsibility per module, small diffs) had no task that exercises them.
+- **Upgrade from an old `CLAUDE.md`** (seven rules, two about files that are gone): 0.7.2 needed 2–3 replies before it wrote anything and its plan flagged the outdated rules in 1/4 runs. 0.8.0 needs one reply and flags both (8/8). A plain approval kept all seven rules (6/6); a reply that retires the two removed exactly those (2/2).
+- **Running the skill again on a 0.7.2 project:** without the record of earlier text, old seeded wording stayed as the project's own in 3/4 runs and `AGENTS.md` grew from 171 lines to 177–181. With it: 0/8, and 142–152 lines. The team's own rules were kept on a plain approval (6/6), and the handoff and README were untouched (8/8).
+- **No regressions:** the handoff across tools finished 20/20 remaining steps. The 0.6.2 clean-up upgrade archived all 8 working files with none lost (3/3). A fresh setup took one confirmation and wrote nothing before it (2/2).
+- **Not tested:** the secrets rule, the Communication section, and the rule against weakening a failing check; other models; large repositories; macOS.
 
 ## review-readme
 

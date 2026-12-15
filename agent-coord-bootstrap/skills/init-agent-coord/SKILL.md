@@ -27,14 +27,7 @@ Check the current working directory for coordination markers:
 
 **No marker** → **Mode A — Fresh init**.
 
-**Any marker** → print a short inventory (one line per marker, with its type) and ask:
-
-> This project already has agent-coordination files. How should I proceed?
->
-> 1. **Upgrade (recommended)** — I inventory your existing docs, propose a migration plan into this layout, and execute it only after your approval. Unique content and project-specific rules are preserved, never dropped.
-> 2. **Pause** — stop now; nothing is written.
-
-Ask this on its own, before inventorying: choosing Upgrade starts the planning; it never approves a plan. **Pause** → exit without writing. **Upgrade** → **Mode B — Upgrade**.
+**Any marker** → **Mode B — Upgrade**. Open your reply with a short inventory (one line per marker, with its type) and go on to the plan without asking first: everything up to Step B4 only reads, and the B4 plan is the one place the user approves anything. A project this plugin set up earlier takes the same path: the upgrade brings its seeded text up to the current templates and leaves the project's own rules in place.
 
 ---
 
@@ -139,28 +132,35 @@ Done. Do not perform any additional actions.
 
 Goal: reorganize the project's existing coordination docs into this layout **without losing any unique content or project-specific rules**. Hard rules for this mode:
 
-- **Never delete unique content.** Anything inventoried with no obvious home goes to `.agent_works/upgrade_parking.md`, flagged in the report — not dropped. The B6 report names what was not searched, so the user can point the upgrade at anything it missed.
+- **Never delete unique content.** Anything inventoried with no obvious home goes to `.agent_works/upgrade_parking.md`, flagged in the report — not dropped. The only rules that leave are the ones the user's reply to the plan retires (Step B4's review list). The B6 report names what was not searched, so the user can point the upgrade at anything it missed.
 - **Never modify `README.md`.** The report points the user at the `review-readme` skill instead.
 - **No writes before the user approves the migration plan (Step B4).**
 - **Never write through a link.** If a target path is a symlink or pointer file, delete the link first and write a fresh regular file — writing through a symlink modifies the file it points at, which may be a merge source you still need.
 
-## Step B1 — Safety gate
+## Step B1 — Note the git state
 
-Run `git status`:
+Run `git status`. Nothing here stops the planning; what you find becomes the first line of the B4 plan, so the one approval covers it:
 
-- **Clean working tree** → proceed.
-- **Dirty tree** → "Your working tree has uncommitted changes, so the upgrade's diff will mix with them." Ask whether to proceed or pause; respect the answer.
-- **Not a git repo** → say the upgrade rewrites existing files and git can't undo it here; ask whether to proceed or pause.
+- **Dirty tree** → "Your working tree has uncommitted changes, so the upgrade's diff will mix with them — commit or stash first if you want it separate."
+- **Not a git repo** → "This folder is not a git repository, so git can't undo the rewrite of your existing files."
 
 ## Step B2 — Inventory and classify
 
-Read each coordination artifact found in Step 1. Also check these locations for coordination-like docs (don't crawl the whole repo): `docs/`, `.github/`, root `*.md` files, tool rule files (`.cursorrules`, `.windsurfrules`, `.cursor/rules/`, `.windsurf/`), and nested `AGENTS.md` / `CLAUDE.md` files from `git ls-files` (tracked files only; without git, the top two directory levels).
+Read each coordination artifact found in Step 1. If the project shows this plugin's layout (an `AGENTS.md` with the template's section headings, or an `.agent_works/` or `agent_works/` folder), also read `earlier-template-text.md` next to this SKILL.md: the blocks earlier versions of the templates seeded and the current ones no longer contain. Also check these locations for coordination-like docs (don't crawl the whole repo): `docs/`, `.github/`, root `*.md` files, tool rule files (`.cursorrules`, `.windsurfrules`, `.cursor/rules/`, `.windsurf/`), and nested `AGENTS.md` / `CLAUDE.md` files from `git ls-files` (tracked files only; without git, the top two directory levels).
 
 Classify every content block (a section, a rule list, a table) into one bucket:
 
-1. **matches-plugin-layout** — a near-exact duplicate of what `templates/AGENTS.md.tmpl` or `templates/conventions.md.tmpl` already says (same rule, same scope, no project-specific detail), or placeholder/example text an earlier version of this plugin seeded (e.g. a `D-001 — example` entry, `_TBD_` fields). **When in doubt, use bucket 2.** The template wins and the block is dropped — the only case where existing text is not carried over, so **every bucket-1 block gets its own B4 row with the dropped text quoted verbatim**.
+1. **template text** — what this plugin wrote, not the project: a near-exact duplicate of what `templates/AGENTS.md.tmpl` or `templates/conventions.md.tmpl` says today (same rule, same scope, no project-specific detail); a block `earlier-template-text.md` lists (line breaks aside, word for word); or placeholder/example text an earlier version seeded (e.g. a `D-001 — example` entry, `_TBD_` fields). **When in doubt, use bucket 2.** The current template replaces it — the only case where existing text is not carried over. In B4, blocks that only repeat today's template share one row giving their count. Blocks `earlier-template-text.md` matches share two rows that name each block by its opening words: the ones today's template words differently, and the ones it no longer has, which the user can ask to keep as their own rules. **Any other bucket-1 block is your judgment, so it gets its own row with its text quoted verbatim.**
 2. **unique-preserve** — project-specific rules, decisions, status, domain knowledge, custom workflows. These MUST appear in the migrated layout.
 3. **conflict** — contradicts a template rule (e.g. "always work in the base environment"). Listed under the plan; the user's existing rule wins unless they say otherwise.
+
+Among the bucket-2 and bucket-3 rules, mark the ones worth the user's second look. A migration is where an old caution gets carried forward for good, so show these instead of carrying them silently:
+
+- **subject gone** — the rule names a file, script, tool, branch, or doc the project no longer has. Search for it (tracked files, manifests, configs) and keep the search as the evidence.
+- **no reason** — an absolute rule ("never X", "always Y") with no reason in the text around it.
+- **disagrees with another rule** — two of the project's rules decide the same point differently, in one file or across files. Quote both; an agent that loads both can follow either.
+
+A marked rule is still migrated as written; the mark only puts it on the B4 review list. Rules about secrets, data loss, or destructive and outward-facing actions are not marked.
 
 Special cases:
 
@@ -168,7 +168,7 @@ Special cases:
 - **`CLAUDE.md` / `GEMINI.md` / `AGENT.md` is a real file with content** → its unique content merges into `AGENTS.md`; the file then becomes an alias.
 - **An alias already points correctly at `AGENTS.md`** (a symlink, or an `@AGENTS.md` line) → leave it; note "already correct". A file holding only the bare word `AGENTS.md` is a symlink that git checked out as text and loads nothing → convert to alias.
 - **Legacy `agent_works/` (no dot)** → contents move to `.agent_works/`; the old directory is removed once every file is moved or parked.
-- **Docs from earlier versions of this plugin:** `handoff/current_handoff.md` moves to `.agent_works/handoff.md`. `plans.md` and `coordination/work_queue.md` are no longer part of the layout: their open items (active plan steps, open tickets) merge into the handoff's next steps, settled choices into `decisions.md`, and anything else is parked. Rules that an earlier template seeded word for word, such as "Durable agent state lives in `.agent_works/`" (0.1.0 wrote `agent_works/`) and the routing row "Skill / tool artifacts → `.agent_works/<skill-name>/`", are bucket 1, not conflicts. An edited version is the project's own rule. Rules and protocol steps that only work with a doc this upgrade retires (claiming tickets in the work queue, trimming `plans.md`, budgets for those files, replacing `current_handoff.md` every session) retire with that doc, wherever they sit: bucket 1.
+- **Docs from earlier versions of this plugin:** `handoff/current_handoff.md` moves to `.agent_works/handoff.md`. `plans.md` and `coordination/work_queue.md` are no longer part of the layout: their open items (active plan steps, open tickets) merge into the handoff's next steps, settled choices into `decisions.md`, and anything else is parked. Text `earlier-template-text.md` lists is bucket 1, not a conflict, even where it disagrees with today's template. A version the project edited is the project's own rule. Rules and protocol steps that only work with a doc this upgrade retires (claiming tickets in the work queue, trimming `plans.md`, budgets for those files, replacing `current_handoff.md` every session) retire with that doc, wherever they sit: bucket 1.
 - **Legacy `.agent/skills/`** (Codex never scans it) → each skill moves to `.agents/skills/`; the old directory is removed once it holds nothing but a `.gitkeep`.
 - **Working files in `.agent_works/`**: any file or folder there that the template's §2 doesn't route there (a task's audit notes, a skill's reports, screenshots, transcripts, run outputs). Search the tracked files outside `.agent_works/` for its path, one row per top-level entry:
   - referenced from code, tests, configs, or `README.md` → `keep (untouched)`, and list each reference in the report. Moving it changes project files, which is the user's call;
@@ -183,7 +183,7 @@ The same settings as Step A3, inferred from the inventory and the user's words: 
 
 ## Step B4 — Migration plan (approval gate)
 
-Present the plan as a table, one action per row. Allowed actions: `merge into`, `move`, `create`, `convert to alias`, `verify (already correct)`, `park`, `drop (duplicate of template §X)`, `append`, `write`, `keep (untouched)`.
+Present the plan as a table, one action per row. Allowed actions: `merge into`, `move`, `create`, `convert to alias`, `verify (already correct)`, `park`, `drop (duplicate of template §X)`, `drop (earlier template text)`, `append`, `write`, `keep (untouched)`.
 
 ```text
 | # | Source | Action | Destination |
@@ -199,16 +199,18 @@ Present the plan as a table, one action per row. Allowed actions: `merge into`, 
 | 9 | CLAUDE.md §"deployment checklist" (no obvious home) | park | .agent_works/upgrade_parking.md |
 ```
 
-The plan MUST include: one row per bucket-1 drop with the dropped text quoted verbatim; one row per alias (created, converted, or verified); a create row for `.agent_works/conventions.md` if missing and for each `.agent_works/` doc that receives migrated content (never an empty one); one row per working-file entry in `.agent_works/`; and the exact `.gitignore` lines to append.
+The plan MUST include: the bucket-1 rows as B2 describes them; one row per alias (created, converted, or verified); a create row for `.agent_works/conventions.md` if missing and for each `.agent_works/` doc that receives migrated content (never an empty one); one row per working-file entry in `.agent_works/`; and the exact `.gitignore` lines to append.
 
-List every conflict from B2 below the table with a recommendation. Then ask the user to approve, amend, or pause. Only a reply to this plan approves it — the Step 1 Upgrade choice does not. **Write nothing until approval.**
+Above the table, put the B1 line if there is one. Below it, list every conflict from B2 with a recommendation, then the review list if any rule was marked: one numbered line per rule, quoted, with why it is listed (the search that found nothing, "states no reason", or the rule it disagrees with) and a suggestion — retire it, or give its reason or scope so it can be written with one. These rules are the project's own, and the table's rows carry them over, so approving the plan keeps each one as written. A suggestion here is not part of what an approval adopts: a rule is retired or reworded only when the reply says so for that rule or for the list. Say this under the list, so the user knows what a plain "approved" does.
+
+Then ask the user to approve, amend, or pause. Only a reply to this plan approves it. **Write nothing until approval.**
 
 ## Step B5 — Execute
 
 In this order:
 
 1. If `AGENTS.md` is a symlink or pointer, delete the link — its target is already inventoried.
-2. Build the new `AGENTS.md` as a fresh regular file from `templates/AGENTS.md.tmpl` (substitution as in Step A4), folding every unique-preserve block into its best-matching section: project rules into §1 Hard Rules or §4 Working Principles, elaboration into `.agent_works/conventions.md`, domain terms into the Glossary.
+2. Build the new `AGENTS.md` as a fresh regular file from `templates/AGENTS.md.tmpl` (substitution as in Step A4), folding every unique-preserve block into the section it matches, in its own words: a rule the source states as absolute, or that guards secrets, data, or an irreversible action, into §1 Hard Rules; a rule about how code is written into §5 Code Conventions; other project rules into §4 Working Principles; elaboration into `.agent_works/conventions.md`; domain terms into a Glossary section at the end of the file. A rule the user retired from the review list is left out; one they gave a reason or scope for is written with it. Earlier template text the user asked to keep is folded in as a project rule.
 3. Create, move, and merge the `.agent_works/` files per the approved plan. Existing content fills the role a new doc would have (an existing handoff becomes `handoff.md`, not the other way round).
 4. Write `.agent_works/upgrade_parking.md` if anything was parked: one section per block, with a one-line note on where it came from.
 5. For every alias row: already correct → leave it; real file with content (merged in step 2), or a bare-word `AGENTS.md` file → delete it, then run the Step A5 algorithm; missing → run Step A5.
@@ -227,8 +229,8 @@ agent-coord-bootstrap: upgraded {{project_name}}
 Migrated:
   <source> → <destination>     (one line per executed plan row)
 
-Dropped as template duplicates (per approved plan):
-  <one line per bucket-1 drop>
+Template text replaced or dropped (per approved plan):
+  <one line per bucket-1 row>
 
 Preserved verbatim:
   <files left untouched>
@@ -248,11 +250,18 @@ Not searched (point me at anything there worth migrating):
 Conflicts resolved:
   <rule> — kept your existing version / replaced per your choice
 
+Rules on the review list:
+  <rule> — kept as written / retired at your request / rewritten with your reason
+
+Size of AGENTS.md:
+  <n> lines, <k> KiB <only if over 200 lines: "— Claude Code's docs give 200 lines as the size past which a rule file is followed less reliably; the review list is where to start trimming"> <only if the AGENTS.md files from the repo root down to this folder total over 32 KiB: "— Codex stops loading instruction files at 32 KiB, so the end of this file may not reach it">
+
 Next steps:
   1. Review .agent_works/upgrade_parking.md and re-home or delete each block.
   2. Read the merged AGENTS.md once end to end — confirm the folded-in rules read correctly.
   3. README.md was not touched — run this plugin's review-readme skill to check it against best practices for this kind of project.
-  4. <only if working files moved> .local/agent_works-archive/ holds the working files moved out of .agent_works/ — delete what you no longer need. <only if any were kept> Move each kept working file next to the code that uses it and update its references.
+  4. Your own rules were carried over, not judged. To check them against the model you use now, run `/doctor prompt-audit` in Claude Code, or ask your agent to review AGENTS.md for rules written for earlier models, rules about things the project no longer has, and rules that disagree with each other. It proposes; you decide.
+  5. <only if working files moved> .local/agent_works-archive/ holds the working files moved out of .agent_works/ — delete what you no longer need. <only if any were kept> Move each kept working file next to the code that uses it and update its references.
 ```
 
 Done. Do not perform any additional actions.

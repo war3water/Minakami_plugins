@@ -3,7 +3,7 @@
 > Canonical agent-routing doc. Alias files (`CLAUDE.md`, `GEMINI.md`, …)
 > resolve here. Edit this file; the aliases follow.
 
-## 1. Hard Rules (non-negotiable)
+## 1. Hard Rules
 
 1. **Secrets stay out of the repo.** Never add `.env`, `credentials.json`,
    API keys, or any other file holding secret values (e.g. `*.pem`,
@@ -16,11 +16,13 @@
    only, so the docs survive a clone. Genuinely environment-bound
    references (another local repo, a system service) are allowed with a
    `(local-env)` tag on the line.
-3. **Check before deleting or renaming anything public-facing** — a
-   file, public symbol, shim, re-export, or registered capability.
-   Search `README*`, `docs/`, configs, and registries first; if it is
-   mentioned, registered anywhere (even if currently disabled), or
-   possibly consumed outside this repo: keep it, flag it, and ask.
+3. **Check before deleting or renaming something public-facing on your
+   own initiative** — a file, public symbol, shim, re-export, or
+   registered capability. Search `README*`, `docs/`, configs, and
+   registries; if it is mentioned or registered anywhere (even if
+   currently disabled), or the project is published for others to
+   import, keep it and ask. If the search finds nothing, or the user
+   asked for the change, make it and update every mention.
 4. **`.agent_works/` holds only the docs §2 routes there.** A task's
    working files — what it produces on the way to its result, or for
    the user to decide from — go to `.local/<topic>/` (gitignored) and
@@ -28,14 +30,17 @@
 5. **Describe the system as it is today** in onboarding docs. No
    "previously" / "no longer" / "now uses" — a reader needs the current
    system, not its history. (The handoff may narrate transitions.)
-6. **Stop and ask when blocked** by permissions, credentials, or a heavy
-   setup step. Do not invent product decisions silently.
+6. **Ask when only the user can unblock you** — a missing credential, a
+   permission the tool refused, a setup step that changes the machine
+   outside this project, a product decision with no sensible default.
+   For anything else, choose, say what you chose, and continue.
 7. **Never delete cross-agent pointer files** — `CLAUDE.md`, `GEMINI.md`,
    `AGENT.md`, or any alias of `AGENTS.md` — unless the user explicitly
    asks; they are other runtimes' entry points.
-8. **Environment isolation.** Never install or verify in the base /
-   global environment — use the project-dedicated env (`.venv`, local
-   `node_modules`, etc.).
+8. **Environment isolation.** Packages are installed into the project's
+   own environment (`.venv`, local `node_modules`, etc.), not the base /
+   global one, and checks that need them run there. A project with
+   nothing to install needs no environment.
 
 ## 2. Routing — Where do I write?
 
@@ -43,7 +48,7 @@
 | --- | --- |
 | Where the work stands, so the next session in any tool can resume | `.agent_works/handoff.md` (snapshot: current state, next steps, open questions; rewrite it, don't append) |
 | Architecture decision | `.agent_works/decisions.md` (append-only ADR: date, context, decision, consequences) |
-| Requirements the user states | `.agent_works/project_requirements.md` (purpose, scope in/out, success criteria — only what the user said; mark anything you inferred `(unconfirmed)`) |
+| What the user says the project must do | `.agent_works/project_requirements.md` (purpose, scope in/out, success criteria — only what the user said; mark anything you inferred `(unconfirmed)`). The request for the task at hand is not one: what is left of it at the end goes to the handoff |
 | Rule elaboration, examples, debug notes | `.agent_works/conventions.md` |
 | Working files of a task, skill, or tool run (review findings, reports, ledgers, screenshots, transcripts, run outputs, throwaway scripts) | `.local/<topic>/`, deleted when the task is done (§3). A skill that says where its files go, or that it writes none, is followed |
 | A script or source that produces something the project ships | next to the code it serves (e.g. `scripts/`), like any other code |
@@ -66,8 +71,6 @@ audiences, no overlap.
 - **Start:** if `.agent_works/handoff.md` exists, read it — it says where
   the work stands. Load other docs only when the task needs them; don't
   preload the tree.
-- **During:** restate the goal before large changes; propose structure
-  before generating big code outputs; keep diffs small and reviewable.
 - **End** (when you hand the finished task back to the user): update
   `handoff.md` only if the next session needs something the code
   doesn't show — unfinished work, the next step, an open question, a
@@ -75,7 +78,10 @@ audiences, no overlap.
   settled architecture choice. A task that changes nothing durable
   leaves these files alone.
 - **Clean up** at the same point: delete the task's working files,
-  including any that landed outside `.local/`. First carry what a
+  including any that landed elsewhere in the project. What a test run
+  or a tool writes to the system temp directory is not a working
+  file: the system clears it, so there is nothing to move into
+  `.local/` or to delete. First carry what a
   later session needs into the doc it belongs in — an unfixed finding
   becomes a line in `handoff.md`, a settled choice an entry in
   `decisions.md`. Keep a working file only while unfinished work still
@@ -87,19 +93,20 @@ audiences, no overlap.
 
 ## 4. Working Principles
 
-- **Incremental, MVP-first.** Smallest useful step, quickest meaningful
-  demo; advanced capabilities are future upgrades. When two designs
-  work, ship the simpler one.
-- **A feature is finished when a runnable check pins it** — a test, or a
-  command listed in README §Verify, hitting the real service at least
-  once. Unpinned behavior rarely survives later refactors. Never weaken,
-  skip, or delete an existing check to get it green; if a check is
-  wrong, say so and ask.
+- **A feature is finished when a runnable check has exercised it** —
+  the project's tests, or a command listed in README §Verify, against
+  the real service at least once when the project's own setup can
+  start or reach it. When it can't, say the check ran against a
+  stand-in; the rest of the machine is not this project's to search.
+  What the task asked for gets a kept
+  test where none covers it yet, sized like the tests beside it:
+  unpinned behavior rarely survives later refactors. A check written
+  only to convince yourself is a working file (§3). An existing check
+  that fails and looks wrong is reported, not weakened, skipped, or
+  deleted.
 - **Every real capability is listed in README §Features** — dormant ones
   included, with how to enable them. An undocumented capability reads as
   dead code to a later maintainer.
-- **Dependency discipline.** Justify each new dependency; prefer hosted
-  APIs over local model weights.
 - **Check `decisions.md` before changing settled architecture.** Propose
   a revisit with evidence; do not unilaterally flip.
 - **Debuggability is part of done.** A new entry point gets its debug
@@ -108,7 +115,8 @@ audiences, no overlap.
   to start and debug them together. An entry point that needs more than
   the usual setup (a particular interpreter, a running service) checks
   for it, and when it is missing prints one line saying what is missing
-  and how to get it, not a traceback. Code a breakpoint can't reach —
+  and how to get it, with the error that showed it, not a traceback;
+  any other failure surfaces as it is. Code a breakpoint can't reach —
   it runs inside another program, or in a process the debugger doesn't
   follow — is named in README §Debug with how to debug it.
 
@@ -116,17 +124,9 @@ audiences, no overlap.
 
 - **Comments only for a non-obvious *why*** (workaround, hidden
   constraint). Well-named identifiers explain the what.
-- **Validate at system boundaries** (user input, external APIs); trust
-  framework guarantees inside; never catch what you cannot act on.
-- **No features beyond the task.** A bug fix needs no surrounding
-  cleanup; no half-finished implementations.
 - **Every layer earns its existence.** No wrapper, factory, registry, or
   base class with a single implementation. Move code = update every
   caller in the same change; rename = rename, no compat re-exports.
-- **Extend, don't fork.** One implementation per behavior — find the
-  existing helper before writing a new one; duplicates drift apart.
-- **One nameable responsibility per module.** No `utils` / `common`
-  dumping grounds whose job you can't state in one sentence.
 
 ## 6. Communication With the User
 
@@ -138,28 +138,15 @@ The user does not carry your full context (worked examples: `conventions.md`):
 - Annotate pasted code whose meaning isn't clear from the snippet alone.
 - Plain speech over jargon; write it as you would say it aloud.
 
-## 7. Runtimes & Aliases
-
-- **Claude Code:** reads `CLAUDE.md`, an alias of this file.
-- **Codex CLI / Cursor:** read `AGENTS.md` directly — no alias needed.
-- **Gemini CLI:** `GEMINI.md` resolves here (symlink or `@AGENTS.md`).
-- **Other tools:** symlink their expected file to `AGENTS.md`, or point
-  their own config at this file.
-
-Never duplicate content across alias files — edit only this file
-(mechanics: `conventions.md`).
-
-## 8. Keeping Docs Lean
+## 7. Keeping Docs Lean
 
 Each doc stays short enough to be read in full by the work it serves.
 This file holds routing and rules (no specs, no rationale); elaboration
 goes one hop out to `conventions.md`. `handoff.md` is a snapshot, and
 `decisions.md` is append-only (move old entries to an appendix, never
 edit them). For each line ask: would removing it cause a mistake? If
-not, cut it — but never drop a project rule or a requirement to save
-space. Code replaces status, not requirements — requirements stay the
-finish line.
-
-## 9. Glossary
-
-_Project-specific terms go here as they appear. Empty on first init._
+not, cut it. A project rule or a requirement is not cut to save space.
+A rule added to this file carries its reason, so a later session can
+tell when it has stopped applying; when what it names is gone (a file,
+a tool, a constraint), propose removing it to the user. Code replaces
+status, not requirements — requirements stay the finish line.

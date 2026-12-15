@@ -4,7 +4,9 @@
 #   1. copy each plugin's .codex-plugin/plugin.json over its .claude-plugin/plugin.json, and the canonical
 #      .agents/plugins/marketplace.json over .claude-plugin/marketplace.json;
 #   2. rewrite the generated plugin and skill lists in install.sh and install.ps1;
-#   3. fail when a plugin folder isn't registered in the marketplace, or a registered one is missing.
+#   3. fail when a plugin folder isn't registered in the marketplace, or a registered one is missing;
+#   4. rebuild the files generated from other sources: prompt-audit's per-model files and
+#      agent-coord-bootstrap's record of earlier template text.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -82,8 +84,13 @@ bash -n install.sh
 # 4. prompt-audit's per-model guidance files are built from its entries sources; rebuild, then verify.
 py=""
 for c in python3 python; do "$c" -c "" 2>/dev/null && { py=$c; break; }; done  # skips the Windows Store stub
-[ -n "$py" ] || { echo "python is needed to build prompt-audit's model files" >&2; exit 1; }
+[ -n "$py" ] || { echo "python is needed to build the generated files" >&2; exit 1; }
 "$py" scripts/build-model-files.py >/dev/null
 "$py" scripts/build-model-files.py --check
 
-echo "Manifest pairs are in sync; the installers list ${#PLUGINS[@]} plugins and ${#SKILLS[@]} skills; prompt-audit model files are current."
+# 5. agent-coord-bootstrap's record of text its templates used to seed is built from the templates' git
+#    history; rebuild, then verify. A template change makes the wording it replaces part of the record.
+"$py" scripts/build-earlier-template-text.py >/dev/null
+"$py" scripts/build-earlier-template-text.py --check
+
+echo "Manifest pairs are in sync; the installers list ${#PLUGINS[@]} plugins and ${#SKILLS[@]} skills; prompt-audit model files and agent-coord-bootstrap's earlier template text are current."
