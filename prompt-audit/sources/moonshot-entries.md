@@ -8,8 +8,5 @@ An entry starts with `- *Applies to:* <model>, <model>.` using names from the ta
 
 | Model | Also covers |
 |---|---|
-| Kimi K3 | Kimi K3.1 Pro, Kimi K3.1 Pro high-speed |
 
-## Tools and the system prompt
 
-- *Applies to:* Kimi K3, Kimi K3.1 Pro, Kimi K3.1 Pro high-speed. When the harness loads tools on demand through a search tool, Moonshot's tool-calling guide says to name, in the system prompt, the domains the model can search ("advertise the domain tags the model can search … so it knows to call `search_tools` first when it needs a tool"). A system prompt for such a harness that never says what can be found is a D7 gap. Its agent guide keeps the system prompt to "the role, workflow, and quality boundaries" and leaves argument details to the tool schema.

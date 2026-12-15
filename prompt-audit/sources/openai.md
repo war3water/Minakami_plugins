@@ -2,10 +2,10 @@
 
 Read by `check-sources` when it compares OpenAI's pages. Each page section states what is distilled now, at which scope, and what is excluded; it is rewritten, never appended to, when the page changes (see "Keeping the registry bounded" in `SOURCES.md`).
 
-## Known matches at last discovery (2026-11-17)
+## Known matches at last discovery (2026-12-12)
 
 - **Cookbook** (`path`, registry `date`): `examples/gpt4-1_prompting_guide` (2025-04-14), `examples/gpt-5/gpt-5_prompting_guide` (2025-08-07), `examples/gpt-5/gpt-5-1_prompting_guide` (2025-11-13), `examples/gpt-5/gpt-5-2_prompting_guide` (2025-12-11), `examples/gpt-5/codex_prompting_guide` (2026-02-25). The GPT-5, GPT-5.1, and GPT-5.2 guides carry `archived: true` in the registry and are still served. Skipped by the rule: the Realtime, Sora 2, GPT Image, Whisper, and ChatGPT Enterprise prompting guides.
-- **API docs** (under `/api/docs/guides/`): `prompt-engineering`, `prompting`, `prompting/migrate-from-prompt-object`, `prompt-guidance-gpt-5p6`, `latest-model/gpt-4.1`, `latest-model/gpt-5`, `latest-model/gpt-5.1`, `latest-model/gpt-5.2`, `latest-model/gpt-5.3-codex`, `latest-model/gpt-5.4`, `latest-model/gpt-5.5`, `latest-model/gpt-5.6`, `latest-model/gpt-6-astra` ("Using GPT-6", also covering GPT-6.1 Sol and GPT-6.1 Terra), `latest-model/gpt-6.2-astra` ("Using GPT-6.2", GPT-6.2 Astra and Sol; the `latest-model` hub serves this page). Skipped by the rule: `live-prompting`, `voice-prompting`, `frontend-prompt`, `prompt-caching`, `prompt-generation`, `prompt-optimizer`.
+- **API docs** (under `/api/docs/guides/`): `prompt-engineering`, `prompting`, `prompting/migrate-from-prompt-object`, `prompt-guidance-gpt-5p6`, `latest-model/gpt-4.1`, `latest-model/gpt-5`, `latest-model/gpt-5.1`, `latest-model/gpt-5.2`, `latest-model/gpt-5.3-codex`, `latest-model/gpt-5.4`, `latest-model/gpt-5.5`, `latest-model/gpt-5.6`, `latest-model/gpt-6-astra` ("Using GPT-6", also covering GPT-6.1 Sol and GPT-6.1 Terra), `latest-model/gpt-6.2-astra` ("Using GPT-6.2", GPT-6.2 Astra and Sol), `latest-model/gpt-6.3-astra` ("Using GPT-6.3", GPT-6.3 Astra; the `latest-model` hub serves this page). Skipped by the rule: `live-prompting`, `voice-prompting`, `frontend-prompt`, `prompt-caching`, `prompt-generation`, `prompt-optimizer`.
 
 ## Seen, not registered
 
@@ -85,11 +85,11 @@ Says its prompts are a starting point across GPT-6.2 (Astra and Sol).
 
 The provider-wide page, together with the GPT-5 Cookbook guide; its claims apply to all models.
 
-- **Distilled (all models):** the developer versus user role split (function definition versus arguments); headed sections for identity, instructions, examples, and context; reasoning models want high-level guidance where earlier GPT models wanted explicit steps; keep prompts in code with fixtures and tests (maintenance advice, Info level).
-- **Excluded:** API parameter names, model-choice advice.
+- **Distilled (all models):** the developer versus user role split (function definition versus arguments); headed sections for identity, instructions, examples, and context; reasoning models want high-level guidance where earlier GPT models wanted explicit steps; keep prompts in code with fixtures and tests (maintenance advice, Info level). Its current-models lead (the result, how to verify it, which decisions the model may make on its own) corroborates "Outcome first" and `agentic.md` "Autonomy boundaries".
+- **Excluded:** API parameter names, model-choice advice, frontend library options.
 - **Outline (H2 › H3 › H4):**
   - Choosing a model; Prompt engineering; Message roles and instruction following; Version prompts in code; Message formatting with Markdown and XML (H4: Save on cost and latency with prompt caching); Few-shot learning; Include relevant context information (H4: Planning for the context window)
-  - Prompting current models › Prompting best practices for the latest model (H4: Coding; Front-end engineering; Agentic tasks)
+  - Prompting current models › Prompting best practices for GPT-6.3 (H4: Coding, given twice; Front-end engineering; Agentic tasks)
   - Prompting reasoning models; Next steps; Other resources
 
 ## Rethinking skills and prompts for GPT-6 Astra (developer blog)
@@ -99,3 +99,14 @@ Recorded as corroboration.
 - **Distilled (all models):** over-specified skills; conditional file references in agent-instruction files; over-restrictive decision boundaries halt work; persistence with completion criteria.
 - **Excluded:** —
 - **Outline (H2):** Better skills; Up-to-date AGENTS.md; Decision boundaries; Persistence
+
+## Using GPT-6.3
+
+The per-model guide for GPT-6.3 Astra; the `latest-model` hub serves it.
+
+- **Distilled (scoped, GPT-6.3 Astra):** §Independent judgment (room to reconsider when the user challenges the work); §Unattended runs (how the result is verified, check before substituting a different result, finish the rest past a partial blocker); §Writing style (audience and purpose when notes become a message); §Frontend design (code-driven animation). Corroboration, no entry: progress updates (the all-models "Update cadence"); removing broad formatting, coding-style and frontend instructions one at a time ("simplify prompts first").
+- **Excluded:** persistent reasoning, audio and video understanding, removal of Pro and Ultrafast modes, `service_tier` and the Agents API migration, the evals advice.
+- **Outline (H2 › H3):**
+  - What's new
+  - Migrating from GPT-6.2 Astra
+  - Prompting best practices › Independent judgment; Task completion; Progress updates; Writing for others; Code-driven animation

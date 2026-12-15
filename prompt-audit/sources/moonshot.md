@@ -2,14 +2,18 @@
 
 Read by `check-sources` when it compares Moonshot's pages. Each page section states what is distilled now, at which scope, and what is excluded; it is rewritten, never appended to, when the page changes (see "Keeping the registry bounded" in `SOURCES.md`). "All models" means `references/providers/moonshot.md`; "scoped" means an entry in `sources/moonshot-entries.md`, named by its section.
 
-## Known matches at last discovery (2026-11-21)
+## Known matches at last discovery (2026-12-12)
 
-Under `https://platform.kimi.ai/docs/guide/`: `prompt-best-practice`, `use-json-mode-feature-of-kimi-api`, `response_format`, `use-kimi-k3-to-setup-agent`, `kimi-k3-tool-calling-best-practice`, `tool-call-repeat`, `use-partial-mode-feature-of-kimi-api`, `use-kimi-api-for-file-based-qa`, `use-thinking-models`; plus `/docs/models.md`.
+Under `https://platform.kimi.ai/docs/guide/`: `prompt-best-practice`, `use-json-mode-feature-of-kimi-api`, `response_format`, `use-kimi-k3-to-setup-agent`, `tool-calling-best-practices` (redirected from `kimi-k3-tool-calling-best-practice`), `tool-call-repeat`, `use-dynamic-tool-loading`, `use-advisor-tool`, `use-kimi-api-to-complete-tool-calls`, `programmatic-tool-calling`, `best-practices-for-web-search`, `benchmark-best-practice`, `context-caching`, `kimi-k3-1-pro-quickstart`, `kimi-k3-quickstart`, `use-kimi-in-hermes-agent`, `codex-kimi`, `use-kimi-in-openclaw`, `use-partial-mode-feature-of-kimi-api`, `use-kimi-api-for-file-based-qa`, `use-thinking-models`; plus `/docs/models.md`.
 
 ## Seen, not registered
 
 - `tool-call-repeat`: client-side repeated-call detection with a reminder appended by the harness; harness behavior.
 - `use-thinking-models`: reasoning effort and passing back `reasoning_content`; API settings.
+- `use-dynamic-tool-loading`, `use-kimi-api-to-complete-tool-calls`, `programmatic-tool-calling`, `use-advisor-tool`: tool-call message formats and harness features; API and harness.
+- `best-practices-for-web-search`, `benchmark-best-practice`: web-search tool usage and benchmark settings; API and runtime.
+- `context-caching`: putting stable content first is cache ordering, not prompt quality.
+- `kimi-k3-1-pro-quickstart`, `kimi-k3-quickstart`, `use-kimi-in-hermes-agent`, `codex-kimi`, `use-kimi-in-openclaw`: setup guides.
 
 ## Best Practices for Prompts
 
@@ -23,9 +27,9 @@ Under `https://platform.kimi.ai/docs/guide/`: `prompt-best-practice`, `use-json-
 - **Excluded:** `response_format` and `strict` parameters, truncation handling.
 - **Outline:** JSON Mode › Enable JSON Mode with response_format; Full example…; Troubleshoot truncated JSON output; Notes. response_format › basic structure; Advantages of Structured Output; Quick start; Parameter description; `strict` mode; Nested objects and arrays example; Comparison with JSON Mode; Notes; Common errors
 
-## Build an Agent with Kimi K3; Kimi K3 API Tool Calling Best Practices
+## Build an Agent with Kimi K3; Kimi API Tool Calling Best Practices
 
-- **Distilled (scoped, Kimi K3 series):** §Tools and the system prompt (name the searchable tool domains; keep the system prompt to role, workflow, and quality boundaries). Keeping tool behavior out of the system prompt is, with Meta's Muse Spark Open guide, the basis of `agentic.md` "Tool definitions live in the tool schema".
+- **Distilled (universal):** with DeepSeek's Tool Calls guide, `agentic.md` "Tools loaded on demand" ("advertise the domain tags the model can search"). Keeping the system prompt to role, workflow, and quality boundaries is, with Meta's Muse Spark Open guide, the basis of `agentic.md` "Tool definitions live in the tool schema". No Kimi model entry is left, so the Kimi models have no model file.
 - **Excluded:** `tool_choice`, on-demand tool injection, reasoning effort.
 - **Outline:** Build an Agent › Break Down the Task; Design Tools; Design the Prompt; Configure the K3 API; Complete Agent Loop; Run and Troubleshoot; Custom Tools and Optimization. Tool Calling › Declare a search tool, not all your tools; Use tool_choice to force first-turn retrieval; Inject tool definitions on demand; Pick the reasoning effort for the task; The complete flow; Related reading
 

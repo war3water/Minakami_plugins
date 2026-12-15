@@ -10,4 +10,4 @@ Applies only to Qwen3.6. Read it with `providers/qwen.md`; where an entry here d
 
 ## Benchmark prompts
 
-- For benchmark runs the model cards give fixed answer formats: for math, "Please reason step by step, and put your final answer within oxed{}."; for multiple choice, a JSON `answer` field holding only the choice letter. Suggest them only when the prompt's purpose is benchmarking.
+- For benchmark runs the model cards give fixed answer formats: for math, "Please reason step by step, and put your final answer within \boxed{}."; for multiple choice, a JSON `answer` field holding only the choice letter. Suggest them only when the prompt's purpose is benchmarking.

@@ -14,7 +14,7 @@ An entry starts with `- *Applies to:* <model>, <model>.` using names from the ta
 | Sonnet 5 | — |
 | Sonnet 5.5 | — |
 | Haiku 5.5 | — |
-| Fable 5 | — |
+| Fable 5 | Mythos 5 |
 | Fable 5.1 | Mythos 5.1 |
 | Fable 5.2 | Mythos 5.2 |
 
@@ -30,13 +30,13 @@ An entry starts with `- *Applies to:* <model>, <model>.` using names from the ta
 
 - *Applies to:* Opus 4.8. Spawns fewer subagents by default and the prompt can steer it: give explicit guidance on when subagents are desirable (for example, not for work it can finish in one response; several at once when fanning out across items).
 - *Applies to:* Opus 5. Delegates more readily than earlier models, which multiplies cost and time on small tasks. A prompt for a harness with subagents should say which scenarios warrant delegation, or the harness should cap spawns. Claude Code adds its own delegation instruction only with its `claude_code` system prompt preset, so a custom system prompt needs one.
-- *Applies to:* Fable 5. Dispatches parallel subagents readily; say when delegation is appropriate and let the lead keep working while subagents run rather than blocking on each one.
+- *Applies to:* Fable 5, Mythos 5. Dispatches parallel subagents readily; say when delegation is appropriate and let the lead keep working while subagents run rather than blocking on each one.
 - *Applies to:* Fable 5.2, Mythos 5.2. Leave the subagent tool's description alone unless the model starts more subagents than the task needs. If it does, look first for standing "delegate" lines in the system prompt, skills, and agent files, and make the tool description say what a subagent costs and when delegation is worth it.
 - *Applies to:* Sonnet 5.5. At `xhigh` or `max` effort, after finishing, the model can start its own review rounds, sometimes with reviewer subagents. Where that isn't wanted: "When the work the user asked for is done and its checks pass, stop and report. Don't start extra rounds of review or hardening on your own, and don't launch reviewer subagents unless the user asked for a review."
 
 ## Verification
 
-- *Applies to:* Fable 5. Exception to "Instructed re-verification": for long-running tasks, fresh-context verifier subagents beat self-critique, and the page recommends a line asking the model to establish a way of checking its work and to run it at an interval, verifying with subagents against the specification. Don't flag such a line as removable in a long-run prompt.
+- *Applies to:* Fable 5, Mythos 5. Exception to "Instructed re-verification": for long-running tasks, fresh-context verifier subagents beat self-critique, and the page recommends a line asking the model to establish a way of checking its work and to run it at an interval, verifying with subagents against the specification. Don't flag such a line as removable in a long-run prompt.
 - *Applies to:* Sonnet 5.5, Haiku 5.5. These models can report a code change as done without running a check that exercises it — Sonnet 5.5 at `low` effort, Haiku 5.5 at `low` and `medium`. Both pages give the same paragraph to add when that happens: run a real check (the project's tests, type-checker, build, or the changed command) before reporting done; a syntax-only check or one that failed to start doesn't count; install missing declared dependencies with the project's own package manager, unless told not to; if no real check can run, say which and why. Because the install clause yields to "unless told not to", a deliberate approval rule that covers installs or commands outside the repository still wins: when both are present, say that the approval rule takes precedence rather than treating it as a defect. When a coding-agent prompt for these models has no concrete check, this paragraph is the fix to offer; rate the finding by the usual rules (when the user's success criterion depends on a check, such as tests passing, the missing check is a D1 gap on the main path).
 
 ## Carrying work through and staying in scope

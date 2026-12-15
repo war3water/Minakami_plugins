@@ -2,13 +2,13 @@
 
 Cite as `[ref: providers/anthropic.md §<section>]`. Universal patterns are in `general.md`; universal guidance for tool-using agents is in `agentic.md`.
 
-**How to read this file.** The sections under "All Claude models" apply to every Claude model unless an entry names an exception. When the user named a model in the table below, also read its model file and apply it; it holds that model's own advice and nothing about other models. When the user named only "Claude", or a model the table doesn't list, this file is the whole provider-specific basis.
+**How to read this file.** "All Claude models" applies to every Claude model unless an entry names an exception; a listed model's file adds that model's own advice. For "Claude" alone, or a model the table doesn't list, this file is the whole provider-specific basis.
 
 Weight D4 and D5 up for these models: precise obedience makes over-constraint and unresolved collisions costly.
 
 ## Models
 
-Match the user's words or model id against this table. Status is the vendor's, checked on 2026-11-21; "newest" marks the newest model of its series. A model the vendor has retired is not listed.
+Match the user's words or model id against this table. Status is the vendor's, checked on 2026-12-12; "newest" marks the newest model of its series. A model the vendor has retired is not listed.
 
 | Model | Id | Series | Model file | Status |
 |---|---|---|---|---|
@@ -23,8 +23,9 @@ Match the user's words or model id against this table. Status is the vendor's, c
 | Fable 5 | `claude-fable-5` | Fable | `providers/anthropic/fable-5.md` | Active |
 | Mythos 5.2 | `claude-mythos-5-2` | Mythos | `providers/anthropic/mythos-5-2.md` | Active, newest |
 | Mythos 5.1 | `claude-mythos-5-1` | Mythos | `providers/anthropic/mythos-5-1.md` | Active |
+| Mythos 5 | `claude-mythos-5` | Mythos | `providers/anthropic/mythos-5.md` | Active |
 
-Served, but with no prompting page of their own, so this file is their whole basis: Mythos 5, Opus 4.7, Opus 4.6, Opus 4.5, Sonnet 4.6, Sonnet 4.5 (deprecated, retires 2026-11-30), Haiku 4.5.
+Served, but with no prompting page of their own, so this file is their whole basis: Opus 4.7, Opus 4.6, Opus 4.5 (deprecated, retires 2027-01-22), Sonnet 4.6, Haiku 4.5, Mythos Preview (`claude-mythos-preview`, deprecated, retirement date not announced).
 
 ## All Claude models
 
@@ -53,7 +54,7 @@ Additions to the list in `general.md`:
 
 - **Instructed re-verification** (all models; Fable 5 has an exception in its model file, `anthropic/fable-5.md` §Verification) — generic re-check lines: "double-check your answer", "re-verify before responding", "add a final verification step", "verify with a subagent". Current Claude models verify and self-correct natively, so this compounds into over-verification: token cost with no quality gain. Removable; in high-frequency agentic prompts, actively harmful. Not this pattern: a concrete check definition — which check exercises the change (the project's tests, build, type-checker, or the changed command), that a syntax-only check or one that failed to start doesn't count, and what to report when no check can run. That is a completion criterion (`agentic.md`): keep it.
 - **Forced narration scaffolding** — "after every N tool calls, summarize progress", "hold all findings for the final response", counted checkpoints. Current models calibrate updates on their own, so counted scaffolding forces noise or suppresses updates users want. Describe the cadence and content wanted, with one example.
-- **Reasoning-echo instructions** (harmful) — prompts that tell the model to write out, transcribe, or explain its internal reasoning in the response, usually standing in for a thinking mode. Safeguarded models can decline such a request outright as reasoning extraction, so the prompt fails rather than degrades. This includes chain-of-thought scaffolds that ask for the reasoning inside tags such as `<thinking>` in the response. Flag in any prompt role; the fix is to delete the instruction and read the runtime's summarized thinking instead. Not this pattern: a request for a short explanation of the answer or a summary of the actions taken — the vendor names these as the allowed replacement, so don't flag them.
+- **Reasoning-echo instructions** (harmful on Fable 5.2, 5.1 and 5, Mythos 5.2, 5.1 and 5, Opus 5.5 and 5, Sonnet 5.5, and Haiku 5.5, the models Anthropic says "might" refuse them) — prompts that tell the model to write out, transcribe, or explain its internal reasoning in the response, usually standing in for a thinking mode. On these models such a request "might" draw a refusal as reasoning extraction; when it does, the request fails rather than degrades, and Anthropic says to "change the prompt rather than retry the request". This includes chain-of-thought scaffolds that ask for the reasoning inside tags such as `<thinking>` in the response, a reasoning or trace field in JSON output or a tool input, and examples or earlier turns that show reasoning in tags. Flag in any prompt role; the fix is to delete the instruction and read the runtime's summarized thinking instead. On the other served models (Opus 4.8, Sonnet 5, the 4.x models) it is not this pattern: with thinking off, Anthropic offers "Manual chain-of-thought (CoT) prompting as a fallback", with the final answer in `<answer>` tags. Not this pattern on any model: a request for a short explanation of the answer or a summary of the actions taken — the vendor names these as the allowed replacement, so don't flag them.
 
 ### Token-efficiency notes
 

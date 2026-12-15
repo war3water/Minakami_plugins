@@ -2,13 +2,14 @@
 
 Read by `check-sources` when it compares Google's pages. Each page section states what is distilled now, at which scope, and what is excluded; it is rewritten, never appended to, when the page changes (see "Keeping the registry bounded" in `SOURCES.md`).
 
-## Known matches at last discovery (2026-11-17)
+## Known matches at last discovery (2026-12-12)
 
-Under `https://aistudio.google.com/docs/`: `prompting-strategies`. Skipped by the rule: `lyria-prompt-guide`, `latest-model`, the image and video prompt sections, and the "What's new" release notes (Gemini 3.6, 3.7, 3.8 and Gemini 4 Argon, Carbon, Hydrogen).
+Under `https://aistudio.google.com/docs/`: `prompting-strategies`, `agent-setup-prompt`. Under `https://aistudio.google.com/learn/`, linked from the "What's new" pages and not in llms.txt: `gemini-4-carbon-developer-guide`, `gemini-4-argon-developer-guide`. Skipped by the rule: `lyria-prompt-guide`, `genie-prompting` (world generation), `latest-model`, the image and video prompt sections, `learn/gemini-3-8-flash-tts-developer-guide` (speech), and the "What's new" release notes (Gemini 3.5, 3.6, 3.7, 3.8 and Gemini 4 Argon, Carbon, Hydrogen, Neon).
 
 ## Seen, not registered
 
-- Gemini 4 Argon, Carbon, and Hydrogen have model pages and "What's new" release notes but no prompting guide. Hydrogen's migration checklist says to declare tools natively rather than prompt for raw-text JSON tool calls, which is API guidance, not prompt guidance.
+- `agent-setup-prompt`: a prompt to paste into a coding agent so it sets up the Gemini SDK; setup, not prompt guidance.
+- Gemini 4 Hydrogen and Neon have model pages and "What's new" release notes but no developer guide (their `/learn/` URLs return "Page not found"). Hydrogen's migration checklist says to declare tools natively rather than prompt for raw-text JSON tool calls, which is API guidance, not prompt guidance.
 
 ## Gemini prompt design strategies
 
@@ -25,3 +26,18 @@ The provider-wide page; its general sections apply to all Gemini models. Archive
   - Gemini 3 › Core prompting principles; Gemini 3 Flash strategies; Enhancing reasoning and planning; Structured prompting examples; Example template combining best practices
   - Agentic workflows › Reasoning and strategy; Execution and reliability; Interaction and output; System instruction template
   - Next steps
+
+## Gemini 4 Carbon: Developer Guide; Gemini 4 Argon: Developer Guide
+
+Two model pages with the same structure and the same five tips. They render in the browser only (see the fetch notes). From 2026-12-15 Argon requests route to Carbon.
+
+- **Distilled (scoped, Gemini 4 Carbon and Argon):** §Long autonomous runs (clarifying questions and a tools check before the run, then run to completion, pausing before irreversible steps; tip 1); §Frontend and visual style (one or two concrete references or a short DESIGN.md; tip 3). Scoped rather than all-Gemini: the two pages make two current pages only until 2026-12-15, when Argon routes to Carbon. Tip 2 (a concrete pass/fail check to iterate against) corroborates `agentic.md` "Completion criteria and evidence-backed status"; no entry.
+- **Excluded:** `thinking_level`, the 1M token limit and long decodes, migration, managed agents, the frontend-design skill, model pairing for orchestration (tip 4, harness), the end-of-run reflection habit (tip 5, workflow), pricing.
+- **Outline (H2 › H3), Carbon; Argon's differs only in the model name and in tips 3 and 4 ("Use multimodal references"; "Use Argon as an orchestrator"):**
+  - Gemini 4 Carbon model overview (H3 under the title)
+  - Choosing between Gemini 4 Carbon and Gemini 4 Argon
+  - What Gemini 4 Carbon unlocks across developer workflows
+  - What's new in the API › Controlling reasoning depth with thinking_level; Unified 1M input-output token limit and long decodes; Migrating from previous models
+  - Use Gemini 4 Carbon in managed agents
+  - 5 practical tips for building with Gemini 4 Carbon › 1. Align on intent before long runs; 2. Give the model a way to verify its work; 3. Use multimodal references and our frontend-design skill; 4. Use Carbon as an orchestrator and in multi-agent teams; 5. Have Carbon reflect on past work
+  - Getting started

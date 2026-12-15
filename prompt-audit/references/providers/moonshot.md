@@ -10,9 +10,9 @@ Status is the vendor's, checked on 2026-11-21; "newest" marks the newest model o
 
 | Model | Id | Series | Model file | Status |
 |---|---|---|---|---|
-| Kimi K3.1 Pro | `kimi-k3.1-pro` | K3 | `providers/moonshot/kimi-k3-1-pro.md` | Active, newest |
-| Kimi K3.1 Pro high-speed | `kimi-k3.1-pro-highspeed` | K3 | `providers/moonshot/kimi-k3-1-pro-high-speed.md` | Active |
-| Kimi K3 | `kimi-k3` | K3 | `providers/moonshot/kimi-k3.md` | Active |
+| Kimi K3.1 Pro | `kimi-k3.1-pro` | K3 | none: its guide's advice is in `agentic.md` | Active, newest |
+| Kimi K3.1 Pro high-speed | `kimi-k3.1-pro-highspeed` | K3 | none: its guide's advice is in `agentic.md` | Active |
+| Kimi K3 | `kimi-k3` | K3 | none: its guide's advice is in `agentic.md` | Active |
 
 Served, but with no model-specific guidance, so this file is their whole basis: Kimi K2.7 Code and K2.7 Code high-speed, and Kimi K2.6 (deprecated, retirement expected late December 2026); the older K2 preview and thinking ids (deprecated, no date). Retired: Kimi K2.5 and the `moonshot-v1` family.
 

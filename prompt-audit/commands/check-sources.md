@@ -35,7 +35,7 @@ Fetch hygiene, for every fetch in this run:
 
 ## Step 3 — Discover: each provider's current models, then its pages
 
-Start from the models, so none is missed. For each provider:
+Start from the models, so none is missed. For each provider (`research` rows have no models and no index; they are checked in Step 4 only):
 
 1. Fetch its model list and deprecation page. Build the **current models**: every model the vendor serves, with its id and status (active, deprecated with its retirement date, retired).
 2. Compare them with the provider file's Models table and its line of served models without a page:
@@ -64,8 +64,9 @@ For each row in the registered-pages table:
 1. Fetch the canonical URL, markdown variant preferred. Classify the fetch: `ok`, `moved` (redirect followed), `retired` (404), or `could not verify` (any other failure).
 2. For an `ok` or `moved` page with status `distilled`, compare on two levels:
    - **Outline** — the page's current headings against the snapshot. Headings added, removed, or renamed are the first signal of changed guidance; reordering alone is not.
-   - **Content** — the page's current guidance against the coverage note. Look for new patterns or anti-patterns, changed recommendations, and advice the vendor now deprecates. Ignore wording edits that leave the advice intact. The fetch notes in `SOURCES.md` describe how to compare against an archived copy; when no copy can be compared, say the content was read against the note only.
+   - **Content** — the page's current guidance against the coverage note and its `Pending:` line, if any; a change the Pending line already names is still open, not new. Look for new patterns or anti-patterns, changed recommendations, and advice the vendor now deprecates. Ignore wording edits that leave the advice intact. The fetch notes in `SOURCES.md` describe how to compare against an archived copy; when no copy can be compared, say the content was read against the note only.
    Classify the row `unchanged` when both levels agree with the registry, otherwise `CHANGED` with one clause per change.
+   For a `research` row, fetch the paper's abstract page: a newer version, a withdrawal, or a published version that changes the finding the coverage note quotes is `CHANGED`; otherwise `unchanged`.
 3. For a page with status `found`, report it as `pending distillation` with its headings; do not re-derive a coverage note. If its outline differs from what its section recorded when it was found, say what appeared.
 4. Apply the scope test to everything you flag as new. For each candidate claim, name its scope — the models it applies to, all of the provider's models, or universal — and the reference file and section it belongs in; say whether it joins an existing entry's scope, splits one, or is new. A model page from a new model is a candidate for the Models table. Name what is excluded as API, harness, or runtime settings. Naming the excluded ones is what stops the next run from re-raising them.
 
@@ -81,7 +82,7 @@ Print, as real markdown so the tables render in both runtimes, in this order:
 6. **Registry patch** — the exact file changes this run implies, one fenced `markdown` block per file, each headed by the file's path and saying whether it replaces named lines or is a new file:
    - `references/providers/<provider>.md` and `sources/<provider>-entries.md`, for each provider whose models changed: the Models tables and the line of served models without a page as they stand now, retired models removed from every *Applies to*. The model files are not patched by hand: Step 6 rebuilds them.
    - `SOURCES.md`: a new row for each page found (status `found`), a corrected URL for each moved page, and the last-reviewed date set to this run's date for every row whose page was fetched and compared (a row that could not be compared keeps its date).
-   - `sources/<provider>.md`, for each provider with changes: the known-matches list as it stands now; for each page found, a new section with its outline and `Candidates:` in place of `Distilled:`; for each CHANGED page, its outline rewritten in full. Coverage notes say what is true now, so the patch never appends a dated note.
+   - `sources/<provider>.md`, for each provider with changes: the known-matches list as it stands now; for each page found, a new section with its outline and `Candidates:` in place of `Distilled:`; for each CHANGED page, its outline rewritten in full and a `Pending:` line naming the changes not yet distilled, which replaces any earlier one. Coverage notes say what is true now, so the patch never appends a dated note.
    - `sources/history/<date>.md`, a new file: this report, from the title line through the recommendation. When a page is retired, or no longer listed and nothing distilled rests on it alone, its row and section move into this file instead of staying in the registry.
 
    Nothing in these blocks is written until the maintainer says yes in Step 6.
@@ -100,6 +101,6 @@ On a no, change nothing.
 
 **Preferences reminder.** When this run found new, retired, or re-statused models, read `~/.prompt-audit/preferences.md` (the user's home directory) if it exists. Say what its rule now does to those models. For example, under `newest-per-series` a model that is no longer the newest of its series stops getting its own advice. Then ask whether to keep the preferences as they are or update them, and write the file only on a yes. Without a preferences file, say once that every served model's advice applies by default, and that a rule can be set in that file (see the README).
 
-If a refresh is warranted, restate the release process in one line: apply the registry patch → distill into `references/providers/` at the scope the test gives → bump the plugin version → run the eval sweep (a reference change should move at least one finding's basis tag or severity, and regress nothing) → in the same release rewrite the distilled pages' coverage notes and outlines in their provider files and set their status and last-reviewed date.
+If a refresh is warranted, restate the release process in one line: apply the registry patch → distill into `references/providers/` at the scope the test gives → bump the plugin version → run the eval sweep (a reference change should move at least one finding's basis tag or severity, and regress nothing) → in the same release rewrite the distilled pages' coverage notes and outlines in their provider files, remove their `Pending:` lines, and set their status and last-reviewed date.
 
 Then stop: nothing beyond the report and, on a yes, the patch.

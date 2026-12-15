@@ -2,17 +2,18 @@
 
 Cite as `[ref: providers/openai.md §<section>]`. Universal patterns are in `general.md`; universal guidance for tool-using agents is in `agentic.md`.
 
-**How to read this file.** The sections under "All OpenAI models" apply to every OpenAI model unless an entry names an exception. When the user named a model in the table below, also read its model file and apply it; it holds that model's own advice and nothing about other models. When the user named only "GPT" or "Codex", or a model the table doesn't list, this file is the whole provider-specific basis.
+**How to read this file.** "All OpenAI models" applies to every OpenAI model unless an entry names an exception; a listed model's file adds that model's own advice. For "GPT" or "Codex" alone, or a model the table doesn't list, this file is the whole provider-specific basis.
 
 Weight D1, D5, and D6 up for these models: explicit goals and defaults are load-bearing, contradictions degrade output disproportionately, and format specs are honored literally.
 
 ## Models
 
-OpenAI publishes prompting guidance per generation; one page covers several series (Astra, Sol, Terra, Luna), so models of one generation share a model file. Status is the vendor's, checked on 2026-11-21; "newest" marks the newest model of its series. A model the vendor has shut down is not listed.
+OpenAI publishes prompting guidance per generation; one page covers several series (Astra, Sol, Terra, Luna), so models of one generation share a model file. Status is the vendor's, checked on 2026-12-12; "newest" marks the newest model of its series. A model the vendor has shut down is not listed.
 
 | Model | Id | Series | Model file | Status |
 |---|---|---|---|---|
-| GPT-6.2 Astra | `gpt-6.2-astra` | Astra | `providers/openai/gpt-6-2-astra.md` | Active, newest |
+| GPT-6.3 Astra | `gpt-6.3-astra` | Astra | `providers/openai/gpt-6-3-astra.md` | Active, newest |
+| GPT-6.2 Astra | `gpt-6.2-astra` | Astra | `providers/openai/gpt-6-2-astra.md` | Active |
 | GPT-6.2 Sol | `gpt-6.2-sol` | Sol | `providers/openai/gpt-6-2-sol.md` | Active, newest |
 | GPT-6.1 Sol | `gpt-6.1-sol` | Sol | `providers/openai/gpt-6-1-sol.md` | Active |
 | GPT-6.1 Terra | `gpt-6.1-terra` | Terra | `providers/openai/gpt-6-1-terra.md` | Active, newest |
@@ -20,7 +21,7 @@ OpenAI publishes prompting guidance per generation; one page covers several seri
 | GPT-6 Sol | `gpt-6-sol` | Sol | `providers/openai/gpt-6-sol.md` | Active |
 | GPT-6 Luna | `gpt-6-luna` | Luna | `providers/openai/gpt-6-luna.md` | Active, newest |
 
-GPT-5.x and GPT-5.x Codex models have no current per-model page; this file is their whole basis. Several are deprecated, with shutdowns between 2026-12-11 and 2027-04-01.
+Served with no current per-model page, so this file is their whole basis: GPT-6 Cyber; GPT-5.6 Sol, Terra, Luna and Cyber; GPT-5.5 and GPT-5.5 Pro; GPT-5.4, GPT-5.4 mini and GPT-5.4 Pro; GPT-5.2 and GPT-5.2 Pro; Chat Latest; gpt-oss-120b and gpt-oss-20b; GPT-Rosalind (approved organizations). Deprecated: GPT-5.4 nano, GPT-5.3 Codex and GPT-5.1 (shutdown 2027-04-01), GPT-5.5 Cyber Preview (2027-02-01), GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini (2027-01-14); GPT-5, GPT-5 mini, GPT-5 nano, GPT-5 pro, o3 and o3-pro were due to shut down on 2026-12-11.
 
 ## All OpenAI models
 

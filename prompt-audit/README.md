@@ -19,11 +19,11 @@ Audit one prompt's effectiveness for a specific target coding model. You supply 
 
 Model knowledge lives in `references/`:
 
-- `general.md` is universal, generalized from every vendor's official prompting pages. `agentic.md` holds universal guidance for tool-using agents and is read only when the prompt drives one.
+- `general.md` is universal, generalized from every vendor's official prompting pages, plus a short section of published research findings, each cited with the models the study tested. `agentic.md` holds universal guidance for tool-using agents and is read only when the prompt drives one.
 - `providers/<provider>.md` (Anthropic, OpenAI, Google, and the other publishers listed in the runbook) holds the guidance for all of that provider's models. It opens with a Models table: each model's id, series, model file, and vendor status.
 - `providers/<provider>/<model>.md` holds the advice for one model and nothing about other models. It is read only when you name that model, so an audit for Opus 5 never sees Fable 5's opposite advice. These files are built: each entry is written once in `sources/<provider>-entries.md`, and `scripts/build-model-files.py` (repo root, run by `scripts/sync-manifests.sh`) copies it into the file of every model it names. Edit the source, never a built file.
 
-The audit uses the most specific guidance that exists: the named model's file, then the provider file, then the universal files. Naming only the provider ("Claude"), or a model the table doesn't list, gets the provider file, and the report says why. A provider is the company that publishes the model, not the host or the tool that runs it. The runbook lists each provider file with the brand names and id prefixes it covers, so "Kimi" or `deepseek-*` finds its file. A publisher with no official prompting guide gets the universal files, and the report says so. Every model-specific claim in the report carries a basis tag: `[ref: <file> §<section>]`, `[general]`, `[user-stated]`, or `[hypothesis]`.
+The audit uses the most specific guidance that exists: the named model's file, then the provider file, then the universal files. Naming only the provider ("Claude"), or a model the table doesn't list, gets the provider file, and the report says why. A provider is the company that publishes the model, not the host or the tool that runs it. The runbook lists each provider file with the brand names and id prefixes it covers, so "Kimi" or `deepseek-*` finds its file. A publisher with no official prompting guide gets the universal files, and the report says so. Every model-specific claim in the report carries a basis tag: `[ref: <file> §<section>]`, `[general]`, `[research]`, `[user-stated]`, or `[hypothesis]`. A `[research]` claim was measured on the study's models, not yours, so on its own it never makes a finding more than Minor.
 
 **Which models keep their own advice.** Every model the vendor still serves, until the vendor retires it; a retired model is removed at the next release, always. To narrow this, create `~/.prompt-audit/preferences.md` in your home directory. Releases never change it:
 
@@ -69,7 +69,7 @@ $prompt-audit  → check-sources  # Codex CLI
 
 Then paste the prompt or give its file path. The audit runs in this order:
 
-1. **Acquire** — one prompt per run; mixed files get their prompt region confirmed with you, never guessed.
+1. **Acquire** — one prompt per run; mixed files get their prompt region confirmed with you, never guessed. A prompt that loads other files at run time (a skill's reference files, `@` imports) is audited with them; when you ask for one part of a file, the rest is read only to check that part against it.
 2. **Contract** — target model (provider, and the series or model when known), prompt role, goal and success criteria, usage context, known pain, and the rules you declare deliberate. Anything already in your request is taken as stated; only what the audit had to infer comes back for confirmation. If you can't state the goal, the audit works it out with you first.
 3. **Analyze** — the eight dimensions, with the reference files for your target read before the analysis starts. Intent questions that would change a severity or a fix come back to you, batched.
 4. **Report** — verdict, what works (quoted), dimensions checked with no findings, a findings table (evidence @ line, mechanism, fix) with detail paragraphs only where a row can't carry it, the order to apply fixes in, and anything not assessed.

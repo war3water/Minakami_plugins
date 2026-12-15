@@ -2,7 +2,7 @@
 
 Read by `check-sources` when it compares Meta's pages. Each page section states what is distilled now, at which scope, and what is excluded; it is rewritten, never appended to, when the page changes (see "Keeping the registry bounded" in `SOURCES.md`). "Scoped" means an entry in `sources/meta-entries.md`, named by its section; Meta has no all-models guidance.
 
-## Known matches at last discovery (2026-11-21)
+## Known matches at last discovery (2026-12-12)
 
 From `https://dev.meta.ai/llms.txt`: `docs/muse-spark-open/prompting.md`, `docs/muse-glimmer/prompting.md`, `docs/models.md`, `docs/media-understanding.md`, `docs/computer-use.md`. Llama 4 from Meta's GitHub `meta-llama/llama-models` (`models/llama4/MODEL_CARD.md`).
 
@@ -26,9 +26,9 @@ From `https://dev.meta.ai/llms.txt`: `docs/muse-spark-open/prompting.md`, `docs/
 
 ## Image, video, and audio understanding; Build a computer-use agent
 
-- **Distilled (scoped):** Muse Spark, §Images and computer use (one output shape, coordinate fields, point then count, a minimal system prompt); Muse Wonder, the strict computer-use system prompt.
+- **Distilled (scoped):** Muse Spark, §Images and computer use (one output shape, coordinate fields, point then count, a minimal system prompt); the strict computer-use system prompt and, for computer control through your own function or MCP tool, the 0–1000 grid in both the tool definition and the prompt, for Muse Wonder, Muse Spark and Muse Ember (the page says Spark and Ember "can run the same workflows"). The sample prompt's "Follow the coordinate convention that your computer tool defines" is consistent with the grid entry; no line of its own.
 - **Excluded:** image message structure, the computer tool setup, driver code.
-- **Outline:** Images › Localize objects with perception grounding (Coordinate system; Prompt for structured coordinates; Some grounding modes: point, box, and count; Render annotation overlays). Computer use › How the observe-act loop works; Enable the computer tool; Provide a driver; Read and execute actions; Return a screenshot; Handle safety checks; Run the loop; Manage conversation state; Handle done and incomplete; Set a strict system prompt; Code execution as an alternative; Next steps
+- **Outline:** Images › Localize objects with perception grounding (Coordinate system; Prompt for structured coordinates; Some grounding modes: point, box, and count; Render annotation overlays). Computer use › How the observe-act loop works; Enable the computer tool; Provide a driver (Choosing a driver); Read and execute actions (Map coordinates to the screen); Return a screenshot; Handle safety checks; Run the loop; Manage conversation state; Handle done and incomplete; Set a strict system prompt; Code execution as an alternative; Next steps
 
 ## Llama 4 model card (GitHub)
 
