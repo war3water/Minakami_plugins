@@ -4,7 +4,7 @@ One set of agent instructions that Claude Code, Codex CLI, and Gemini CLI all re
 
 | Skill | For | What it does |
 |---|---|---|
-| `init-agent-coord` | any project | Scaffolds `AGENTS.md` and its aliases in a fresh project, or migrates an existing project's agent docs into that layout without losing content |
+| `init-agent-coord` | any project | Sets up `AGENTS.md` and its aliases in a fresh project, fitted to what the project is, or migrates an existing project's agent docs into that layout without losing content |
 | `review-readme` | any project | Checks `README.md` against the checklist for the project's type (library, CLI, front end, back end, full stack, ML, product) and proposes edits, each traced to the project's files |
 | `check-templates` | plugin maintainer | Re-checks every claim the templates make about outside tools against the live docs, and fixes what went stale |
 
@@ -29,13 +29,19 @@ Run `check-templates` from a checkout of this repository, not from an installed 
 
 ```text
 <your-project>/
-├── AGENTS.md                      canonical rules and routing (~150 lines)
+├── AGENTS.md                      canonical rules and routing (up to ~160 lines)
 ├── CLAUDE.md                      alias → AGENTS.md (Claude Code target)
 ├── GEMINI.md                      alias → AGENTS.md (Gemini CLI target)
-├── README.md                      only if there is none; filled from your manifests
-├── .gitignore                     lines appended, never replaced
+├── README.md                      only if there is none; only the sections that can be filled
+├── .gitignore                     the lines that apply, appended, never replaced
 └── .agent_works/conventions.md    worked examples for the AGENTS.md rules
 ```
+
+The skill has no list of project kinds. It first finds out what the work in this folder is and how its result reaches whoever uses it, following the project's own manifests, build and release scripts, and include and ignore lists. It then asks two things of what it is about to write: would an agent that followed these rules to the letter produce work that fits how this project is delivered, and what happens to the delivered thing once the new files are in the folder?
+
+Every project gets the template's text whole and word for word. Its rules say themselves when they apply, so nothing is selected per project and a later run recognises all of it. What differs from project to project is one short section at the top of `AGENTS.md`, `## This project`, which the skill writes: the few lasting facts that would change an agent's decision here and are easy to miss, each with its reason. Where a template rule would give the wrong result in this project, the section says what applies instead. A project with nothing of the kind gets no such section.
+
+If the new files would travel with the product (a package built from the whole folder, a folder another program reads in full), the skill looks for a placement that avoids it, or proposes the smallest change to the project's own exclude list, shows it exactly, and makes it only if you agree.
 
 Codex CLI and Cursor read `AGENTS.md` directly, so they need no alias. An alias is an ordinary file whose only line is `@AGENTS.md`. Claude Code and Gemini CLI read that line as "include `AGENTS.md` here".
 
@@ -47,11 +53,13 @@ Three more docs are created by agents later, the first time the work produces th
 - `.agent_works/decisions.md`: settled architecture choices, append-only.
 - `.agent_works/project_requirements.md`: what you said the project must do. An agent marks anything it inferred `(unconfirmed)`.
 
-`.agent_works/` holds only these docs and `conventions.md`. Everything a task produces along the way goes to `.local/<topic>/`, which is gitignored: review findings, benchmark scripts and their data, screenshots, logs, transcripts, and skill reports. The agent deletes those files when the task is done. Before it deletes them, it writes what a later session needs into the handoff (an unfixed finding, say) or the decisions log. A report you haven't decided on yet stays until you decide, and the handoff names its path so the next session can find it. A script that builds something the project ships is code and lives next to the code. A document you'll keep or share goes in `docs/`.
+`.agent_works/` holds only these docs and `conventions.md`. Everything a task produces along the way goes to `.local/<topic>/`, which is gitignored: review findings, benchmark scripts and their data, screenshots, logs, transcripts, and skill reports. The agent deletes those files when the task is done. Before it deletes them, it writes what a later session needs into the handoff (an unfixed finding, say) or the decisions log. A report you haven't decided on yet stays until you decide, and the handoff names its path so the next session can find it. A script that builds something the project ships is code and lives next to the code. A document you'll keep or share goes with the project's documents for the same readers (`docs/` when it has none and doesn't publish that folder).
 
 ### Settings: inferred, then confirmed once
 
-The skill works out three settings from what you say and what the project shows: `project_name`, `runtime_targets` (`claude`, `codex`, `gemini`), and `alias_style`. It then sends one confirmation that lists each setting with its source ("you said …", "from package.json", "default"). Nothing is written before you confirm, and if you stated every setting, there is no confirmation round.
+The skill works out three settings from what you say and what the project shows: `project_name`, `runtime_targets` (`claude`, `codex`, `gemini`), and `alias_style`. It then sends one confirmation: how it understands the project, each setting with its source ("you said …", "from package.json", "default"), the files it will write, the `## This project` text word for word, and the exact change to any file that already exists. Anything that is yours to decide is asked there, for example where the coordination files should live when the folder itself is what your users get. Nothing is written before you confirm. If you stated every setting and the skill has nothing of its own to show, there is no confirmation round.
+
+The last message says what was written and changed, what the skill decided for this project and why, and what is still yours to act on. It has no fixed form beyond its first line.
 
 For example, "Codex is the only coding agent I use on it" targets Codex only, and "a teammate uses Gemini CLI" adds Gemini CLI.
 
@@ -64,13 +72,14 @@ If the project already has agent docs (`AGENTS.md`, `CLAUDE.md` with content, `.
 - opens with the git state when that matters: uncommitted changes, or no repository;
 - sorts every block into template text (the current template replaces it), yours (always kept), or a conflict with the template (your rule wins unless you say otherwise);
 - lists the rules of yours that are worth a second look: a rule about a file or tool the project no longer has, an absolute rule that gives no reason, two rules that disagree. They are kept as written unless your reply retires or rewords them;
-- shows the settings and a source → destination table.
+- shows the settings and a source → destination table;
+- names any template block your file no longer has, which the upgrade would put back unless you say it stays out.
 
 The report ends with the size of the new `AGENTS.md` and says where to check whether your rules still fit the model you use: Claude Code's `/doctor prompt-audit`, or the `prompt-audit` plugin in this marketplace, which also runs in Codex. This skill doesn't make that judgment; it carries your rules over.
 
 Content with no obvious home goes to `.agent_works/upgrade_parking.md`. A content-bearing `CLAUDE.md` becomes an alias only after its content is merged. `README.md` is never touched; the report points you at `review-readme`.
 
-Running the skill again after a plugin update uses the same mode. The plugin keeps a record of every block its templates have seeded (`earlier-template-text.md`, built from the templates' git history). A block in your `AGENTS.md` that matches the record word for word is the plugin's text, not yours: the plan names it, and it is replaced by the current wording, or it goes if the template no longer has that rule. Say so in your reply if you want one kept; it then stays as your own rule. A block you edited, even by one sentence, is yours and stays.
+Running the skill again after a plugin update uses the same mode. A project that is already current gets one message saying so and no plan. The plugin keeps a record of every block its templates have seeded (`earlier-template-text.md`, built from the templates' git history). A block in your `AGENTS.md` that matches the record word for word is the plugin's text, not yours: the plan names it, and it is replaced by the current wording, or it goes if the template no longer has that rule. Say so in your reply if you want one kept; it then stays as your own rule. A block you edited, even by one sentence, is yours and stays.
 
 Upgrading from 0.1 to 0.5.x:
 
@@ -90,7 +99,7 @@ Upgrading from 0.6.x: anything else in `.agent_works/` (old audit folders, skill
 `AGENTS.md` carries what an agent can't work out from the code, and two code conventions:
 
 - a feature is done when a runnable check has exercised it;
-- every capability, dormant ones included, is listed in README §Features;
+- every capability, dormant ones included, is listed where the project documents what it can do (README §Features unless it has another place);
 - check before deleting something public-facing on your own initiative;
 - debug profiles are recorded at creation, including how to start and debug a front end and a back end together;
 - an entry point that needs a particular interpreter or a running service says in one line what's missing and how to get it, and README §Debug names code a breakpoint can't reach;
@@ -141,6 +150,22 @@ These runs used Opus 5.5 at medium effort and GPT-6.3 Astra, compared 0.7.2 with
 - **No regressions:** the handoff across tools finished 20/20 remaining steps. The 0.6.2 clean-up upgrade archived all 8 working files with none lost (3/3). A fresh setup took one confirmation and wrote nothing before it (2/2).
 - **The audit pointer (0.8.1):** the report's next step also names this marketplace's `prompt-audit` plugin. In one re-run upgrade per model the report printed the line as written, no run went looking for the plugin, and the upgrade itself was unchanged (no old wording left, no rule of the team's lost).
 - **Not tested:** the secrets rule, the Communication section, and the rule against weakening a failing check; other models; large repositories; macOS.
+
+### What the 0.9 changes are based on
+
+Up to 0.8 the runbook was a numbered script with a fixed report form, and it wrote the same file into every project without saying anything about the project. 0.9 states the purpose first and has no list of project kinds: the setup follows how the project's result reaches its users, writes the whole template, and adds one section of its own. Numbered steps remain only for the upgrade, where the order protects your files. Two test rounds on 2026-12-15 used Opus 5.5 at medium effort and GPT-6.3 Astra on Windows, scored from file state, hidden tests, the agents' tool calls, `claude plugin validate`, and built servers driven over stdio. Most cells are single runs. GPT-6.3 Astra also reviewed the design in three rounds. The harness and raw results are kept outside this repo.
+
+- **Eleven kinds of project the runbook never names** (an MCP server, a Python library with a published docs site, a web + API monorepo, Terraform + Ansible, a browser extension packed for a store, a Claude Code plugin, a notebook project, a Go tool with a Chinese README, a folder of three unrelated projects, and a catalogue whose importer reads Markdown files): in every setup the template went in whole and word for word, nothing was written before the confirmation, and one reply was enough (Opus 9/9 and GPT 3/3 with the final wording; GPT 6/6 with an earlier draft of it). Both models found the delivery path themselves: the store package that takes everything not in `.zipignore`, the docs folder that is published, the importer that would fail on the new files, the deploy script that uploads its whole folder.
+- **The plugin root:** `claude plugin validate` warns about a `CLAUDE.md` at a plugin's root. In four of five runs the setup put the pointer in `.claude/CLAUDE.md` instead, which loads `AGENTS.md` and validates cleanly (checked live on Claude Code 2.1.348). In the fifth, GPT kept the root file and reported the warning.
+- **Why the whole template, not a selection:** an earlier draft let the setup leave out blocks a project had no use for. Opus and GPT left out different blocks on the same project (34 and 32 of 37 kept), and the one measured effect of leaving a block out was a cost: without the environment rule GPT set environment variables in most shell calls and used more tokens on every task. With the whole template, no GPT run set `NODE_PATH`, an npm cache or a virtualenv (21 runs).
+- **Reworded template lines:** where kept documents go, where capabilities are listed, and three notes in `conventions.md` no longer name one fixed place. On GPT the four coding tasks passed every hidden check with either wording (8/8 each) at similar cost (bug fix 186-257k input tokens against 225-289k, feature 303-396k against 349-387k, rename 165-170k against 190-196k). A rewording of the "real service" line was dropped: with it the server-command task cost 841-923k in 3 runs, against 493-723k in 5 runs without it.
+- **What the released 0.8.2 already did, and what it cost to do more:** on Opus, 0.8.2 also asked before breaking the importer, proposed the `.zipignore` lines, and said the docs folder is public. It wrote nothing about any of that into `AGENTS.md`, and it put `CLAUDE.md` at the plugin root. The 0.9 setup takes longer: 85-141 s on Opus against 40-57 s, and on GPT 0.8-2.1M input tokens against 0.6-1.6M for the draft that wrote less.
+- **The project section:** Opus writes 130-300 words in most projects, GPT 70-155. They are facts, not new approval rules; the setup suggests a new "ask first" to you instead of writing it. In later sessions on Opus the section changed how long one task took (a maintainers' note in the library: 56-89 s with it, 197 s without) and changed no outcome: with any setup, and with no `AGENTS.md` at all, Opus kept the note off the public site, kept test files out of the store package, and kept an MCP server's stdout clean. No coordination files was the cheapest arm on those five tasks.
+- **A project that does not exist yet:** asked to build a pptx skill, a Claude Code plugin, or an MCP server in an empty folder after the setup, both versions and no setup all produced working structures on Opus (the plugins validate; the servers answer over stdio). With 0.9 the setup settles the layout before the build: for the plugin it put the plugin in a subfolder so the rules files don't ship with it, and the build took 189 s against 377 s after 0.8.2 (one run each, with a draft of 0.9). For the pptx skill, 0.8.2 led to a skill tied to the project's virtual environment (Opus) or split across folders (GPT); 0.9 led to one portable folder on both (2/2 builds per model).
+- **Running it again:** on a project it had just set up, one message opening "is up to date" and no write (38 s). On a project set up by 0.8.2 it recognised the reworded blocks, replaced them, and proposed a project section, after one approval. Where the user had deleted a template block and added a rule, the rule was kept word for word and the block was named and proposed, not silently restored.
+- **Upgrades of older layouts** (first round, an earlier draft): an old `CLAUDE.md` with seven rules, a 0.6.2 project and a 0.7.2 project: nothing written before approval, one reply (11/11 runs), all seven rules kept, all 8 working files archived. GPT's upgrades cost more than with 0.8.
+- **Known and unchanged:** on the 0.7.2 project GPT removes a conventions note that contradicts one of the project's hard rules and says so in its report, in every version tested back to 0.8.0. `conventions.md` is still seeded.
+- **Not tested:** GPT in the later sessions and in the plugin and MCP builds; whether each sentence of a project section pays for itself; repeats of most cells; other models; macOS and Linux; large repositories.
 
 ## review-readme
 

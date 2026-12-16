@@ -93,4 +93,11 @@ for c in python3 python; do "$c" -c "" 2>/dev/null && { py=$c; break; }; done  #
 "$py" scripts/build-earlier-template-text.py >/dev/null
 "$py" scripts/build-earlier-template-text.py --check
 
+# 6. The text agent-coord-bootstrap seeds into projects must not point at one machine: a drive letter, a home
+#    directory, or a user-profile variable in a path. (The runbook no longer scans for this on every run.)
+if grep -nE '(^|[^A-Za-z])[A-Za-z]:[\\/]|/Users/|/home/|%USERPROFILE%|\$HOME' agent-coord-bootstrap/skills/init-agent-coord/templates/*; then
+  echo "agent-coord-bootstrap templates: machine-bound path found (lines above)" >&2
+  exit 1
+fi
+
 echo "Manifest pairs are in sync; the installers list ${#PLUGINS[@]} plugins and ${#SKILLS[@]} skills; prompt-audit model files and agent-coord-bootstrap's earlier template text are current."

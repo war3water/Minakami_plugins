@@ -3,6 +3,10 @@
 > Canonical agent-routing doc. Alias files (`CLAUDE.md`, `GEMINI.md`, …)
 > resolve here. Edit this file; the aliases follow.
 
+## This project
+
+{{project_notes}}
+
 ## 1. Hard Rules
 
 1. **Secrets stay out of the repo.** Never add `.env`, `credentials.json`,
@@ -51,8 +55,8 @@
 | What the user says the project must do | `.agent_works/project_requirements.md` (purpose, scope in/out, success criteria — only what the user said; mark anything you inferred `(unconfirmed)`). The request for the task at hand is not one: what is left of it at the end goes to the handoff |
 | Rule elaboration, examples, debug notes | `.agent_works/conventions.md` |
 | Working files of a task, skill, or tool run (review findings, reports, ledgers, screenshots, transcripts, run outputs, throwaway scripts) | `.local/<topic>/`, deleted when the task is done (§3). A skill that says where its files go, or that it writes none, is followed |
-| A script or source that produces something the project ships | next to the code it serves (e.g. `scripts/`), like any other code |
-| A document the user will keep or share (a design write-up, a guide) | `docs/`, unless they name a path |
+| A script or source that produces something the project ships | next to the code it serves, like any other code |
+| A document the user will keep or share (a design write-up, a guide) | with the project's documents for the same readers. Where there are none: `docs/`, or another folder if the project publishes `docs/` to someone else. A path the user names wins |
 | Onboarding, features, verify and debug commands | `README.md` |
 
 **Source-of-truth priority** (top wins on conflict): `AGENTS.md` →
@@ -104,9 +108,10 @@ audiences, no overlap.
   only to convince yourself is a working file (§3). An existing check
   that fails and looks wrong is reported, not weakened, skipped, or
   deleted.
-- **Every real capability is listed in README §Features** — dormant ones
-  included, with how to enable them. An undocumented capability reads as
-  dead code to a later maintainer.
+- **Every real capability is listed where the project documents what
+  it can do** (README §Features unless it has another place) — dormant
+  ones included, with how to enable them. An undocumented capability
+  reads as dead code to a later maintainer.
 - **Check `decisions.md` before changing settled architecture.** Propose
   a revisit with evidence; do not unilaterally flip.
 - **Debuggability is part of done.** A new entry point gets its debug

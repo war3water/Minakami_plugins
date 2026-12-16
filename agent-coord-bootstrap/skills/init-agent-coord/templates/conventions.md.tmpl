@@ -75,14 +75,16 @@ is the failure mode this pattern exists to prevent.
   become handoff lines and the file goes; a benchmark script and its
   data go once the answer is given; screenshots, logs, and run
   transcripts go once the result is reported. A script that generates
-  an image the app ships is product code (`scripts/`), not a working
-  file.
+  an image the app ships is product code and stays with the code; it
+  is not a working file.
 - `.local/` stays on this machine. If unfinished work that reads a
   working file will continue on another clone, say so and ask whether
-  to commit the file under `docs/`.
-- Local model weights go in the root `models/` folder (gitignored as
-  `/models/`, so a code folder such as `src/models/` is unaffected) with
-  a download script and setup notes in README.
+  to commit the file, and where.
+- Local model weights are downloaded, not committed: they go in a
+  gitignored folder (the root `models/`, ignored as `/models/` so a code
+  folder such as `src/models/` is unaffected, unless the project
+  already tracks files under that name) with a download script and
+  setup notes in README.
 
 ## README vs AGENTS.md
 

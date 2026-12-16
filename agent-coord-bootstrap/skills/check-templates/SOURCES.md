@@ -8,7 +8,7 @@ Paths in the File column are relative to the plugin's `skills/` folder.
 
 | ID | Source | URL | Last verified |
 |---|---|---|---|
-| S-CC-MEMORY | Claude Code: memory (CLAUDE.md, imports, AGENTS.md) | <https://code.claude.com/docs/en/memory> | 2026-12-14 |
+| S-CC-MEMORY | Claude Code: memory (CLAUDE.md, imports, AGENTS.md) | <https://code.claude.com/docs/en/memory> | 2026-12-15 |
 | S-CC-BP | Claude Code: best practices | <https://code.claude.com/docs/en/best-practices> | 2026-12-14 |
 | S-CC-SKILLS | Claude Code: skills | <https://code.claude.com/docs/en/skills> | 2026-12-14 |
 | S-CC-PLUGINS | Claude Code: plugins reference | <https://code.claude.com/docs/en/plugins/manifest-reference> (moved from /docs/en/plugins-reference) | 2026-12-14 |
@@ -49,12 +49,12 @@ Paths in the File column are relative to the plugin's `skills/` folder.
 
 | ID | File | Claim (topic, as the file states it) | Sources |
 |---|---|---|---|
-| C1 | `init-agent-coord/SKILL.md` Step A5; `conventions.md.tmpl` Alias mechanics | Codex CLI and Cursor read `AGENTS.md` directly; no alias file needed | S-CODEX-AGENTS, S-AGENTSMD |
-| C2 | `init-agent-coord/SKILL.md` Steps A3, A5; `conventions.md.tmpl` Alias mechanics | A one-line `@AGENTS.md` file is an import that Claude Code and Gemini CLI resolve (the default alias) | S-CC-MEMORY, S-GEMINI |
-| C3 | `init-agent-coord/SKILL.md` Step A5 | Claude Code reads `CLAUDE.md`, so it gets an alias of `AGENTS.md`. (It reads `AGENTS.md` itself from v2.1.277, but only when no `CLAUDE.md` or `CLAUDE.local.md` is in the folder or above; the alias keeps it loading either way.) | S-CC-MEMORY |
-| C4 | `init-agent-coord/SKILL.md` Step A5; `conventions.md.tmpl` Alias mechanics | Gemini CLI reads `GEMINI.md` (symlink or `@AGENTS.md`) | S-GEMINI |
-| C5 | `init-agent-coord/SKILL.md` Step B2 | Codex scans `.agents/skills/`, not `.agent/skills/` | S-CODEX-SKILLS |
-| C6 | `init-agent-coord/SKILL.md` Step A3 | Claude Code permissions are set in the tool (`/permissions`, a permission mode); it writes `.claude/settings.local.json` itself and keeps that file out of git, so the skill writes no settings | S-CC-PERMS, S-CC-SETTINGS |
+| C1 | `init-agent-coord/SKILL.md` "What to write" and "Write"; `conventions.md.tmpl` Alias mechanics | Codex CLI and Cursor read `AGENTS.md` directly; no alias file needed | S-CODEX-AGENTS, S-AGENTSMD |
+| C2 | `init-agent-coord/SKILL.md` "Settings" and "Write"; `conventions.md.tmpl` Alias mechanics | A one-line `@AGENTS.md` file is an import that Claude Code and Gemini CLI resolve (the default alias) | S-CC-MEMORY, S-GEMINI |
+| C3 | `init-agent-coord/SKILL.md` "What to write" and "Write" | Claude Code reads `CLAUDE.md`, so it gets an alias of `AGENTS.md`. (It reads `AGENTS.md` itself from v2.1.277, but only when no `CLAUDE.md` or `CLAUDE.local.md` is in the folder or above; the alias keeps it loading either way.) | S-CC-MEMORY |
+| C4 | `init-agent-coord/SKILL.md` "What to write" and "Write"; `conventions.md.tmpl` Alias mechanics | Gemini CLI reads `GEMINI.md` (symlink or `@AGENTS.md`) | S-GEMINI |
+| C5 | `init-agent-coord/upgrade.md` step 2 | Codex scans `.agents/skills/`, not `.agent/skills/` | S-CODEX-SKILLS |
+| C6 | `init-agent-coord/SKILL.md` "Settings" | Claude Code permissions are set in the tool (`/permissions`, a permission mode); it writes `.claude/settings.local.json` itself and keeps that file out of git, so the skill writes no settings | S-CC-PERMS, S-CC-SETTINGS |
 | C8 | `init-agent-coord/templates/AGENTS.md.tmpl` §7 | The keep-or-cut test "would removing it cause a mistake?" is this plugin's wording. The page no longer has that sentence; it now says a rule file "works best when it only holds what Claude couldn't work out from the code itself" | S-CC-BP |
 | C9 | every `SKILL.md` frontmatter | `disable-model-invocation: true` keeps Claude Code from invoking a skill on its own; Codex needs `agents/openai.yaml` with `allow_implicit_invocation: false` | S-CC-SKILLS, S-CODEX-SKILLS |
 | C10 | every `SKILL.md` | Skill format: `name` and `description` required; files referenced by relative path from the skill folder | S-SKILLSPEC, S-CC-SKILLS |
@@ -70,21 +70,22 @@ Paths in the File column are relative to the plugin's `skills/` folder.
 | C20 | `readme-checklist.md` Sources | Create React App is deprecated for new apps | S-CRA |
 | C21 | `readme-checklist.md` ML or data | Model-card content: intended use, limitations, training data, evaluation, get-started snippet | S-HF-M |
 | C22 | `readme-checklist.md` ML or data | ML code completeness: dependencies, training and evaluation code, pre-trained models, results table with commands | S-PWC |
-| C23 | `init-agent-coord/SKILL.md` Steps A5, B2; `conventions.md.tmpl` Alias mechanics | Git checks a committed symlink out as a plain text file on Windows without `core.symlinks`, so the alias is a pointer file by default | S-GIT-CONFIG |
+| C23 | `init-agent-coord/SKILL.md` "Write"; `init-agent-coord/upgrade.md` step 2; `conventions.md.tmpl` Alias mechanics | Git checks a committed symlink out as a plain text file on Windows without `core.symlinks`, so the alias is a pointer file by default | S-GIT-CONFIG |
 | C25 | `readme-checklist.md` Baseline; `README.md.tmpl` Install | Activating a Python virtualenv takes a different command per platform and shell | S-PYVENV |
 | C26 | `readme-checklist.md` Back end | `node --env-file=.env` loads a `.env` file into `process.env` (Node v20.6.0+) | S-NODE-CLI |
 | C27 | `readme-checklist.md` Back end | FastAPI serves its API docs at `/docs` and `/redoc`, and the schema at `/openapi.json` | S-FAPI |
 | C28 | `readme-checklist.md` Back end | `docker run` publishes ports, passes an env file, mounts a volume, and reaches the host through `host.docker.internal`, which Linux needs `--add-host=host.docker.internal:host-gateway` for | S-DKR |
-| C29 | `init-agent-coord/SKILL.md` Step B6 | Claude Code's docs give 200 lines as the target size of a rule file: "Longer files consume more context and reduce adherence." | S-CC-MEMORY |
-| C30 | `init-agent-coord/SKILL.md` Step B6 | Codex stops adding instruction files once their combined size reaches `project_doc_max_bytes`, 32 KiB by default | S-CODEX-AGENTS |
-| C31 | `init-agent-coord/SKILL.md` Step B6 | `/doctor prompt-audit` in Claude Code (v2.1.283+) checks instruction files, `AGENTS.md` included, for instructions written for older models, references to files or commands that don't exist, and files that contradict each other; it proposes edits and changes nothing until asked | S-CC-MEMORY, S-CC-BP |
+| C29 | `init-agent-coord/upgrade.md` step 6 | Claude Code's docs give 200 lines as the target size of a rule file: "Longer files consume more context and reduce adherence." | S-CC-MEMORY |
+| C30 | `init-agent-coord/upgrade.md` step 6 | Codex stops adding instruction files once their combined size reaches `project_doc_max_bytes`, 32 KiB by default | S-CODEX-AGENTS |
+| C31 | `init-agent-coord/upgrade.md` step 6 | `/doctor prompt-audit` in Claude Code (v2.1.283+) checks instruction files, `AGENTS.md` included, for instructions written for older models, references to files or commands that don't exist, and files that contradict each other; it proposes edits and changes nothing until asked | S-CC-MEMORY, S-CC-BP |
 | C32 | `init-agent-coord/templates/AGENTS.md.tmpl` (what it leaves out) | A rule file works best when it holds only what the agent can't work out from the code; general coding practice and tool facts another doc holds are not seeded | S-CC-BP |
-| C33 | `init-agent-coord/SKILL.md` Step B6 | The prompt-audit plugin's audit-prompt skill audits one prompt, given as a file path, for the model the user names; it runs in Claude Code and Codex, and writes a rewrite only to a path the user has confirmed | S-PROMPT-AUDIT |
+| C33 | `init-agent-coord/upgrade.md` step 6 | The prompt-audit plugin's audit-prompt skill audits one prompt, given as a file path, for the model the user names; it runs in Claude Code and Codex, and writes a rewrite only to a path the user has confirmed | S-PROMPT-AUDIT |
 | C34 | `init-agent-coord/SKILL.md` and `review-readme/SKILL.md`, frontmatter and intro | `allowed-tools` lets the skill read its own folder without a prompt, and the grant ends with the turn that invokes the skill. The page documents `${CLAUDE_SKILL_DIR}` substitution for Bash rules only; the skills use it in a `Read(...)` rule, which a live run confirms works (2026-12-14, Claude Code 2.1.347: all four template reads allowed with the line, all four refused without it) | S-CC-SKILLS |
-| C35 | `init-agent-coord/SKILL.md` Step A5 | In a Git Bash/MSYS shell on Windows, `ln -s` makes a copy of the target, not a link | S-MSYS |
-| C36 | `init-agent-coord/SKILL.md` Step A5 | Creating a symlink on Windows needs Developer Mode or an administrator account | S-MSYS |
-| C37 | `init-agent-coord/SKILL.md` Step B2 | Rule files other tools read: `.cursor/rules/`; `.windsurfrules` and `.windsurf/` (legacy, still imported). The page no longer mentions `.cursorrules`; the runbook only looks for it in older projects | S-GROK-RULES, S-DEVIN-RULES |
-| C38 | `init-agent-coord/SKILL.md` Steps A3, B2 | Gemini CLI keeps project settings in `.gemini/settings.json`, Codex in `.codex/config.toml` | S-GEMINI-CFG, S-CODEX-SKILLS |
+| C35 | `init-agent-coord/SKILL.md` "What to write" and "Write" | In a Git Bash/MSYS shell on Windows, `ln -s` makes a copy of the target, not a link | S-MSYS |
+| C36 | `init-agent-coord/SKILL.md` "What to write" and "Write" | Creating a symlink on Windows needs Developer Mode or an administrator account | S-MSYS |
+| C37 | `init-agent-coord/upgrade.md` step 2 | Rule files other tools read: `.cursor/rules/`; `.windsurfrules` and `.windsurf/` (legacy, still imported). The page no longer mentions `.cursorrules`; the runbook only looks for it in older projects | S-GROK-RULES, S-DEVIN-RULES |
+| C38 | `init-agent-coord/SKILL.md` "Understand the project first"; `init-agent-coord/upgrade.md` step 2 | Gemini CLI keeps project settings in `.gemini/settings.json`, Codex in `.codex/config.toml` | S-GEMINI-CFG, S-CODEX-SKILLS |
 | C39 | `conventions.md.tmpl` Debugging | Vite's `server.fs.allow` restricts which files the dev server serves | S-VITE |
 | C40 | `README.md.tmpl` Debug; `readme-checklist.md` Library, CLI | `pytest --pdb` opens the debugger on a failure; `python -m pdb` runs a script under pdb; `node --inspect-brk` breaks before user code starts | S-PYTEST, S-PDB, S-NODE |
 | C41 | `readme-checklist.md` Back end | A container reaches another Compose service by its service name | S-COMPOSE-NET |
+| C42 | `init-agent-coord/SKILL.md` "What to write" | A project's instructions for Claude Code can sit in `./CLAUDE.md` or `./.claude/CLAUDE.md`, and an `@path` import resolves from the file that contains it, so `.claude/CLAUDE.md` holding `@../AGENTS.md` loads the root `AGENTS.md`. A live run confirms it (2026-12-15, Claude Code 2.1.348: a marker in `AGENTS.md` was known with only `.claude/CLAUDE.md` present, and `claude plugin validate` gave no warning for that layout) | S-CC-MEMORY |
