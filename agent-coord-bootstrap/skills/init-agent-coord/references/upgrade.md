@@ -1,6 +1,6 @@
 # Upgrading a project that already has coordination docs
 
-`SKILL.md` sent you here because the project already has `AGENTS.md`, an alias file, or an `.agent_works/` folder. A project this plugin set up earlier takes the same path: the upgrade brings its seeded text up to the current templates and leaves the project's own rules in place.
+`SKILL.md` sent you here because the project already has `AGENTS.md`, an alias file, or an `.agent_works/` folder. It and `templates/` sit one folder up from this file. A project this plugin set up earlier takes the same path: the upgrade brings its seeded text up to the current templates and leaves the project's own rules in place.
 
 The goal is the layout `SKILL.md` describes, reached without losing anything the project wrote: every project rule, decision, and note is still there afterwards, in the place it belongs. The steps below are numbered because here the order protects the user's files: nothing is written until the whole inventory has been read and the user has approved a plan that shows where each piece goes.
 

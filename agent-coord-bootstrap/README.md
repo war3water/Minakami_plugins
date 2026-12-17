@@ -81,7 +81,7 @@ The report ends with the size of the new `AGENTS.md` and says where to check whe
 
 Content with no obvious home goes to `.agent_works/upgrade_parking.md`. A content-bearing `CLAUDE.md` becomes an alias only after its content is merged. `README.md` is never touched; the report points you at `review-readme`.
 
-Running the skill again after a plugin update uses the same mode. A project that is already current gets one message saying so and no plan. The plugin keeps a record of every block its templates have seeded (`earlier-template-text.md`, built from the templates' git history). A block in your `AGENTS.md` that matches the record word for word is the plugin's text, not yours: the plan names it, and it is replaced by the current wording, or it goes if the template no longer has that rule. Say so in your reply if you want one kept; it then stays as your own rule. A block you edited, even by one sentence, is yours and stays.
+Running the skill again after a plugin update uses the same mode. A project that is already current gets one message saying so and no plan. The plugin keeps a record of every block its templates have seeded (`references/earlier-template-text.md`, built from the templates' git history). A block in your `AGENTS.md` that matches the record word for word is the plugin's text, not yours: the plan names it, and it is replaced by the current wording, or it goes if the template no longer has that rule. Say so in your reply if you want one kept; it then stays as your own rule. A block you edited, even by one sentence, is yours and stays.
 
 Upgrading from 0.1 to 0.5.x:
 
@@ -181,6 +181,12 @@ Tested the same day against 0.9.0, on Opus 5.5 at medium effort and GPT-6.3 Astr
 - **The plugin root, again:** on this day Opus put the pointer at the root in every run of both versions (7 of 7) and reported the validator's warning each time; GPT put it in `.claude/` in both of its runs. The 0.9 round had seen `.claude/` in four of five. The runbook still leaves the choice to the model.
 - **Seen in both versions:** in about a third of the Opus runs the setup retypes the template instead of copying the file. The text came out whole every time, at the cost of more turns.
 - **Not tested:** the later coding sessions (no seeded rule changed, and the one changed paragraph of `conventions.md` is about alias files); repeats on GPT; other models.
+
+### What the 0.9.2 change is
+
+0.9.2 moves two files of the skill and changes nothing it does. The upgrade procedure and the record of earlier template text now sit in `references/` inside the skill's folder, where the Agent Skills specification puts documents a skill reads when needed and where this plugin's other skills already keep theirs. They used to sit beside `SKILL.md`. The templates stay in `templates/`.
+
+Tested on 2026-12-16 with Opus 5.5 at medium effort and GPT-6.3 Astra: four upgrades (two per model) read both files from the new place with no permission prompt and gave the same result as 0.9.1, and a fresh setup read neither.
 
 ## review-readme
 

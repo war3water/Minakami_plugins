@@ -7,7 +7,7 @@ script reads every committed version of the seeded templates from git history,
 splits each into blocks (a list item, a table row, a paragraph), and writes the
 blocks that the current templates no longer contain to
 
-    agent-coord-bootstrap/skills/init-agent-coord/earlier-template-text.md
+    agent-coord-bootstrap/skills/init-agent-coord/references/earlier-template-text.md
 
 Run it from the repository root after changing a template, before committing:
 
@@ -28,7 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN = "agent-coord-bootstrap"
 SKILL = f"{PLUGIN}/skills/init-agent-coord"
-OUT = ROOT / SKILL / "earlier-template-text.md"
+OUT = ROOT / SKILL / "references" / "earlier-template-text.md"
 MANIFEST = f"{PLUGIN}/.claude-plugin/plugin.json"
 
 # Seeded file -> every path its template has had, oldest first.

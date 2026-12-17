@@ -28,7 +28,7 @@ How you get there is yours to judge from the project in front of you. Two things
 Read these before your first reply. They sit outside the user's project, and Claude Code lets this skill read them without a prompt only during the turn that invokes it.
 
 - `templates/` holds the text this skill seeds; read every file in it. Its wording was tuned on test runs, so if a template is missing or unreadable, stop and report `Template missing or unreadable: <path>. This is a plugin bug — report at https://github.com/war3water/Minakami_plugins/issues.` rather than write one from memory.
-- `upgrade.md` is the procedure for a project that already has coordination docs, and `earlier-template-text.md` holds the text earlier versions seeded, which that procedure tells you when to read in full. Read them only in that case.
+- `references/upgrade.md` is the procedure for a project that already has coordination docs, and `references/earlier-template-text.md` holds the text earlier versions seeded, which that procedure tells you when to read in full. Read them only in that case.
 
 ## Which situation this is
 
@@ -37,7 +37,7 @@ Look in the working directory for coordination docs:
 - `AGENTS.md`, `CLAUDE.md` (also `.claude/CLAUDE.md`), `GEMINI.md`, `AGENT.md`. For each, note whether it is a symlink, a one-line pointer file (a single `@AGENTS.md`-style import, or a bare filename), or a real file with its own content.
 - `.agent_works/`, or the older `agent_works/`.
 
-If any of them exists, the project has rules to carry over: read `upgrade.md` and follow it instead of the rest of this file. If none exists, this is a new setup.
+If any of them exists, the project has rules to carry over: read `references/upgrade.md` and follow it instead of the rest of this file. If none exists, this is a new setup.
 
 ## A new setup
 
