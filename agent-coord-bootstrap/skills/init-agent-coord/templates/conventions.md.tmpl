@@ -45,9 +45,10 @@
 
 ## Alias mechanics
 
-Alias files in the repo root (`CLAUDE.md`, `GEMINI.md`, legacy
-`AGENT.md`) are one-line pointer files containing exactly `@AGENTS.md`.
-Claude Code and Gemini CLI read an `@path` line as "include that
+Alias files (`CLAUDE.md` in the repo root or in `.claude/`, `GEMINI.md`,
+legacy `AGENT.md`) are one-line pointer files that import `AGENTS.md`
+from where they sit: `@AGENTS.md` beside it, `@../AGENTS.md` from
+inside `.claude/`. Claude Code and Gemini CLI read an `@path` line as "include that
 file's full text here", and a regular file works on every OS and git
 setting. A symlink with the relative target `AGENTS.md` also works
 where it survives, but git checks a committed symlink out as a plain

@@ -65,7 +65,7 @@ The settings of a new setup (`SKILL.md`, "Settings"), inferred from the inventor
 
 ## 4. The plan, and the user's approval
 
-Present the plan as a table, one action per row. Actions: `merge into`, `move`, `create`, `convert to alias`, `verify (already correct)`, `park`, `drop (duplicate of template §X)`, `drop (earlier template text)`, `add (template block)`, `leave out (the user's choice)`, `append`, `write`, `keep (untouched)`.
+Present the plan as a table, one action per row; the table below shows the shape, and its rows are made up. Actions: `merge into`, `move`, `create`, `convert to alias`, `verify (already correct)`, `park`, `drop (duplicate of template §X)`, `drop (earlier template text)`, `add (template block)`, `leave out (the user's choice)`, `append`, `write`, `keep (untouched)`.
 
 ```text
 | # | Source | Action | Destination |

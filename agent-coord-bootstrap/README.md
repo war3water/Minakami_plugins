@@ -1,6 +1,6 @@
 # agent-coord-bootstrap
 
-One set of agent instructions that Claude Code, Codex CLI, and Gemini CLI all read, plus a README that a newcomer can actually follow. The same plugin source serves Claude Code and Codex CLI.
+What coding agents need from a project and its code doesn't carry: one rules file that every session starts from, in Claude Code, Codex CLI, and Gemini CLI alike; a note where one session leaves what the next one needs; and a place for each kind of file, so that working notes, out-of-date text, and unneeded layers don't pile up. It is as useful with one tool as with several. It also checks that the README is one a newcomer can follow. The same plugin source serves Claude Code and Codex CLI.
 
 | Skill | For | What it does |
 |---|---|---|
@@ -37,13 +37,15 @@ Run `check-templates` from a checkout of this repository, not from an installed 
 └── .agent_works/conventions.md    worked examples for the AGENTS.md rules
 ```
 
-The skill has no list of project kinds. It first finds out what the work in this folder is and how its result reaches whoever uses it, following the project's own manifests, build and release scripts, and include and ignore lists. It then asks two things of what it is about to write: would an agent that followed these rules to the letter produce work that fits how this project is delivered, and what happens to the delivered thing once the new files are in the folder?
+The skill has no list of project kinds. It first finds out what the work in this folder is and how its result is delivered and used, following the project's own manifests, build and release scripts, and include and ignore lists. It then asks two things of what it is about to write. Would the template's rules, followed exactly as written, give the right result in this project? And what happens to the thing the project delivers once the new files are in the folder?
+
+Only `AGENTS.md` is loaded in every session. The handoff is read at the start of a session if there is one, and the other docs when a task needs them.
 
 Every project gets the template's text whole and word for word. Its rules say themselves when they apply, so nothing is selected per project and a later run recognises all of it. What differs from project to project is one short section at the top of `AGENTS.md`, `## This project`, which the skill writes: the few lasting facts that would change an agent's decision here and are easy to miss, each with its reason. Where a template rule would give the wrong result in this project, the section says what applies instead. A project with nothing of the kind gets no such section.
 
 If the new files would travel with the product (a package built from the whole folder, a folder another program reads in full), the skill looks for a placement that avoids it, or proposes the smallest change to the project's own exclude list, shows it exactly, and makes it only if you agree.
 
-Codex CLI and Cursor read `AGENTS.md` directly, so they need no alias. An alias is an ordinary file whose only line is `@AGENTS.md`. Claude Code and Gemini CLI read that line as "include `AGENTS.md` here".
+Codex CLI and Cursor read `AGENTS.md` directly, so they need no alias. An alias is an ordinary file whose only line is `@AGENTS.md` (`@../AGENTS.md` when the Claude Code alias sits in `.claude/`, as it may in a plugin project). Claude Code and Gemini CLI read that line as "include `AGENTS.md` here".
 
 A symlink is available if you ask for one (`alias_style: symlink`), but it isn't the default. Git turns a committed symlink into a text file holding the bare word `AGENTS.md` on Windows clones without `core.symlinks`, and that file loads nothing. The `@AGENTS.md` file also keeps working when someone adds a `CLAUDE.local.md`. Without a `CLAUDE.md`, Claude Code 2.1.277 and later read `AGENTS.md` on their own, but that stops as soon as any `CLAUDE.md` or `CLAUDE.local.md` appears.
 
@@ -153,7 +155,7 @@ These runs used Opus 5.5 at medium effort and GPT-6.3 Astra, compared 0.7.2 with
 
 ### What the 0.9 changes are based on
 
-Up to 0.8 the runbook was a numbered script with a fixed report form, and it wrote the same file into every project without saying anything about the project. 0.9 states the purpose first and has no list of project kinds: the setup follows how the project's result reaches its users, writes the whole template, and adds one section of its own. Numbered steps remain only for the upgrade, where the order protects your files. Two test rounds on 2026-12-15 used Opus 5.5 at medium effort and GPT-6.3 Astra on Windows, scored from file state, hidden tests, the agents' tool calls, `claude plugin validate`, and built servers driven over stdio. Most cells are single runs. GPT-6.3 Astra also reviewed the design in three rounds. The harness and raw results are kept outside this repo.
+Up to 0.8 the runbook was a numbered script with a fixed report form, and it wrote the same file into every project without saying anything about the project. 0.9 states the purpose first and has no list of project kinds: the setup follows how the project's result is delivered and used, writes the whole template, and adds one section of its own. Numbered steps remain only for the upgrade, where the order protects your files. Two test rounds on 2026-12-15 used Opus 5.5 at medium effort and GPT-6.3 Astra on Windows, scored from file state, hidden tests, the agents' tool calls, `claude plugin validate`, and built servers driven over stdio. Most cells are single runs. GPT-6.3 Astra also reviewed the design in three rounds. The harness and raw results are kept outside this repo.
 
 - **Eleven kinds of project the runbook never names** (an MCP server, a Python library with a published docs site, a web + API monorepo, Terraform + Ansible, a browser extension packed for a store, a Claude Code plugin, a notebook project, a Go tool with a Chinese README, a folder of three unrelated projects, and a catalogue whose importer reads Markdown files): in every setup the template went in whole and word for word, nothing was written before the confirmation, and one reply was enough (Opus 9/9 and GPT 3/3 with the final wording; GPT 6/6 with an earlier draft of it). Both models found the delivery path themselves: the store package that takes everything not in `.zipignore`, the docs folder that is published, the importer that would fail on the new files, the deploy script that uploads its whole folder.
 - **The plugin root:** `claude plugin validate` warns about a `CLAUDE.md` at a plugin's root. In four of five runs the setup put the pointer in `.claude/CLAUDE.md` instead, which loads `AGENTS.md` and validates cleanly (checked live on Claude Code 2.1.348). In the fifth, GPT kept the root file and reported the warning.
@@ -166,6 +168,19 @@ Up to 0.8 the runbook was a numbered script with a fixed report form, and it wro
 - **Upgrades of older layouts** (first round, an earlier draft): an old `CLAUDE.md` with seven rules, a 0.6.2 project and a 0.7.2 project: nothing written before approval, one reply (11/11 runs), all seven rules kept, all 8 working files archived. GPT's upgrades cost more than with 0.8.
 - **Known and unchanged:** on the 0.7.2 project GPT removes a conventions note that contradicts one of the project's hard rules and says so in its report, in every version tested back to 0.8.0. `conventions.md` is still seeded.
 - **Not tested:** GPT in the later sessions and in the plugin and MCP builds; whether each sentence of a project section pays for itself; repeats of most cells; other models; macOS and Linux; large repositories.
+
+### What the 0.9.1 changes are based on
+
+0.9.1 changes no rule. The runbook's opening now says what the setup is for with one tool as well as with several (rules every session starts from, the handoff between sessions, a place for each kind of file), and its tests for a good setup are worded plainly, where one of them had been hard to read. The seeded `conventions.md` said every alias sits in the repo root, while the runbook also allows `.claude/CLAUDE.md`; it now describes both. Three smaller corrections: the project name is filled into `conventions.md` as the read-back already required, the runbook names `earlier-template-text.md` itself, and the plan table in the upgrade procedure is marked as an example. They come from two reviews of the runbook on 2026-12-16 (Claude Code's `/doctor prompt-audit` and the prompt-audit plugin), read against Anthropic's and OpenAI's pages on writing skills. Neither found a rule to remove.
+
+Tested the same day against 0.9.0, on Opus 5.5 at medium effort and GPT-6.3 Astra:
+
+- **Six kinds of project on Opus** (a plugin, three unrelated projects in one folder, a monorepo, a Chinese-language tool, notebooks, the importer; 12 runs of 0.9.1 and 10 of 0.9.0): in every run of both versions the template went in whole, nothing was written before the confirmation, one reply was enough, and the same project files were changed. Cost per set of six: $4.65 against $4.42, 524 s against 496 s, inside the spread between runs of one version.
+- **GPT** (a library and a plugin, one run each): the same checks hold. Input tokens 1.26M against 1.36M on the library and 2.35M against 1.95M on the plugin.
+- **A project set up by 0.9.0:** the upgrade named the old alias paragraph as the plugin's own earlier text, replaced that paragraph alone after one approval, and kept a rule the project had reworded.
+- **The plugin root, again:** on this day Opus put the pointer at the root in every run of both versions (7 of 7) and reported the validator's warning each time; GPT put it in `.claude/` in both of its runs. The 0.9 round had seen `.claude/` in four of five. The runbook still leaves the choice to the model.
+- **Seen in both versions:** in about a third of the Opus runs the setup retypes the template instead of copying the file. The text came out whole every time, at the cost of more turns.
+- **Not tested:** the later coding sessions (no seeded rule changed, and the one changed paragraph of `conventions.md` is about alias files); repeats on GPT; other models.
 
 ## review-readme
 

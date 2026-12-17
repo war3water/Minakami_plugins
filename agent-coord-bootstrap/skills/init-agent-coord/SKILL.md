@@ -1,6 +1,6 @@
 ---
 name: init-agent-coord
-description: Scaffold or upgrade a project's agent-coordination docs (AGENTS.md, .agent_works/, and alias files so Claude Code, Codex CLI, and Gemini CLI read the same rules). Fresh projects get a clean init; projects with existing agent docs get a content-preserving migration. Runs when the user invokes it by name.
+description: Set up or upgrade the docs coding agents work from in a project (AGENTS.md as the one rules file, alias files so Claude Code, Codex CLI, and Gemini CLI all start from it, and .agent_works/ for the handoff between sessions and the notes that outlive a task). Fresh projects get a clean init; projects with existing agent docs get a content-preserving migration. Runs when the user invokes it by name.
 disable-model-invocation: true
 allowed-tools: Read(${CLAUDE_SKILL_DIR}/**)
 ---
@@ -9,12 +9,12 @@ You are running `init-agent-coord` in the user's current working directory.
 
 ## What this is for
 
-A project that several coding tools work on needs one rules file they all read, and a place where one session leaves what the next one needs. This skill gives the project that layer: `AGENTS.md` as the one rules file, alias files so each tool loads it, and `.agent_works/` for the notes agents write as the work produces them.
+A project that coding agents work on, in one tool or several, needs three things its code doesn't carry: rules every session starts from, a place where one session leaves what the next one needs, and a home for each kind of file, so that working notes, out-of-date text, unneeded layers and rules that have lost their reason don't pile up. This skill gives the project that layer: `AGENTS.md` as the one rules file, alias files so each tool loads it, and `.agent_works/` for the notes agents write as the work produces them.
 
 The setup is good when:
 
-- every tool the user works with loads the same rules;
-- an agent that follows those rules to the letter produces work that fits how this project reaches whoever uses it;
+- every tool the user works with starts from the same `AGENTS.md`, and what that file doesn't hold is read when a task needs it, not loaded every session;
+- the template's rules, followed exactly as written, give the right result in this project: nothing they tell an agent to do harms what the project delivers or how it is used;
 - everything the project already had is still there and still behaves the same, unless the user approved the change;
 - the user can tell from your last message what was written, what you decided and why, and what is theirs to decide.
 
@@ -28,7 +28,7 @@ How you get there is yours to judge from the project in front of you. Two things
 Read these before your first reply. They sit outside the user's project, and Claude Code lets this skill read them without a prompt only during the turn that invokes it.
 
 - `templates/` holds the text this skill seeds; read every file in it. Its wording was tuned on test runs, so if a template is missing or unreadable, stop and report `Template missing or unreadable: <path>. This is a plugin bug — report at https://github.com/war3water/Minakami_plugins/issues.` rather than write one from memory.
-- `upgrade.md` is the procedure for a project that already has coordination docs. Read it only in that case.
+- `upgrade.md` is the procedure for a project that already has coordination docs, and `earlier-template-text.md` holds the text earlier versions seeded, which that procedure tells you when to read in full. Read them only in that case.
 
 ## Which situation this is
 
@@ -70,7 +70,7 @@ This skill writes no tool settings. Permissions, approval modes, and sandboxing 
 
 **The `## This project` section** replaces `{{project_notes}}`, and it is the one part you write. It holds the facts about this project without which a capable agent, taking the ordinary path through a task here, would decide wrongly: for each sentence you can name the mistake it prevents. Each rests on what the project's files show or the user said about this project; a preference of theirs that holds on every project stays in their own tool settings. Write a fact and what follows from it, so the agent that knows it decides for itself; where a rule further down the file would give the wrong result here, say what applies instead and name the rule. A limit the user or the project's own documents set is stated as theirs. A new "ask first" or "never" of your own is the user's to add: suggest it in your message, with the fact behind it. With nothing to say, remove the heading too.
 
-**`.agent_works/conventions.md`**, from `templates/conventions.md.tmpl`, word for word.
+**`.agent_works/conventions.md`**, from `templates/conventions.md.tmpl`, word for word, with `{{project_name}}` filled in.
 
 **Alias files**, so each targeted tool loads `AGENTS.md`: `CLAUDE.md` for `claude`, `GEMINI.md` for `gemini`. Codex CLI and Cursor read `AGENTS.md` directly and need none. Claude Code from v2.1.277 also reads `AGENTS.md` by itself, but only while no `CLAUDE.md` or `CLAUDE.local.md` sits in the working directory or above it, so the pointer is what makes loading certain. It may be `CLAUDE.md` at the root or `.claude/CLAUDE.md` (which then holds `@../AGENTS.md`). Other tools are wired up by the user.
 
@@ -86,7 +86,7 @@ The handoff, decisions, and requirements docs are not created now. An agent crea
 
 The one message before any write lets the user correct you. Their agreement covers what it shows and nothing more, so each of these is in it in full:
 
-- how you understand the project and how its result reaches its users, in a sentence or two;
+- how you understand the project and how its result is delivered and used, in a sentence or two;
 - each setting and where it came from ("you said …", "from package.json", "default");
 - the files you will write, the `## This project` text word for word, and the exact change to any file that already exists;
 - anything that is the user's call, with what you would do. One case always is: the directory holds files but is not a git repository, so the writes can't be reviewed or undone with git.
