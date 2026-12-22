@@ -86,17 +86,20 @@ Coverage notes and outlines are in the provider file named in the last column.
 
 | Provider | Page | URL | Status | Last reviewed | Detail |
 |---|---|---|---|---|---|
-| anthropic | Claude prompting best practices | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices> | distilled | 2026-12-13 | `sources/anthropic.md` |
-| anthropic | Prompting Claude Opus 5 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5> | distilled | 2026-12-12 | `sources/anthropic.md` |
-| anthropic | Prompting Claude Fable 5.1 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1> | distilled | 2026-12-12 | `sources/anthropic.md` |
-| anthropic | Prompting Claude Fable 5 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5> | distilled | 2026-12-12 | `sources/anthropic.md` |
-| anthropic | Prompting Claude Sonnet 5 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5> | distilled | 2026-12-12 | `sources/anthropic.md` |
-| anthropic | Prompting Claude Opus 4.8 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8> | distilled | 2026-12-12 | `sources/anthropic.md` |
-| anthropic | Prompting Claude Opus 5.5 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5> | distilled | 2026-12-12 | `sources/anthropic.md` |
-| anthropic | Prompting Claude Fable 5.2 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2> | distilled | 2026-12-12 | `sources/anthropic.md` |
-| anthropic | Prompting Claude Sonnet 5.5 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5> | distilled | 2026-12-12 | `sources/anthropic.md` |
-| anthropic | Prompting Claude Haiku 5.5 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5> | distilled | 2026-12-12 | `sources/anthropic.md` |
-| anthropic | Refusals and fallback | <https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback> | distilled | 2026-12-13 | `sources/anthropic.md` |
+| anthropic | Claude prompting best practices | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices> | distilled | 2026-12-22 | `sources/anthropic.md` |
+| anthropic | Prompting Claude Opus 5 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5> | distilled | 2026-12-22 | `sources/anthropic.md` |
+| anthropic | Prompting Claude Fable 5.1 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1> | distilled | 2026-12-22 | `sources/anthropic.md` |
+| anthropic | Prompting Claude Fable 5 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5> | distilled | 2026-12-22 | `sources/anthropic.md` |
+| anthropic | Prompting Claude Sonnet 5 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5> | distilled | 2026-12-22 | `sources/anthropic.md` |
+| anthropic | Prompting Claude Opus 4.8 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8> | distilled | 2026-12-22 | `sources/anthropic.md` |
+| anthropic | Prompting Claude Opus 5.6 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6> | distilled | 2026-12-22 | `sources/anthropic.md` |
+| anthropic | Prompting Claude Opus 5.5 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5> | distilled | 2026-12-22 | `sources/anthropic.md` |
+| anthropic | Prompting Claude Fable 5.2 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2> | distilled | 2026-12-22 | `sources/anthropic.md` |
+| anthropic | Prompting Claude Sonnet 5.6 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6> | distilled | 2026-12-22 | `sources/anthropic.md` |
+| anthropic | Prompting Claude Sonnet 5.5 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5> | distilled | 2026-12-22 | `sources/anthropic.md` |
+| anthropic | Prompting Claude Haiku 5.5 | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5> | distilled | 2026-12-22 | `sources/anthropic.md` |
+| anthropic | Refusal categories | <https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/categories> | distilled | 2026-12-22 | `sources/anthropic.md` |
+| anthropic | Getting the most out of Opus 5.6 (claude.dev blog) | <https://claude.dev/blog/getting-the-most-out-of-opus-5-6/> | distilled | 2026-12-22 | `sources/anthropic.md` |
 | openai | GPT-5 prompting guide (Cookbook) | <https://developers.openai.com/cookbook/examples/gpt-5/gpt-5_prompting_guide> | distilled | 2026-12-12 | `sources/openai.md` |
 | openai | GPT-5.1 Prompting Guide (Cookbook) | <https://developers.openai.com/cookbook/examples/gpt-5/gpt-5-1_prompting_guide> | distilled | 2026-12-12 | `sources/openai.md` |
 | openai | GPT-5.2 Prompting Guide (Cookbook) | <https://developers.openai.com/cookbook/examples/gpt-5/gpt-5-2_prompting_guide> | distilled | 2026-12-12 | `sources/openai.md` |

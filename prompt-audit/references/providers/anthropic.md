@@ -8,14 +8,16 @@ Weight D4 and D5 up for these models: precise obedience makes over-constraint an
 
 ## Models
 
-Match the user's words or model id against this table. Status is the vendor's, checked on 2026-12-12; "newest" marks the newest model of its series. A model the vendor has retired is not listed.
+Match the user's words or model id against this table. Status is the vendor's, checked on 2026-12-22; "newest" marks the newest model of its series. A model the vendor has retired is not listed.
 
 | Model | Id | Series | Model file | Status |
 |---|---|---|---|---|
-| Opus 5.5 | `claude-opus-5-5` | Opus | `providers/anthropic/opus-5-5.md` | Active, newest |
+| Opus 5.6 | `claude-opus-5-6` | Opus | `providers/anthropic/opus-5-6.md` | Active, newest |
+| Opus 5.5 | `claude-opus-5-5` | Opus | `providers/anthropic/opus-5-5.md` | Active |
 | Opus 5 | `claude-opus-5` | Opus | `providers/anthropic/opus-5.md` | Active |
 | Opus 4.8 | `claude-opus-4-8` | Opus | `providers/anthropic/opus-4-8.md` | Active |
-| Sonnet 5.5 | `claude-sonnet-5-5` | Sonnet | `providers/anthropic/sonnet-5-5.md` | Active, newest |
+| Sonnet 5.6 | `claude-sonnet-5-6` | Sonnet | `providers/anthropic/sonnet-5-6.md` | Active, newest |
+| Sonnet 5.5 | `claude-sonnet-5-5` | Sonnet | `providers/anthropic/sonnet-5-5.md` | Active |
 | Sonnet 5 | `claude-sonnet-5` | Sonnet | `providers/anthropic/sonnet-5.md` | Active |
 | Haiku 5.5 | `claude-haiku-5-5` | Haiku | `providers/anthropic/haiku-5-5.md` | Active, newest |
 | Fable 5.2 | `claude-fable-5-2` | Fable | `providers/anthropic/fable-5-2.md` | Active, newest |
@@ -53,8 +55,8 @@ Served, but with no prompting page of their own, so this file is their whole bas
 Additions to the list in `general.md`:
 
 - **Instructed re-verification** (all models; Fable 5 has an exception in its model file, `anthropic/fable-5.md` §Verification) — generic re-check lines: "double-check your answer", "re-verify before responding", "add a final verification step", "verify with a subagent". Current Claude models verify and self-correct natively, so this compounds into over-verification: token cost with no quality gain. Removable; in high-frequency agentic prompts, actively harmful. Not this pattern: a concrete check definition — which check exercises the change (the project's tests, build, type-checker, or the changed command), that a syntax-only check or one that failed to start doesn't count, and what to report when no check can run. That is a completion criterion (`agentic.md`): keep it.
-- **Forced narration scaffolding** — "after every N tool calls, summarize progress", "hold all findings for the final response", counted checkpoints. Current models calibrate updates on their own, so counted scaffolding forces noise or suppresses updates users want. Describe the cadence and content wanted, with one example.
-- **Reasoning-echo instructions** (harmful on Fable 5.2, 5.1 and 5, Mythos 5.2, 5.1 and 5, Opus 5.5 and 5, Sonnet 5.5, and Haiku 5.5, the models Anthropic says "might" refuse them) — prompts that tell the model to write out, transcribe, or explain its internal reasoning in the response, usually standing in for a thinking mode. On these models such a request "might" draw a refusal as reasoning extraction; when it does, the request fails rather than degrades, and Anthropic says to "change the prompt rather than retry the request". This includes chain-of-thought scaffolds that ask for the reasoning inside tags such as `<thinking>` in the response, a reasoning or trace field in JSON output or a tool input, and examples or earlier turns that show reasoning in tags. Flag in any prompt role; the fix is to delete the instruction and read the runtime's summarized thinking instead. On the other served models (Opus 4.8, Sonnet 5, the 4.x models) it is not this pattern: with thinking off, Anthropic offers "Manual chain-of-thought (CoT) prompting as a fallback", with the final answer in `<answer>` tags. Not this pattern on any model: a request for a short explanation of the answer or a summary of the actions taken — the vendor names these as the allowed replacement, so don't flag them.
+- **Forced narration scaffolding** — "after every N tool calls, summarize progress", "hold all findings for the final response", counted checkpoints. Current models calibrate updates on their own, so counted scaffolding forces noise or suppresses updates users want. Describe the cadence and content wanted by events, not counts; Anthropic's line for Opus 5.6 and Sonnet 5.6, which can otherwise start calling tools before saying anything, asks for the plan in a sentence or two first, then a short update "whenever you start a major new part of the work, change your plan, or launch something slow". Such a line is not this pattern.
+- **Reasoning-echo instructions** (harmful on Fable 5.2, 5.1 and 5, Mythos 5.2, 5.1 and 5, Opus 5.6, 5.5 and 5, Sonnet 5.6 and 5.5, and Haiku 5.5, the models Anthropic says "might" refuse them) — prompts that tell the model to write out, transcribe, or explain its internal reasoning in the response, usually standing in for a thinking mode. On these models such a request "might" draw a refusal as reasoning extraction; when it does, the request fails rather than degrades, and Anthropic says to "change the prompt rather than retry the request". This includes chain-of-thought scaffolds that ask for the reasoning inside tags such as `<thinking>` in the response, a reasoning or trace field in JSON output or a tool input, and examples or earlier turns that show reasoning in tags. Flag in any prompt role; the fix is to delete the instruction and read the runtime's summarized thinking instead. On the other served models (Opus 4.8, Sonnet 5, the 4.x models) it is not this pattern: with thinking off, Anthropic offers "Manual chain-of-thought (CoT) prompting as a fallback", with the final answer in `<answer>` tags. Not this pattern on any model: a request for a short explanation of the answer or a summary of the actions taken — the vendor names these as the allowed replacement, so don't flag them.
 
 ### Token-efficiency notes
 

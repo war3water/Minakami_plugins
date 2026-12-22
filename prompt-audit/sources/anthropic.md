@@ -2,20 +2,22 @@
 
 Read by `check-sources` when it compares Anthropic's pages. Each page section states what is distilled now, at which scope, and what is excluded; it is rewritten, never appended to, when the page changes (see "Keeping the registry bounded" in `SOURCES.md`). "All models" means `references/providers/anthropic.md`; "scoped" means an entry in `sources/anthropic-entries.md`, named by its section; the build script copies it into the model file of each model it names.
 
-## Known matches at last discovery (2026-12-12)
+## Known matches at last discovery (2026-12-22)
 
-All under `https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/`: `overview`, `claude-prompting-best-practices`, `prompting-claude-fable-5`, `prompting-claude-fable-5-1`, `prompting-claude-fable-5-2`, `prompting-claude-haiku-5-5`, `prompting-claude-opus-4-8`, `prompting-claude-opus-5`, `prompting-claude-opus-5-5`, `prompting-claude-sonnet-5`, `prompting-claude-sonnet-5-5`. The hub table on the best-practices page lists the same nine model guides. Registered from a best-practices link, outside the match rule: `build-with-claude/refusals-and-fallback`.
+All under `https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/`: `overview`, `claude-prompting-best-practices`, `prompting-claude-fable-5`, `prompting-claude-fable-5-1`, `prompting-claude-fable-5-2`, `prompting-claude-haiku-5-5`, `prompting-claude-opus-4-8`, `prompting-claude-opus-5`, `prompting-claude-opus-5-5`, `prompting-claude-opus-5-6`, `prompting-claude-sonnet-5`, `prompting-claude-sonnet-5-5`, `prompting-claude-sonnet-5-6`. The hub table on the best-practices page lists the same eleven model guides. Registered outside the match rule: `build-with-claude/refusals-and-fallback/reference/categories` (linked from the best-practices page) and the claude.dev post on Opus 5.6 (Claude Code's docs link to that blog).
 
 ## Seen, not registered
 
 - `overview` — the hub page for prompt engineering; no guidance of its own.
+- `refusals-and-fallback` — refusal responses, billing, and retrying on a fallback model: API settings. Its reasoning-extraction guidance is on the categories page.
+- claude.dev, "Rethinking Claude Code best practices" (2026-12-16) — Claude Code setup: permissions, sandbox, hooks, CI. Its table of what to take out of CLAUDE.md repeats entries the references already have.
 
 ## Claude prompting best practices
 
 The provider-wide page: its claims apply to all models.
 
-- **Distilled (all models):** structure and tags; rule priority for collisions; motivation improves adherence; describe tools rather than scripting call order; model self-knowledge (state model identity and ids when the task depends on them); blanket defaults replaced by targeted conditions; overeagerness and scope; autonomy boundaries (confirm destructive, irreversible, or visible actions); long-horizon state tracking; investigate-before-answering and general-solution rules are real levers, not no-ops; reasoning boilerplate is a no-op; asking for reasoning in `<thinking>` or similar tags can trigger the reasoning-extraction refusal (the reasoning-echo entry covers tag scaffolds); multishot examples presented as problem, method, and expected answer (consistent with the references, no entry needed). A prompt rule guides but does not enforce, so money-moving or irreversible tools need a person approving each call or a tool that queues the action for release, and a rule that narrows an earlier permission says it overrides it (§Agentic prompts, "Text guides; tools enforce"). "Say a check was done only if a tool result showed it" corroborates evidence-backed status in `agentic.md`. Reasoning written in the response is harmful only on the models the Refusals and fallback page lists; on the others the page's "Manual chain-of-thought (CoT) prompting as a fallback" applies when thinking is off (the reasoning-echo entry names both sides). "Treat a technique that names a model as measured on that model" needs no line: an audit reads only its target's model file, so another model's technique never reaches it. Its "Some models differ from these defaults" list corroborates the Opus 5, Fable 5.1 and Fable 5.2 entries.
-- **Excluded:** effort and thinking parameters, thinking-on-by-default API notes, prefill migration, LaTeX and document creation, vision and computer-use specifics, the Sonnet 5.5 migration subsection, and the verbatim text of the medication-dosing and payments blocks.
+- **Distilled (all models):** structure and tags; rule priority for collisions; motivation improves adherence; describe tools rather than scripting call order; model self-knowledge (state model identity and ids when the task depends on them); blanket defaults replaced by targeted conditions; overeagerness and scope; autonomy boundaries (confirm destructive, irreversible, or visible actions); long-horizon state tracking; investigate-before-answering and general-solution rules are real levers, not no-ops; reasoning boilerplate is a no-op; asking for reasoning in `<thinking>` or similar tags can trigger the reasoning-extraction refusal (the reasoning-echo entry covers tag scaffolds); multishot examples presented as problem, method, and expected answer (consistent with the references, no entry needed). A prompt rule guides but does not enforce, so money-moving or irreversible tools need a person approving each call or a tool that queues the action for release, and a rule that narrows an earlier permission says it overrides it (§Agentic prompts, "Text guides; tools enforce"). "Say a check was done only if a tool result showed it" corroborates evidence-backed status in `agentic.md`. Reasoning written in the response is harmful only on the models the Refusal categories page lists; on the others the page's chain-of-thought fallback applies when thinking is off (the reasoning-echo entry names both sides). "Treat a technique that names a model as measured on that model" needs no line: an audit reads only its target's model file, so another model's technique never reaches it. Its "Some models differ from these defaults" list corroborates the Opus 5, Fable 5.1 and Fable 5.2 entries, and its notes on formatting rules and on reducing thinking corroborate the Sonnet 5.6 entries.
+- **Excluded:** effort and thinking parameters, thinking-on-by-default API notes, prefill migration, LaTeX and document creation, vision and computer-use specifics, and the verbatim text of the medication-dosing and payments blocks.
 - **Outline (H2 › H3):**
   - Model-specific guidance
   - General principles › Be clear and direct; Add context to improve performance; Use examples effectively; Structure prompts with XML tags; Give Claude a role; Long context prompting; Model self-knowledge
@@ -24,7 +26,7 @@ The provider-wide page: its claims apply to all models.
   - Thinking and reasoning › Overthinking and excessive thoroughness; Leverage thinking and interleaved thinking capabilities
   - Agentic systems › Long-horizon reasoning and state tracking; Balancing autonomy and safety; Payments, account numbers, and financial records; Research and information gathering; Subagent orchestration; Chain complex prompts; Reduce file creation in agentic coding; Overeagerness; Avoid focusing on passing tests and hardcoding; Minimizing hallucinations in agentic coding
   - Capability-specific tips › Improved vision capabilities; Frontend design; Medication dosing
-  - Migration considerations › Migrating to Claude Sonnet 5.5
+  - Migration considerations
   - Next steps
 
 ## Prompting Claude Opus 5
@@ -96,17 +98,30 @@ Also covers Mythos 5.2.
 - **Excluded:** mid-turn user-message placement (API), thinking-off and effort settings, switching settings to keep reasoning out of replies.
 - **Outline (H2):** Use effort to control thinking; Accurate search results; Use adaptive thinking with JSON output and your own tools; Prevent early stopping in long agent prompts; Tell coding agents to verify their changes; Mid-turn user messages; Keep chatbots to their system prompt; Keep reasoning out of user-facing text; Safeguard refusals
 
-## Refusals and fallback
+## Prompting Claude Opus 5.6
 
-An API page on classifier refusals and retrying on a fallback model. Its section "Keep reasoning in thinking blocks" carries prompt guidance; the best-practices page links to it for the list of models.
+- **Distilled (all models):** ask for the plan first and for updates at named events (with Sonnet 5.6; the forced-narration entry); the reasoning-echo refusal.
+- **Distilled (scoped, Opus 5.6):** §When a missing line is a finding (with Sonnet 5.6); §Thinking-depth lines (work a calculation out in thinking or a tool); §Carrying work through and staying in scope (fewer check-ins, and approvals that must hold); §Writing and output (rules that drop grammar; full detail; strict length limits; visual polish; time estimates); §Search and tool use (focused research, not for coding).
+- **Excluded:** effort, `max_tokens`, cache duration, compaction limits, the display setting for progress updates, the slow-command reminder (a harness message; as a system prompt line it "helps less"), the note after a classifier stop (a harness message), refusal categories, and the line that keeps a quote or code block under its bullet (a rendering detail).
+- **Outline (H2 › H3):** Where to start; Calibrate effort; Keep research focused; Ask for progress updates; Reduce unnecessary check-ins; Speed up slow commands; Use the 1-hour cache for long commands; Leave room for compaction summaries; Ask for full detail in written work; Make writing easier to follow; Keep replies within a word limit; Have the model work out calculations; Keep quotes and code blocks under their bullets; Ask for more polished visual work; Ask for time estimates; Handle safeguard refusals › Tell the model about a refusal; More on Claude Opus 5.6
 
-- **Distilled (all models):** the models that "might return this category" are Fable 5.2, 5.1 and 5, Mythos 5.2, 5.1 and 5, Opus 5.5 and 5, Sonnet 5.5 and Haiku 5.5, so the reasoning-echo entry is harmful on them only; its named triggers (reasoning in tags, a reasoning or trace field in JSON or tool input, examples or earlier turns that show reasoning in tags) are in the entry. Allowed: a short explanation, evidence, a summary of actions taken (already the entry's "Not this pattern").
-- **Excluded:** private notes and running logs (no reference entry rests on them alone), refusal billing, server-side and SDK fallback, retry code, batches, fast mode.
-- **Outline (H2 › H3):**
-  - What a refusal looks like › Keep reasoning in thinking blocks
-  - How refusals are billed; Picking a fallback approach
-  - Server-side fallback › Making the request; Naming your own fallback models; What the response contains; Continuing the conversation; Streaming; Non-streaming responses; Billing and rate limits; Sticky routing
-  - Client-side fallback with the SDK middleware › Setting it up; How it behaves
-  - Writing the retry yourself
-  - Fallback for fast mode requests › With server-side fallback; With the SDK middleware; With a manual retry; Claude Models on Google Cloud (Google managed) and Microsoft Foundry; Which speed ran
-  - Refusals in Message Batches; Common pitfalls; Next steps; Availability
+## Prompting Claude Sonnet 5.6
+
+- **Distilled (all models):** ask for the plan first and for updates at named events (with Opus 5.6; the forced-narration entry); the reasoning-echo refusal.
+- **Distilled (scoped, Sonnet 5.6):** §When a missing line is a finding (with Opus 5.6); §Thinking-depth lines (the minimal-thinking text works); §Carrying work through and staying in scope (fewer questions, no unrequested changes); §Writing and output (formatting rules followed very closely; complete reports); §Memory and summaries; §Search and tool use (long web research; citations against a no-markup rule; computer-use batching); §Chatbots and safeguards (rules hold for the whole conversation, with Haiku 5.5; rules in the system prompt, user text in JSON).
+- **Excluded:** effort, thinking settings, `max_tokens`, compaction settings, tool removal and its system prompt line (tied to how the harness edits its tool list), the memory-recall pair of lines and the line before the first tool call (latency tuning for thinking-off migrations), publishing web page edits before checking them (one product's latency), refusal handling.
+- **Outline (H2 › H3):** Where to start; Calibrate effort; Migrate from thinking off › Reduce thinking; Speed up memory recall; Show text before tool calls; Limit questions and unrequested changes; Limit long web research; Reduce pauses in computer use; Speed up webpage edits; Ask for progress updates; Ask for complete final reports; Save progress to memory; Use compaction on long tasks › Keep file paths in summaries; Keep early details in summaries; Hide summaries from end users; Reduce calls to removed tools; Reinforce system prompt rules; Restore missing citations; Review formatting instructions; Handle safeguard refusals; More on Claude Sonnet 5.6
+
+## Getting the most out of Opus 5.6 (claude.dev blog)
+
+- **Distilled (scoped, Opus 5.6):** §Carrying work through and staying in scope (how much testing a coding prompt asks for); §Writing and output (the "sacrifice grammar" example).
+- **Excluded:** demo results, model choice, effort, API settings, prompts for one-off demos, a target duration in the prompt ("a few of them stopped before they were finished"), and advice the references already carry: a stated goal and score with the method left open, a fresh reviewer, clear follow-up requests.
+- **Outline (H2 › H3):** Quick tips; Give it the full problem › Try it on everyday software work; Show it drawings and screenshots; Change the requirements midway; Give it access to a mouse; Use it to make animations; Decide how much it should check its work › Ask for a second round of review; Use subagents for review; Tell it how closely to review; Compare Opus 5.6 with Fable 5.2; Flag it if a safe task gets blocked; Set up your API calls; Get started
+
+## Refusal categories
+
+An API reference page. Its section "Reasoning extraction" carries prompt guidance, and the prompting pages link to it.
+
+- **Distilled (all models):** the models that "might return the category" are Fable 5.2, 5.1 and 5, Mythos 5.2, 5.1 and 5, Opus 5.6, 5.5 and 5, Sonnet 5.6 and 5.5, and Haiku 5.5, so the reasoning-echo entry is harmful on them only; its named triggers (reasoning in tags, a reasoning or trace field in JSON or tool input, examples or earlier turns that show reasoning in tags) are in the entry. Allowed: a short explanation, evidence, a summary of actions taken (already the entry's "Not this pattern").
+- **Excluded:** private notes and running logs (no reference entry rests on them alone), and what triggers the other categories.
+- **Outline (H2 › H3):** Values; Handling by category; Categories by model; Security and life sciences work; Cryptography research; Math research refusals; Reasoning extraction; More on refusals and fallback; More reference; Examples
