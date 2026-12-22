@@ -29,9 +29,9 @@ The pattern is Karpathy's "LLM Wiki" (three layers: the sources nobody edits thr
 | Mode | Read first | Then follow |
 |---|---|---|
 | build | `references/build.md`, `references/pages.md`, `references/readme.md`, every file in `templates/`, `../../references/extraction.md` | `references/build.md` |
-| update | `references/update.md`, `references/pages.md` | `references/update.md`, "Update" |
+| update | `references/update.md`, `references/pages.md`, and `references/build.md` §5 | `references/update.md`, "Update" |
 | questions | `references/update.md`, `references/pages.md`, `templates/questions.md.tmpl` | `references/update.md`, "Questions" |
-| lint | `references/update.md`, and `references/pages.md` §What the lint checks | `references/update.md`, "Lint" |
+| lint | `references/update.md`, and `references/pages.md` §Rules and §What the lint checks | `references/update.md`, "Lint" |
 | view | `references/update.md` | `references/update.md`, "View" |
 
 **Tools.** `tools/wiki.py` (standard library only: the lint, affected pages, the viewer, the pages it writes from the code, and copying the tools; `wiki.py --help` lists every command) and `tools/wiki_browser.py` (diagram rendering and a viewer check, which need a browser). The runbooks write `<skill folder>` for this folder, so their commands are:

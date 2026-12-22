@@ -1,6 +1,6 @@
 # Extraction method
 
-How the `code-map` skill turns a repository into the nodes and edges the viewer draws. The method is language-agnostic; §9 gives per-language starting points and §10 the editor link schemes. Read this before discovering scope (runbook Step 2) and keep it open while extracting (Step 3).
+How the `code-map` skill turns a repository into the nodes and edges the viewer draws. The method is language-agnostic; §9 says what to do about the language and §10 the editor link schemes. Read this before discovering scope (runbook Step 2) and keep it open while extracting (Step 3).
 
 The plugin's `wiki` skill shares this file: §1, §2, §4, §8 and §9 find what its first build covers, §2 and the `other-process` rule of §6 give what its run-and-debug page warns about, the qualified names of §7 (without the `fn:` prefix) are its `path#Symbol` sources, and its viewer uses the schemes of §10, which `skills/wiki/tools/wiki.py` repeats in `EDITORS` and must keep in step with.
 
@@ -84,23 +84,15 @@ IDs keep a user's notes attached across regenerations, so they derive only from 
 
 There is no fixed node budget. Scope is a judgment about what explains the architecture, made against one test: can a reader scan each layer in one view? Keep, in this order, what the entry point reaches, what has fan-in from more than one subsystem, and what the focus or the arguments name. Leave out vendored and generated code, tests, and one-off scripts unless named. When the repository is larger than one readable map, map the primary pipeline, name the other subsystems in the overview, and tell the user how to get each one with a focus argument. Everything left out is listed by name in `meta.scope.cut` and in the final summary, so nothing disappears silently.
 
-## 9. Per-language starting points
+## 9. The language
 
-Use tooling only when it is already present; never install. The last row covers everything not listed — the method does not depend on the language.
+The method does not depend on the language. Use the language's own manifests, entry-point conventions and import syntax, and its analysis tooling only when that is already present; never install. For a language you do not know, the entry point is the file the README says to run, and a search of the code finds the import keyword.
 
-| Language | Manifests | Entry-point conventions | Import syntax to parse | Tooling, if present |
-|---|---|---|---|---|
-| Python | `pyproject.toml`, `setup.py`, `requirements*.txt` | `__main__`, `[project.scripts]`, `manage.py`, `cli.py` | `import x`, `from x import y` | `python -m ast`, `pydeps`, `pyan3`, `jedi` |
-| TypeScript / JavaScript | `package.json`, `tsconfig.json` | `bin`, `main`, `index.*`, framework routes (`app/`, `pages/`, `routes/`) | `import ... from`, `require()`, `export ... from` | `tsc --listFiles`, `madge`, `dependency-cruiser`, `ts-morph` |
-| C / C++ / CUDA | `CMakeLists.txt`, `Makefile`, `meson.build`, `compile_commands.json` | `main()`, `add_executable` targets, kernels launched from host code | `#include "..."` for repository headers; `<<<>>>` launches count as call edges | `clangd`, `clang -MM`, `cmake --graphviz`, `doxygen` XML |
-| Rust | `Cargo.toml` | `fn main`, `[[bin]]`, `lib.rs` | `mod`, `use crate::` | `cargo metadata`, `cargo modules`, `rust-analyzer` |
-| Go | `go.mod` | `func main` under `cmd/*`, `package main` | `import "module/path"` | `go list -deps`, `gopls` |
-| Java / Kotlin | `pom.xml`, `build.gradle*` | `public static void main`, `@SpringBootApplication`, controllers | `import a.b.C` | `jdeps`, IDE indexes |
-| C# | `*.csproj`, `*.sln` | `static void Main`, `Program.cs`, controllers | `using A.B` | `dotnet build` output, Roslyn |
-| MATLAB | none; `startup.m`, `+package` folders | top-level scripts, `function` files named after the entry | calls by file name, `import pkg.*` | `matlab.codetools.requiredFilesAndProducts`, `depfun` |
-| R / Julia | `DESCRIPTION`, `Project.toml` | `main.R`, `run.jl`, `NAMESPACE` exports | `source()`, `library()`, `using`, `include()` | `pkgdepends`, `PkgDependency` |
-| Shell / Make / notebooks | none | the top-level script, the default target, the first cell | `source`, `.`, `include`, `%run` | none; read the files |
-| Anything else | whatever declares dependencies | the file the README says to run | the language's import or include keyword, found by grep | none; read the files |
+These cases need a rule, because the language does not settle them:
+
+- **C, C++, CUDA**: an import edge is an `#include "..."` of a repository header, and launching a kernel from host code (`<<<>>>`) is a call edge.
+- **MATLAB**: a file calls another by its file name, with no import line, so that call is the import edge.
+- **Make and notebooks**: the entry point is the default target or the first cell, and `include` and `%run` are the import edges.
 
 ## 10. Editor link schemes
 

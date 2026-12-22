@@ -31,6 +31,7 @@ You are running `function-map` from the `code-map` plugin. You make one page tha
 
 - `references/method.md`: how to choose what to draw, how to get real values, and what each block and arrow must say. Follow it.
 - `references/spec.md`: the spec you write for this project, and what the builder does with it.
+- the text at the top of `tools/fmap.py` (every name a spec may define) and of `tools/record.py` (which functions to record, and the recorder's settings). You need both after the user's yes, when opening them would ask for permission.
 - `references/cold-read.md`: the brief for the reader who checks the page cold.
 - `../../references/extraction.md`: the plugin's shared method for finding entry points and the main pipeline.
 
@@ -43,7 +44,7 @@ python ${CLAUDE_SKILL_DIR}/tools/fmap_check.py <page.html>
 python ${CLAUDE_SKILL_DIR}/tools/fmap_look.py <page.html> --out <folder>
 ```
 
-`tools/record.py` is the recorder: it is imported by the run you set up, as `references/method.md` describes, and is not a command of its own.
+`tools/record.py` is the recorder: it is imported by the run you set up, as `references/method.md` describes, and is not a command of its own. It records Python programs only, and the builder reads signatures, lines and steps from `.py` files only. When the flow is in another language, say so in step 1 and propose what a page can still show: runs taken from a capture, whose blocks have no code (`references/spec.md`, "A run without a recording").
 
 These bind every step, in priority order when they collide:
 

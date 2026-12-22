@@ -9,7 +9,7 @@ All paths are relative to the repository root with forward slashes. Lines are 1-
 | Field | Type | Meaning |
 |---|---|---|
 | `meta` | object | repository identity, editor scheme, scope summary (below) |
-| `overview` | string | 3 to 5 sentence architecture summary of the scope |
+| `overview` | string | short architecture summary of the scope: what the subsystems are for and how they work together |
 | `subsystems` | array | layer 1 nodes |
 | `modules` | array | layer 2 nodes |
 | `moduleEdges` | array | layer 2 import edges |
@@ -73,11 +73,11 @@ One subsystem, two modules, one import edge, two stages, two functions. Every re
     "editorScheme": "vscode://file/{abs_path}:{line}:{col}",
     "generated": "2026-09-02",
     "lang": "English",
-    "scope": { "focus": null, "entry": "fn:imgpipe/cli.py#main", "kept": "The CLI pipeline from an image folder to a metrics report.", "cut": ["tests/", "scripts/bench.py"] }
+    "scope": { "focus": null, "entry": "fn:imgpipe/cli.py#main", "kept": "The CLI pipeline from an image folder to decoded arrays.", "cut": ["tests/", "scripts/bench.py"] }
   },
-  "overview": "imgpipe is a command-line image pipeline. The CLI parses arguments, loads a folder of images into arrays, runs a detector over each, and writes a metrics report. Loading and detection are separate modules so detectors can be swapped without touching I/O.",
+  "overview": "imgpipe is a command-line image loader. The CLI parses arguments and loads a folder of images into arrays. Loading is a module of its own, so another image source can be added without touching the CLI.",
   "subsystems": [
-    { "id": "sub:imgpipe", "name": "imgpipe", "summary": "The package: CLI, loading, detection.", "modules": ["mod:imgpipe/cli.py", "mod:imgpipe/load.py"] }
+    { "id": "sub:imgpipe", "name": "imgpipe", "summary": "The package: CLI and loading.", "modules": ["mod:imgpipe/cli.py", "mod:imgpipe/load.py"] }
   ],
   "modules": [
     { "id": "mod:imgpipe/cli.py", "name": "cli", "path": "imgpipe/cli.py", "line": 1, "purpose": "Argument parsing and the top-level run loop.", "subsystem": "sub:imgpipe", "functions": ["fn:imgpipe/cli.py#main"], "flags": [] },
@@ -91,7 +91,7 @@ One subsystem, two modules, one import edge, two stages, two functions. Every re
     "stages": [
       { "id": "stage:01-main", "name": "Parse arguments", "purpose": "Turns argv into a Config.", "path": "imgpipe/cli.py", "line": 12,
         "input": { "type": "list[str]", "desc": "argv", "inferred": false },
-        "output": { "type": "Config", "desc": "validated paths and thresholds", "inferred": false },
+        "output": { "type": "Config", "desc": "validated input folder and options", "inferred": false },
         "functions": ["fn:imgpipe/cli.py#main"], "flags": [] },
       { "id": "stage:02-load_folder", "name": "Load images", "purpose": "Reads every image under the input folder into memory.", "path": "imgpipe/load.py", "line": 8,
         "input": { "type": "Config", "desc": "input folder path", "inferred": false },
@@ -102,7 +102,7 @@ One subsystem, two modules, one import edge, two stages, two functions. Every re
   "functions": [
     { "id": "fn:imgpipe/cli.py#main", "name": "main", "path": "imgpipe/cli.py", "line": 12, "endLine": 40, "module": "mod:imgpipe/cli.py",
       "signature": "def main(argv: list[str] | None = None) -> int",
-      "purpose": "Parses arguments, then runs load, detect, and report in order.",
+      "purpose": "Parses arguments, then loads the images.",
       "inputs": [ { "name": "argv", "type": "list[str] | None", "desc": "command line, defaults to sys.argv", "inferred": false } ],
       "outputs": [ { "type": "int", "desc": "process exit code", "inferred": false } ],
       "calls": [ { "to": "fn:imgpipe/load.py#load_folder", "confidence": "seen", "evidence": "imgpipe/cli.py:22" } ],
@@ -122,7 +122,7 @@ One subsystem, two modules, one import edge, two stages, two functions. Every re
 
 1. The JSON parses, and the HTML file contains exactly one `code-map-data` script block whose content is that JSON.
 2. Every id referenced anywhere (`subsystem`, `modules`, `functions` when not a plain `name@line` string, `from`, `to`, `calls[].to`, `pipeline.entry`, `stages[].functions`, `stage`) exists as a node.
-3. Every node has `path` and `line`; every edge has `evidence` in `path:line` form.
+3. Every module, stage and function has `path` and `line` (a subsystem has its modules, which carry theirs); every edge has `evidence` in `path:line` form.
 4. Every edge has `confidence` equal to `seen` or `inferred`; every type object has a boolean `inferred`.
 5. `meta.scope.cut` names everything left out of the map, so nothing disappears silently.
 6. Every function flagged `other-process` has a `runsIn`.

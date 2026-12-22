@@ -12,18 +12,18 @@ Three user-invoked skills for understanding a repository and keeping its documen
 
 ## code-map: the layered map
 
-Build an interactive, layered map of a repository as one local HTML file, so you can read the full picture top-down, click any node to open its source in your editor, and plan refactors or comments from what you see. Four layers: an architecture overview, a module dependency map, the algorithm pipeline with the typed data flowing between stages, and the functions inside each stage. Every node carries a one-sentence purpose, typed inputs and outputs, hotspot flags, an **Open in editor** link, and a notes field; every edge cites the `path:line` it was seen on.
+Build an interactive, layered map of a repository as one local HTML file, so you can read the full picture top-down, click any node to open its source in your editor, and plan refactors or comments from what you see. Four layers: an architecture overview, a module dependency map, the algorithm pipeline with the typed data flowing between stages, and the functions inside each stage. Every node carries its purpose and a notes field; modules, stages and functions add an **Open in editor** link and hotspot flags, and stages and functions their typed inputs and outputs; every edge cites the `path:line` it was seen on.
 
 ### What you get
 
 | Layer | Nodes | Edges |
 |---|---|---|
-| 1 Overview | subsystems, plus a 3 to 5 sentence architecture summary | — |
+| 1 Overview | subsystems, plus a short architecture summary | — |
 | 2 Module dependency map | files or modules in scope | imports, with the line of the import statement |
 | 3 Algorithm pipeline | ordered stages from the entry point's input to its output | the data type passed between stages |
 | 4 Functions inside a stage | the functions a stage calls, with signatures | calls, with the line of the call site |
 
-Every node: name, kind, `path:line`, one-sentence purpose (two for stages), inputs and outputs with types (inferred types are marked), hotspot flags, callers and callees, a deep link to your editor, and a notes field that persists in your browser across regenerations.
+Every node: name, kind, what it is for, what it is connected to, and a notes field that persists in your browser across regenerations. Modules, stages and functions add `path:line`, a deep link to your editor and hotspot flags; stages and functions add inputs and outputs with types (inferred types are marked).
 
 Hotspot flags: `no-doc`, `untyped`, `high-fan-in`, `long`, `todo`, `no-callers` — the places to comment, type, or refactor first — and `other-process`, code a debugger attached to the entry point never stops in, with how to reach it. The pipeline layer also lists what the entry point needs before it starts, such as a particular interpreter or a running service. Definitions are in `references/extraction.md` §6; they are judgments relative to the code in scope, not fixed thresholds.
 
@@ -31,7 +31,7 @@ Hotspot flags: `no-doc`, `untyped`, `high-fan-in`, `long`, `todo`, `no-callers` 
 
 The map is built for auditing and debugging, so it never draws what it did not see:
 
-- Every node and edge cites `path:line`.
+- Every module, stage, function and edge cites `path:line`.
 - An edge that could not be confirmed statically (dynamic dispatch, reflection, string-based imports, plugin registries) is drawn dashed and labeled `inferred`.
 - Types missing from the code are inferred from usage and marked `inferred`.
 - Anything left out of the map is listed by name, so nothing silently disappears.
@@ -66,7 +66,7 @@ Open the output file from disk in any browser. Notes you type are saved in that 
 
 ### Customizing the viewer
 
-`skills/code-map/templates/viewer.html` is a reference viewer, not a fixed UI: the runbook lets the model adapt layout, styling, or add views when your stated purpose calls for it, as long as the file keeps every interaction you asked for (the checklist in `skills/code-map/SKILL.md` Step 4). The viewer reads one JSON object from its `code-map-data` script block; the contract is in `skills/code-map/references/data-schema.md`, with a canonical example and the integrity checks the run performs before reporting. To change the viewer for every future run, edit the template; to change it for one repository, ask for the adaptation when you invoke the skill.
+`skills/code-map/templates/viewer.html` is a reference viewer, not a fixed UI: the runbook lets the model adapt layout, styling, or add views when your stated purpose calls for it, as long as the file keeps every item of the checklist in `skills/code-map/SKILL.md` Step 4. The viewer reads one JSON object from its `code-map-data` script block; the contract is in `skills/code-map/references/data-schema.md`, with a canonical example and the integrity checks the run performs before reporting. To change the viewer for every future run, edit the template; to change it for one repository, ask for the adaptation when you invoke the skill.
 
 ## wiki: a code wiki that stays current
 
