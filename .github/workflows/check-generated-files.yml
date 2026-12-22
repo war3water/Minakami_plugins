@@ -1,0 +1,20 @@
+# Runs after every push. It rebuilds the generated files (manifest copies, installer lists, prompt-audit's
+# model files, agent-coord-bootstrap's record of earlier template text) and fails when the pushed ones differ.
+# It only reports. To fix a failure, run scripts/sync-manifests.sh and commit what changed.
+name: Check generated files
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the record of earlier template text is built from the whole git history
+      - run: bash scripts/sync-manifests.sh
+      - run: git add --intent-to-add . && git diff --exit-code
