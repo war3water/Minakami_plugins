@@ -8,7 +8,7 @@ Weight D1, D5, and D6 up for these models: explicit goals and defaults are load-
 
 ## Models
 
-OpenAI publishes prompting guidance per generation; one page covers several series (Astra, Sol, Terra, Luna), so models of one generation share a model file. Status is the vendor's, checked on 2026-12-12; "newest" marks the newest model of its series. A model the vendor has shut down is not listed.
+OpenAI publishes prompting guidance per generation; one page covers several series (Astra, Sol, Terra, Luna), so models of one generation share a model file. Status is the vendor's, checked on 2026-12-22; "newest" marks the newest model of its series. A model the vendor has shut down is not listed.
 
 | Model | Id | Series | Model file | Status |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@ OpenAI publishes prompting guidance per generation; one page covers several seri
 | GPT-6 Sol | `gpt-6-sol` | Sol | `providers/openai/gpt-6-sol.md` | Active |
 | GPT-6 Luna | `gpt-6-luna` | Luna | `providers/openai/gpt-6-luna.md` | Active, newest |
 
-Served with no current per-model page, so this file is their whole basis: GPT-6 Cyber; GPT-5.6 Sol, Terra, Luna and Cyber; GPT-5.5 and GPT-5.5 Pro; GPT-5.4, GPT-5.4 mini and GPT-5.4 Pro; GPT-5.2 and GPT-5.2 Pro; Chat Latest; gpt-oss-120b and gpt-oss-20b; GPT-Rosalind (approved organizations). Deprecated: GPT-5.4 nano, GPT-5.3 Codex and GPT-5.1 (shutdown 2027-04-01), GPT-5.5 Cyber Preview (2027-02-01), GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini (2027-01-14); GPT-5, GPT-5 mini, GPT-5 nano, GPT-5 pro, o3 and o3-pro were due to shut down on 2026-12-11.
+Served with no current per-model page, so this file is their whole basis: GPT-6.2 Cyber (`gpt-6.2-cyber`, approved organizations) and GPT-6 Cyber; GPT-5.6 Sol, Terra, Luna and Cyber; GPT-5.5 and GPT-5.5 Pro; GPT-5.4, GPT-5.4 mini and GPT-5.4 Pro; GPT-5.2 and GPT-5.2 Pro; Chat Latest; gpt-oss-120b and gpt-oss-20b; GPT-Rosalind (approved organizations). Deprecated: GPT-5.4 nano, GPT-5.3 Codex and GPT-5.1 (shutdown 2027-04-01), GPT-5.5 Cyber Preview (2027-02-01), GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini (2027-01-14). Shut down on 2026-12-11: GPT-5, GPT-5 mini, GPT-5 nano, GPT-5 pro, o3 and o3-pro.
 
 ## All OpenAI models
 

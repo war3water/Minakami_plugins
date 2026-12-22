@@ -6,7 +6,7 @@ Cite as `[ref: providers/meta.md §<section>]`. Universal patterns are in `gener
 
 ## Models
 
-Status is the vendor's, checked on 2026-12-12; "newest" marks the newest model of its series. Meta publishes no deprecation list.
+Status is the vendor's, checked on 2026-12-22; "newest" marks the newest model of its series. Meta publishes no deprecation list.
 
 | Model | Id | Series | Model file | Status |
 |---|---|---|---|---|
@@ -17,7 +17,8 @@ Status is the vendor's, checked on 2026-12-12; "newest" marks the newest model o
 | Muse Ember 1.1 | `muse-ember-1.1` | Muse Ember | `providers/meta/muse-ember-1-1.md` | Active, newest |
 | Muse Ember 1.0 | `muse-ember-1.0` | Muse Ember | `providers/meta/muse-ember-1-0.md` | Active |
 | Muse Spark Open | `meta-models/Muse-Spark-Open-816B-A42B` (open weights) | Muse Spark Open | `providers/meta/muse-spark-open.md` | Active |
-| Muse Glimmer | `meta-models/Muse-Glimmer-30B` (open weights) | Muse Glimmer | `providers/meta/muse-glimmer.md` | Active |
+| Muse Glimmer 1.5 | `meta-models/Muse-Glimmer-1.5-30B` (open weights) | Muse Glimmer | none: Meta's prompting guide has a section on 1.5 that this plugin doesn't cover yet | Active, newest |
+| Muse Glimmer 1.0 | `meta-models/Muse-Glimmer-30B` (open weights) | Muse Glimmer | `providers/meta/muse-glimmer-1-0.md` | Active |
 | Llama 4 Maverick | `meta-llama/Llama-4-Maverick-17B-128E-Instruct` (open weights) | Llama 4 | `providers/meta/llama-4-maverick.md` | Not in Meta's current model list; open weights still published |
 | Llama 4 Scout | `meta-llama/Llama-4-Scout-17B-16E-Instruct` (open weights) | Llama 4 | `providers/meta/llama-4-scout.md` | Not in Meta's current model list; open weights still published |
 

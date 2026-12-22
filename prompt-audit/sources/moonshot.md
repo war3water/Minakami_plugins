@@ -2,9 +2,9 @@
 
 Read by `check-sources` when it compares Moonshot's pages. Each page section states what is distilled now, at which scope, and what is excluded; it is rewritten, never appended to, when the page changes (see "Keeping the registry bounded" in `SOURCES.md`). "All models" means `references/providers/moonshot.md`; "scoped" means an entry in `sources/moonshot-entries.md`, named by its section.
 
-## Known matches at last discovery (2026-12-12)
+## Known matches at last discovery (2026-12-22)
 
-Under `https://platform.kimi.ai/docs/guide/`: `prompt-best-practice`, `use-json-mode-feature-of-kimi-api`, `response_format`, `use-kimi-k3-to-setup-agent`, `tool-calling-best-practices` (redirected from `kimi-k3-tool-calling-best-practice`), `tool-call-repeat`, `use-dynamic-tool-loading`, `use-advisor-tool`, `use-kimi-api-to-complete-tool-calls`, `programmatic-tool-calling`, `best-practices-for-web-search`, `benchmark-best-practice`, `context-caching`, `kimi-k3-1-pro-quickstart`, `kimi-k3-quickstart`, `use-kimi-in-hermes-agent`, `codex-kimi`, `use-kimi-in-openclaw`, `use-partial-mode-feature-of-kimi-api`, `use-kimi-api-for-file-based-qa`, `use-thinking-models`; plus `/docs/models.md`.
+Under `https://platform.kimi.ai/docs/guide/`: `prompt-best-practice`, `use-json-mode-feature-of-kimi-api`, `response_format`, `use-kimi-k3-to-setup-agent`, `tool-calling-best-practices` (redirected from `kimi-k3-tool-calling-best-practice`), `tool-call-repeat`, `use-dynamic-tool-loading`, `use-advisor-tool`, `use-kimi-api-to-complete-tool-calls`, `programmatic-tool-calling`, `best-practices-for-web-search`, `benchmark-best-practice`, `context-caching`, `kimi-k3-1-pro-quickstart`, `kimi-k3-2-flash-quickstart`, `kimi-k3-quickstart`, `use-kimi-in-hermes-agent`, `codex-kimi`, `use-kimi-in-openclaw`, `use-partial-mode-feature-of-kimi-api`, `use-kimi-api-for-file-based-qa`, `use-thinking-models`; plus `/docs/models.md`.
 
 ## Seen, not registered
 
@@ -38,3 +38,11 @@ Under `https://platform.kimi.ai/docs/guide/`: `prompt-best-practice`, `use-json-
 - **Distilled (all models):** character description and situational guidance in role-play prompts (§Role-play and long conversations); file content, not a file id, in the prompt (§Instructions and output length).
 - **Excluded:** `partial` mode, re-sending the system prompt (harness), one system message per file (message structure).
 - **Outline:** Partial Mode › Make the model continue from a given prefix; Complete output truncated by max_tokens; Fix the character identity with the `name` field; Maintain character consistency in long conversations. File-Based Q&A › Q&A on Multiple Files; Best Practices for File Management
+
+## Kimi K3.2 Flash quickstart
+
+The model is announced but not on the API platform yet; access is through sales.
+
+- **Candidates (scoped, Kimi K3.2 Flash):** it "tends to over-explain", so state the length or format in the prompt; it "may occasionally inspect files or directories outside the assigned scope", so set explicit boundaries in the prompt or `AGENTS.md`.
+- **Excluded:** reasoning effort (overthinking at `max`), sandboxing and approval controls, tool, caching and structured-output parameters.
+- **Outline (H2 › H3):** Overview › Performance and cost efficiency; Everyday use cases; Usage recommendations and known limitations; Access requirements; Get started; Basic call; Reasoning effort; Streaming; Vision input; Structured output; Partial Mode; Custom tools and `tool_choice`; Dynamic tool loading; 1M context and TTL caching; Official tools; Important limits; FAQ; Related docs

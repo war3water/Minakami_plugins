@@ -2,7 +2,7 @@
 
 Read by `check-sources` when it compares Meta's pages. Each page section states what is distilled now, at which scope, and what is excluded; it is rewritten, never appended to, when the page changes (see "Keeping the registry bounded" in `SOURCES.md`). "Scoped" means an entry in `sources/meta-entries.md`, named by its section; Meta has no all-models guidance.
 
-## Known matches at last discovery (2026-12-12)
+## Known matches at last discovery (2026-12-22)
 
 From `https://dev.meta.ai/llms.txt`: `docs/muse-spark-open/prompting.md`, `docs/muse-glimmer/prompting.md`, `docs/models.md`, `docs/media-understanding.md`, `docs/computer-use.md`. Llama 4 from Meta's GitHub `meta-llama/llama-models` (`models/llama4/MODEL_CARD.md`).
 
@@ -20,9 +20,15 @@ From `https://dev.meta.ai/llms.txt`: `docs/muse-spark-open/prompting.md`, `docs/
 
 ## Muse Glimmer prompting guide
 
-- **Distilled (scoped, Muse Glimmer):** §System prompt structure (specific task, constraints up front, no meta-instructions about internals); §Tools and reasoning (no step-by-step prompting).
-- **Excluded:** chat template, special tokens, roles and recipients, sampling.
-- **Outline (H2):** Chat template; Special tokens; Roles and recipients; System prompts; Reasoning and chain-of-thought; Tool calling; Multimodal input; Multi-turn conversations; Temperature and sampling; Common pitfalls; Next steps
+Covers Muse Glimmer 1.5 and 1.0 in separate sections; the page says prompts and special tokens written for one version don't carry over to the other.
+
+- **Distilled (scoped, Muse Glimmer 1.0):** §System prompt structure (specific task, constraints up front, no meta-instructions about internals); §Tools and reasoning (no step-by-step prompting).
+- **Pending:** the Muse Glimmer 1.5 section. Its claims agree with Muse Spark Open's, so it joins those entries: rules that must always hold go first, with the structured template; no tool descriptions in the system prompt; the `Reasoning strength: <number>.` line overrides the API setting; media goes next to the text that refers to it (images and video, no audio).
+- **Excluded:** chat template, special tokens, roles and recipients, sampling, `reasoning_effort`.
+- **Outline (H2 › H3):**
+  - Muse Glimmer 1.5 › Structure a conversation; Write a system prompt; Control reasoning; Call tools; Send images and video
+  - Muse Glimmer 1.0 › Chat template; Special tokens; Roles and recipients; System prompts; Reasoning and chain-of-thought; Tool calling; Multimodal input; Multi-turn conversations; Temperature and sampling; Common pitfalls
+  - Next steps
 
 ## Image, video, and audio understanding; Build a computer-use agent
 

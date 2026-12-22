@@ -2,7 +2,7 @@
 
 Read by `check-sources` when it compares Qwen's pages. Each page section states what is distilled now, at which scope, and what is excluded; it is rewritten, never appended to, when the page changes (see "Keeping the registry bounded" in `SOURCES.md`). "All models" means `references/providers/qwen.md`; "scoped" means an entry in `sources/qwen-entries.md`, named by its section.
 
-## Known matches at last discovery (2026-12-12)
+## Known matches at last discovery (2026-12-22)
 
 Model Studio (`https://www.alibabacloud.com/help/en/model-studio/`): `prompt-engineering-guide`, `qwen-structured-output`, `deep-thinking`, `text-generation-model`, `model-list-text-generation`, `model-depreciation`. Hugging Face: `Qwen/Qwen3.5-27B`, `Qwen/Qwen3.6-27B`, the Qwen3.8 cards, `Qwen/Qwen4-35B-A3B`.
 

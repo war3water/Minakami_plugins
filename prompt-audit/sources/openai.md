@@ -2,7 +2,7 @@
 
 Read by `check-sources` when it compares OpenAI's pages. Each page section states what is distilled now, at which scope, and what is excluded; it is rewritten, never appended to, when the page changes (see "Keeping the registry bounded" in `SOURCES.md`).
 
-## Known matches at last discovery (2026-12-12)
+## Known matches at last discovery (2026-12-22)
 
 - **Cookbook** (`path`, registry `date`): `examples/gpt4-1_prompting_guide` (2025-04-14), `examples/gpt-5/gpt-5_prompting_guide` (2025-08-07), `examples/gpt-5/gpt-5-1_prompting_guide` (2025-11-13), `examples/gpt-5/gpt-5-2_prompting_guide` (2025-12-11), `examples/gpt-5/codex_prompting_guide` (2026-02-25). The GPT-5, GPT-5.1, and GPT-5.2 guides carry `archived: true` in the registry and are still served. Skipped by the rule: the Realtime, Sora 2, GPT Image, Whisper, and ChatGPT Enterprise prompting guides.
 - **API docs** (under `/api/docs/guides/`): `prompt-engineering`, `prompting`, `prompting/migrate-from-prompt-object`, `prompt-guidance-gpt-5p6`, `latest-model/gpt-4.1`, `latest-model/gpt-5`, `latest-model/gpt-5.1`, `latest-model/gpt-5.2`, `latest-model/gpt-5.3-codex`, `latest-model/gpt-5.4`, `latest-model/gpt-5.5`, `latest-model/gpt-5.6`, `latest-model/gpt-6-astra` ("Using GPT-6", also covering GPT-6.1 Sol and GPT-6.1 Terra), `latest-model/gpt-6.2-astra` ("Using GPT-6.2", GPT-6.2 Astra and Sol), `latest-model/gpt-6.3-astra` ("Using GPT-6.3", GPT-6.3 Astra; the `latest-model` hub serves this page). Skipped by the rule: `live-prompting`, `voice-prompting`, `frontend-prompt`, `prompt-caching`, `prompt-generation`, `prompt-optimizer`.
@@ -16,7 +16,7 @@ Read by `check-sources` when it compares OpenAI's pages. Each page section state
 
 ## GPT-5 prompting guide (Cookbook)
 
-A provider-wide guide, together with the API docs' Prompt engineering page; its claims apply to all models.
+A provider-wide guide, together with the API docs' Prompt engineering page; its claims apply to all models. GPT-5 itself is shut down, so the page covers no served model: a claim below needs a current page behind it to stay.
 
 - **Distilled (all models):** literal instruction-following, with explicit defaults and stop conditions; a single persistence stance; sensitivity to contradictions; literal format specs; tool preambles as a cadence lever.
 - **Excluded:** reasoning-effort values, Responses API context reuse, frontend stack recommendations, the Cursor case study, the appendix prompts.
@@ -50,8 +50,6 @@ A provider-wide guide, together with the API docs' Prompt engineering page; its 
   - New features in GPT-5.3 Codex › Preamble messages; Phase (H4: Values; Where it appears; How it's used downstream); Preambles & Personality (H4: Personality (Friendly vs Pragmatic)); Troubleshooting & Metaprompting (H4: Metaprompting for targeted fixes; Some examples)
 
 ## Prompting guidance for GPT-5.6 Sol
-
-The only archived copy predates registration, so this page's content is compared against its coverage note by reading it, and its outline against the snapshot.
 
 - **Distilled (all models):** simplify prompts first; outcome-first prompts and stopping conditions; autonomy and approval boundaries; tool routing (what, when, what not); check work before finishing; the suggested prompt structure (role, personality, goal, success criteria, constraints, tools, output, stop rules).
 - **Excluded:** the verbosity parameter, programmatic tool calling, retrieval budgets, the reasoning-effort sweep, the migration workflow.

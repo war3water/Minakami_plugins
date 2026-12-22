@@ -6,7 +6,7 @@ Cite as `[ref: providers/moonshot.md §<section>]`. Universal patterns are in `g
 
 ## Models
 
-Status is the vendor's, checked on 2026-11-21; "newest" marks the newest model of its series.
+Status is the vendor's, checked on 2026-12-22; "newest" marks the newest model of its series.
 
 | Model | Id | Series | Model file | Status |
 |---|---|---|---|---|
@@ -14,7 +14,7 @@ Status is the vendor's, checked on 2026-11-21; "newest" marks the newest model o
 | Kimi K3.1 Pro high-speed | `kimi-k3.1-pro-highspeed` | K3 | none: its guide's advice is in `agentic.md` | Active |
 | Kimi K3 | `kimi-k3` | K3 | none: its guide's advice is in `agentic.md` | Active |
 
-Served, but with no model-specific guidance, so this file is their whole basis: Kimi K2.7 Code and K2.7 Code high-speed, and Kimi K2.6 (deprecated, retirement expected late December 2026); the older K2 preview and thinking ids (deprecated, no date). Retired: Kimi K2.5 and the `moonshot-v1` family.
+Served, but with no model-specific guidance, so this file is their whole basis: Kimi K2.7 Code and K2.7 Code high-speed, and Kimi K2.6 (deprecated, retirement expected late December 2026); the older K2 preview and thinking ids (deprecated, no date). Announced, but not on the Kimi API platform yet: Kimi K3.2 Flash (`kimi-k3.2-flash`, access through sales); its quickstart has prompting advice that this plugin doesn't cover yet. Retired: Kimi K2.5 and the `moonshot-v1` family.
 
 ## All Kimi models
 

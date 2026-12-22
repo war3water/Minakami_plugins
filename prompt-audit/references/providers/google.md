@@ -8,15 +8,14 @@ Weight D6 up for these models: explicit output structure and end-of-prompt place
 
 ## Models
 
-Status is the vendor's, checked on 2026-12-12.
+Status is the vendor's, checked on 2026-12-22. Google now writes "Gemini Carbon", "Gemini Neon" and "Gemini Hydrogen" for the Gemini 4 models; the ids are unchanged. Not listed: Gemini 4 Argon, whose requests route to Gemini 4 Carbon since 2026-12-15.
 
 | Model | Id | Series | Model file | Status |
 |---|---|---|---|---|
 | Gemini 4 Carbon | `gemini-4-carbon` | Gemini 4 | `providers/google/gemini-4-carbon.md` | Active |
-| Gemini 4 Argon | `gemini-4-argon` | Gemini 4 | `providers/google/gemini-4-argon.md` | Deprecated: from 2026-12-15 not selectable in AI Studio, and API requests route to Gemini 4 Carbon |
 | Gemini 3 Flash | `gemini-3-flash-preview` | Gemini 3 | `providers/google/gemini-3-flash.md` | Preview |
 
-Every other Gemini model has no model-specific guidance, so this file is its whole basis: Gemini 4 Neon and Hydrogen; Gemini 3.8 Flash, 3.6 Flash, 3.5 Flash-Lite and 3.1 Flash-Lite; Gemini 3.1 Pro (`gemini-3.1-pro-preview`, preview); Gemini 2.5 Flash-Lite (served to earlier users only).
+Every other Gemini model has no model-specific guidance, so this file is its whole basis: Gemini Helium (`gemini-helium`); Gemini 4 Neon and Hydrogen; Gemini 3.8 Flash, 3.6 Flash, 3.5 Flash-Lite and 3.1 Flash-Lite; Gemini 3.1 Pro (`gemini-3.1-pro-preview`, preview); Gemini 2.5 Flash-Lite (served to earlier users only).
 
 ## All Gemini models
 

@@ -1,8 +1,8 @@
 <!-- Built by scripts/build-model-files.py from prompt-audit/sources/meta-entries.md. Do not edit by hand: edit the source and rebuild. -->
 
-# Muse Glimmer: model guidance
+# Muse Glimmer 1.0: model guidance
 
-Applies only to Muse Glimmer. Read it with `providers/meta.md`; where an entry here disagrees with that file or with `general.md`, the entry here wins. Cite as `[ref: providers/meta/muse-glimmer.md §<section>]`.
+Applies only to Muse Glimmer 1.0. Read it with `providers/meta.md`; where an entry here disagrees with that file or with `general.md`, the entry here wins. Cite as `[ref: providers/meta/muse-glimmer-1-0.md §<section>]`.
 
 ## System prompt structure
 

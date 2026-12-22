@@ -8,7 +8,7 @@ An entry starts with `- *Applies to:* <model>, <model>.` using names from the ta
 
 | Model | Also covers |
 |---|---|
-| Gemini 4 Carbon | Gemini 4 Argon |
+| Gemini 4 Carbon | — |
 | Gemini 3 Flash | — |
 
 ## Current date and grounding
@@ -17,8 +17,8 @@ An entry starts with `- *Applies to:* <model>, <model>.` using names from the ta
 
 ## Long autonomous runs
 
-- *Applies to:* Gemini 4 Carbon, Gemini 4 Argon. Google's guides say to align on intent before a long run: have the model "surface clarifying questions about edge cases and success criteria upfront" and "confirm it has access to the required tools, docs, and understands the intent before starting", then let it run to completion "while pausing for your confirmation before taking irreversible steps", instead of prompting turn by turn. A long-run prompt that scripts turn-by-turn check-ins works against this; one with no confirmation rule for irreversible steps lacks the one pause the guides keep.
+- *Applies to:* Gemini 4 Carbon. Google's guides say to align on intent before a long run: have the model "surface clarifying questions about edge cases and success criteria upfront" and "confirm it has access to the required tools, docs, and understands the intent before starting", then let it run to completion "while pausing for your confirmation before taking irreversible steps", instead of prompting turn by turn. A long-run prompt that scripts turn-by-turn check-ins works against this; one with no confirmation rule for irreversible steps lacks the one pause the guides keep.
 
 ## Frontend and visual style
 
-- *Applies to:* Gemini 4 Carbon, Gemini 4 Argon. For a specific target style, the guides say to "point Carbon at 1–2 concrete visual references, or ask it to summarize your typography, color palette, and layout rules into a lightweight DESIGN.md file first". A frontend prompt that names a style only in adjectives gives the model less to hold the components to.
+- *Applies to:* Gemini 4 Carbon. For a specific target style, the guides say to "point Carbon at 1–2 concrete visual references, or ask it to summarize your typography, color palette, and layout rules into a lightweight DESIGN.md file first". A frontend prompt that names a style only in adjectives gives the model less to hold the components to.

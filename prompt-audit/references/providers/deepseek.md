@@ -6,11 +6,11 @@ Cite as `[ref: providers/deepseek.md §<section>]`. Universal patterns are in `g
 
 ## Models
 
-Status is the vendor's, checked on 2026-11-21. No DeepSeek model has a model file.
+Status is the vendor's, checked on 2026-12-22. No DeepSeek model has a model file.
 
 | Model | Id | Series | Model file | Status |
 |---|---|---|---|---|
-| DeepSeek V4.1 Flash | `deepseek-flash` | V4 | — | Active, newest |
+| DeepSeek V4.1 Flash | `deepseek-flash` | V4 | — | Active, newest; served by DeepSeek-V4.1-Flash-1214 since 2026-12-14 |
 | DeepSeek V4 Pro | `deepseek-v4-pro` | V4 | — | Active |
 
 Retired: `deepseek-v4-flash` and `deepseek-v4-flash-vision-exp` (the names are still accepted and served by V4.1 Flash), `deepseek-chat` and `deepseek-reasoner` (retired 2026-07-24).
