@@ -3,12 +3,12 @@
 comment threads, connect the agent's session to it, and read every answer back.
 
 Standard library only, Python 3.8 or later. Network use: the local server, bound to 127.0.0.1, and, only when
-started with --ask, a read-only headless agent (claude -p, codex exec, grok -p, pi -p) that answers a comment
-when the user presses "Ask now".
+started with --ask, a read-only headless agent (claude -p, codex exec, grok --prompt-file, pi -p) that answers a
+comment when the user presses "Ask now".
 
 Usage:
     python scripts/page.py new   SLUG [--images FILE ...] [--root DIR]
-    python scripts/page.py build QUESTIONS [--mode artifact|static] [--out PAGE] [--inline-images]
+    python scripts/page.py build QUESTIONS [--mode artifact|static] [--out PAGE] [--inline-images] [--document]
     python scripts/page.py serve QUESTIONS [--ask claude|codex|grok|pi|COMMAND] [--port N] [--open] [--foreground]
     python scripts/page.py wait  QUESTIONS [--timeout SECONDS] [--answers-too] [--name AGENT]
     python scripts/page.py reply QUESTIONS TARGET [TEXT | - | --file FILE] [--name AGENT]
@@ -833,9 +833,8 @@ def fonts_for(data: dict, mode: str) -> str:
     return "<style>\n" + "\n".join(faces) + "\n</style>\n" if faces else ""
 
 
-def render(data: dict, config: dict, mode: str) -> str:
-    """Fill the page template. Artifact mode keeps the fragment form claude.ai Artifacts take (the publisher adds
-    the document skeleton); the others get a full document."""
+def render(data: dict, config: dict, mode: str, document: bool = True) -> str:
+    """Fill the page template: a full document, or the fragment that some Artifact publishers wrap in one themselves."""
     template = TEMPLATE.read_text(encoding="utf-8")
     head, body = template.split("<!-- page:body -->", 1)
 
@@ -845,7 +844,7 @@ def render(data: dict, config: dict, mode: str) -> str:
     head = head.replace("__PAGE_TITLE__", html.escape(str(data.get("title", "Decisions")), quote=False))
     head = head.replace("<!-- page:fonts -->\n", fonts_for(data, mode))
     body = body.replace("__PAGE_DATA__", blob(data)).replace("__PAGE_CONFIG__", blob(config))
-    if mode == "artifact":
+    if not document:
         return head + body
     lang = html.escape(str(data.get("lang") or "en"))
     return (f'<!doctype html>\n<html lang="{lang}">\n<head>\n<meta charset="utf-8">\n'
@@ -909,7 +908,7 @@ def cmd_build(a) -> int:
     if not a.inline_images and out.parent != questions.parent and size:
         print("warning: the page is written outside the task folder, so its relative image paths will not resolve; "
               "add --inline-images or write it next to questions.json", file=sys.stderr)
-    out.write_text(render(page, {"mode": a.mode}, a.mode), encoding="utf-8")
+    out.write_text(render(page, {"mode": a.mode}, a.mode, document=a.mode != "artifact" or a.document), encoding="utf-8")
     print(f"wrote {out} ({a.mode} mode): {describe(data)}")
     print(f"the page's words, to use as they are in your message: {page_words(data)}")
     figs = sorted({str(f.get("src")) for f in figure_list(data) if not str(f.get("src", "")).startswith("data:")})
@@ -929,7 +928,7 @@ def cmd_build(a) -> int:
               "that are new or changed with the page (files left out stay published): "
               + ", ".join(f'"{f}": "{f}"' for f in files))
     if a.mode == "artifact" and data.get("marked_at"):
-        print(f"read back only answers given since the last mark: ArtifactData query on \"answers\" where at >= "
+        print(f"read back only answers given since the last mark: query the \"answers\" collection where at >= "
               f"\"{data['marked_at']}\"")
     for w in warnings:
         print(f"warning: {w}")
@@ -942,41 +941,56 @@ def empty_answers(title: str = "") -> dict:
     return {"app": APP, "format": FORMAT, "title": title, "rev": 0, "answers": {}, "comments": [], "done": None}
 
 
+NOT_ANSWERS = ("it holds no answers this command can read. It takes answers.json, the page's download, or documents "
+               "saved from an Artifact's answers collection, each with its id")
+
+
+def as_document(raw) -> tuple[str, dict] | None:
+    """(question id, answer) when raw is one stored document: its id beside a "data" object or the answer's fields."""
+    if not isinstance(raw, dict):
+        return None
+    did = raw.get("id") or raw.get("docId") or raw.get("key") or str(raw.get("path") or "").rsplit("/", 1)[-1]
+    if not isinstance(did, str) or not did:
+        return None
+    if isinstance(raw.get("data"), dict):
+        return did, raw["data"]
+    if any(k in raw for k in ("choice", "other", "note")):
+        return did, {k: v for k, v in raw.items() if k not in ("id", "docId", "key", "path")}
+    return None
+
+
 def parse_answers(raw) -> tuple[dict, list]:
-    """Answers and comments from answers.json, from a page download, or from a saved Artifact collection listing
-    (a list of documents, each with an id and the answer fields or a "data" object)."""
+    """Answers and comments from answers.json, from a page download, or from documents saved out of an Artifact's
+    collection (one, or a list of them). Raises ValueError when raw holds something else: read as "nothing answered",
+    it would lose what the user wrote."""
     if isinstance(raw, dict) and isinstance(raw.get("answers"), dict):
         return raw["answers"], list(raw.get("comments") or [])
-    docs = None
-    if isinstance(raw, list):
-        docs = raw
-    elif isinstance(raw, dict):
-        for key in ("documents", "docs", "items", "results"):
-            if isinstance(raw.get(key), list):
-                docs = raw[key]
-                break
-        if docs is None and all(isinstance(v, dict) for v in raw.values()):
+    docs = raw if isinstance(raw, list) else [raw] if as_document(raw) else None
+    if docs is None and isinstance(raw, dict):
+        docs = next((raw[k] for k in ("documents", "docs", "items", "results") if isinstance(raw.get(k), list)), None)
+        if docs is None and raw and all(isinstance(v, dict) for v in raw.values()):
             return dict(raw), []
-    answers = {}
-    for d in docs or []:
-        if not isinstance(d, dict):
-            continue
-        did = d.get("id") or d.get("docId") or d.get("key") or str(d.get("path", "")).rsplit("/", 1)[-1]
-        body = d.get("data") if isinstance(d.get("data"), dict) else {k: v for k, v in d.items()
-                                                                      if k not in ("id", "docId", "key", "path")}
-        if did:
-            answers[str(did)] = body
+    answers = dict(d for d in map(as_document, docs or []) if d)
+    listed = docs if docs is not None else [raw]
+    empty = not any(listed) or any(isinstance(d, dict) and d.get("count") == 0 for d in listed)
+    if not answers and not empty:
+        raise ValueError(NOT_ANSWERS)
     return answers, []
 
 
 def load_store(path: Path) -> dict:
     """answers.json as the server writes it; a missing file is an empty store. Also reads what an agent saved from
-    an Artifact: the folder ArtifactData `list` with `out_dir` writes (one <question id>.json per answer), or the
-    listing's text pasted into a file (one {"id": ..., "data": {...}} object per line)."""
+    an Artifact's answers collection: a file with one {"id": ..., "data": {...}} object per line, or a folder with one
+    <question id>.json per answer."""
     if path.is_dir():
         store = empty_answers()
         for f in sorted(path.glob("*.json")):
-            store["answers"][f.stem] = read_json(f)
+            raw = read_json(f)
+            doc = as_document({"id": f.stem, **raw}) if isinstance(raw, dict) else None
+            if doc:
+                store["answers"][doc[0]] = doc[1]
+        if not store["answers"] and any(path.iterdir()):
+            raise ValueError(NOT_ANSWERS)
         return store
     if not path.is_file():
         return empty_answers()
@@ -995,6 +1009,17 @@ def load_store(path: Path) -> dict:
     store["comments"] = [c for c in store.get("comments") or [] if isinstance(c, dict)]
     store["rev"] = int(store.get("rev") or 0)
     return store
+
+
+def asked_store(path: Path, given: str | None) -> dict:
+    """The answers `read` and `mark` work from. A path given with --answers has to be there: a mistyped one must not
+    read as "nothing answered"."""
+    if given and not path.exists():
+        sys.exit(f"error: there is no answers file or folder at {path}")
+    try:
+        return load_store(path)
+    except ValueError as e:
+        sys.exit(f"error: cannot read the answers in {path}: {e}")
 
 
 def update_store(path: Path, change):
@@ -1216,10 +1241,7 @@ def cmd_read(a) -> int:
     data, _ = load_checked(questions)
     files = task_files(questions, a.answers)
     path = files["answers"]
-    try:
-        store = load_store(path)
-    except ValueError as e:
-        sys.exit(f"error: {path} is not valid JSON: {e}")
+    store = asked_store(path, a.answers)
     s = summarize(data, store["answers"], store["comments"], store.get("done"), archived_ids(questions.parent))
     s["answers_file"] = str(path) if path.exists() else None
     if a.json:
@@ -1349,14 +1371,11 @@ def cmd_history(a) -> int:
 def cmd_mark(a) -> int:
     questions = Path(a.questions).resolve()
     data, _ = load_checked(questions)
-    try:
-        answers = load_store(task_files(questions, a.answers)["answers"])["answers"]
-    except ValueError as e:
-        sys.exit(f"error: the answers file is not valid JSON: {e}")
+    answers = asked_store(task_files(questions, a.answers)["answers"], a.answers)["answers"]
     def names(values):  # "a,b", "a b" and "a, b" all work
         return {i.strip() for v in values or [] for i in re.split(r"[,\s]+", v) if i.strip()}
     wanted, reports = names(a.ids), names(a.reports)
-    changed, missing_outcome, archived = [], [], []
+    changed, missing_outcome, archived, unanswered = [], [], [], []
     for q in all_questions(data) if wanted or not reports else []:
         qid = q["id"]
         ans = answers.get(qid) or {}
@@ -1375,6 +1394,8 @@ def cmd_mark(a) -> int:
                 q["round"] = a.round
             if qid in answers:
                 q["read"] = {k: ans.get(k) for k in ("choice", "other", "note", "at")}
+            else:
+                unanswered.append(qid)
             if not q.get("outcome"):
                 missing_outcome.append(qid)
         changed.append(qid)
@@ -1404,6 +1425,10 @@ def cmd_mark(a) -> int:
         print(("reopened: " if a.reopen else "marked answered, now on the Decided tab: ") + ", ".join(changed))
     if archived:
         print(("back on Work status: " if a.reopen else "reports moved to the Decided tab: ") + ", ".join(archived))
+    if unanswered:
+        print("warning: no stored answer for " + ", ".join(unanswered) + ", so the card records none. If the user "
+              "answered on the page, mark again with --answers pointing at those answers; if they answered elsewhere, "
+              'put it in the card\'s "outcome"')
     if missing_outcome:
         print('add an "outcome" to each of these, saying what you did: ' + ", ".join(missing_outcome))
     return 0
@@ -2004,6 +2029,7 @@ def cmd_serve(a) -> int:
         if info:
             print(f"serving {info['url']}  (pid {info['pid']}; answers: {files['answers']}"
                   + (f"; Ask now: {info['ask']}" if info.get("ask") else "") + ")")
+            print("this address opens only in a browser on the computer this command ran on")
             print(f"{describe(data)}. Reloading the page shows edits to questions.json. Stop it with: "
                   f"page.py stop {questions}")
             print(f"the page's words, to use as they are in your message: {page_words(data, info.get('ask'))}")
@@ -2095,6 +2121,8 @@ def main() -> int:
     b.add_argument("--mode", choices=("artifact", "static"), default="static",
                    help="artifact: the page to publish as a claude.ai Artifact; static: a file to open in a browser")
     b.add_argument("--out", help="page path (default: page.html next to questions.json)")
+    b.add_argument("--document", action="store_true",
+                   help="artifact mode: write a complete HTML document, for a publishing tool that asks for one")
     b.add_argument("--inline-images", action="store_true", help="embed images in the page instead of linking them")
     s = sub.add_parser("serve", help="serve the page on 127.0.0.1, with live answers and comment threads")
     s.add_argument("questions")

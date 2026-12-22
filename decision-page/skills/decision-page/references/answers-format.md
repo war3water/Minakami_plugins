@@ -33,4 +33,4 @@ The local server writes `answers.json`; the static page's download has the same 
 - `target` is where the thread sits: `q-` plus a question id, `p-` plus a report id, `g-` plus a glossary anchor, or `page`.
 - `done` is set when the user presses I'm done.
 
-An Artifact keeps answers in its `answers` collection and comments in the platform's own threads. `page.py read --answers` takes what an agent saved from it: the folder ArtifactData `list` writes with `out_dir` (one `<question id>.json` per answer), or the listing's text in a file (one `{"id": ..., "data": {...}}` object per line).
+An Artifact keeps answers in its `answers` collection and comments in the platform's own threads. `page.py read --answers` takes what an agent saved from it: a file with the `{"id": ..., "data": {...}}` objects, one per line or as a list, or a folder with one `<question id>.json` per answer. A file it cannot read stops it with an error, so an answer is never read as missing.

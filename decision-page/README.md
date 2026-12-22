@@ -114,8 +114,11 @@ python decision-page/skills/decision-page/scripts/page.py stop ../page-try/quest
 | Backend | Used when | Answers and comments are kept | The agent reads them with |
 |---|---|---|---|
 | Local page | the default, in every runtime | `answers.json` in the task folder | `page.py read`, and `page.py wait` while it reads along |
-| claude.ai Artifact | you ask for it in Claude Code with the claude.ai Artifact tools | the Artifact's own storage and comment threads | the ArtifactData and ArtifactComments tools, in one turn |
-| Static file | the local server cannot run (a sandbox that forbids opening a port) | your browser; you press **Download answers.json** or **Copy answers** | `page.py read --answers <file>`, or your pasted text |
+| claude.ai Artifact | you ask for it, or your browser is on another computer than the session, in Claude Code with the claude.ai Artifact tools | the Artifact's own storage and comment threads | the session's Artifact tools and `page.py read --answers`, in one turn |
+| Static file | the local server cannot run (a sandbox that forbids opening a port), or your browser is on another computer and there are no Artifact tools | your browser; you press **Download answers.json** or **Copy answers** | `page.py read --answers <file>`, or your pasted text |
+
+The local page's address opens only on the computer the agent runs on. When you work from another one, say so in
+the request.
 
 Each answer holds your choice (an option, `other`, or nothing after Clear), your Other text, your note, and the
 time. When you answer under **Other**, the agent tells you in one line how it read your words before it acts on
@@ -234,8 +237,8 @@ the skill, and the detailed view over the compact one on both projects, so detai
 
 The panel split evenly between 0.4.0 and 0.3.0 pages: 5 verdicts each and 2 ties, all at low confidence.
 0.4.0 scored higher on straightforward (4.6 against 3.7) and lower on examples (4.0 against 4.4), because one
-card had dropped its example to save space. The skill now forbids that, and the build flags a card without one.
-In the four runs after that change, every card had an example with its source.
+card had dropped its example to save space. 0.4.0 then forbade that, and its build flagged a card without one
+(0.6.0 dropped both). In the four runs after that change, every card had an example with its source.
 
 **Fewer rounds of fixes, and history kept out of the way (0.5.0).** Most of a run's extra turns went to fixing
 the build's warnings one edit at a time. 0.5.0 removes the commonest cause: a glossary term from the project's
@@ -333,11 +336,21 @@ In four runs of that read-back, two gave a wrong figure, and none ran a command 
 now has the agent compute any figure in a reading with a command before writing it. In three runs after that
 change, every read-back did, and every total was right.
 
+**A lost answer, and a page you can open (0.8.2).** On claude.ai, when only one answer came back,
+`read` reported "0 answered" and `mark` filed the card without it. The helper now reads an answer in the forms the
+claude.ai tools save it in, and stops with an error on a file it cannot read.
+
+On Claude Opus 5.6, a session that knew it ran in the cloud was asked for the page without being told where the reader
+was. In both runs, 0.8.1 gave only a `127.0.0.1` address, which opens on no other computer (one offered a file if it
+failed); in both runs, 0.8.2 gave a single file to open elsewhere. These were local sessions told they ran in the cloud, not real cloud sessions. A page on
+Opus 5.6 took about $1.00 and under 3 minutes for the tile estimator, and $1.20 and 3.5 minutes for the order
+pipeline, which is no more than earlier versions took on Opus 5.5.
+
 - **Where the gap comes from.** Without the skill, the pages were a Markdown checklist, a static form that
   overflowed a phone screen by 590 pixels, or nothing. Twice Codex could not write its file in the Windows
   sandbox and asked in the chat instead; twice it made the page on chatgpt.com through the ChatGPT connector.
-- **What the skill costs.** Two to three times the money and the time of a run without it on Claude. The
-  shorter runbook (11 KB instead of 14 KB) did not lower that: runs now spend it on checking every number and
+- **What the skill costs.** Two to three times the money and the time of a run without it on Claude. Cutting
+  the runbook from 14 KB to 11 KB in 0.3.0 did not lower that: runs spent it on checking every number and
   naming each example's source.
 - **Edge cases.** With nothing left to decide, 4 of 4 runs said so and made no page. On a second round, Claude
   and Codex both passed all nine checks. Each applied the clear answers in the code and followed the Other answer.
@@ -358,8 +371,9 @@ change, every read-back did, and every total was right.
 The panel saw two runs per arm, so treat the exact numbers as indicative. The fixtures, the harness and every run
 are kept outside this repository.
 
-**The page and its helper.** A browser test (Chromium on Windows 11, Python 3.14: 87 checks, 101 more for pictures on
-cards and option demos, 21 for the picture viewer and 25 for the archive of earlier rounds) covers the following:
+**The page and its helper.** A browser test (Chromium on Windows 11, Python 3.14: 90 checks, 101 more for pictures on
+cards and option demos, 21 for the picture viewer, 25 for the archive of earlier rounds and 33 for the forms an
+answers file can take) covers the following:
 
 - the compact and detailed views, the switch, and the remembered pick; in the compact view, the example, pictures
   and tables behind one handle; sans-serif headings on Chinese pages;
@@ -381,12 +395,14 @@ cards and option demos, 21 for the picture viewer and 25 for the archive of earl
 - **The claude.ai Artifact**: the example was published with its images, its answer store accepted an answer
   in the page's exact shape, and `page.py read` read it back from both saved forms. The page's calls to the
   platform (saving, live updates, the comment composer, Send to Claude for **I'm done**) were checked against
-  the platform's published interface and a stand-in in the browser test, not by clicking in claude.ai.
+  the platform's published interface and a stand-in in the browser test, not by clicking in claude.ai. For 0.8.2, the
+  example went up again with the tools of December 2026, as a fragment and as a complete document, and an answer
+  saved by those tools read back.
 - **Explicit invocation**: in Claude Code 2.1.311 with the plugin loaded, a headless session did not list the
   skill among its skills.
 
 Not tested yet: interactive Codex CLI, Grok Build and pi sessions (the contrast test ran Claude Code and Codex
-headless), clicking through the published Artifact, the tabs inside claude.ai, macOS and Linux, and Python before
+headless), clicking through the published Artifact, the tabs inside claude.ai, a real cloud session, macOS and Linux, and Python before
 3.13.
 
 ## Notes for maintainers
@@ -400,7 +416,7 @@ headless), clicking through the published Artifact, the tabs inside claude.ai, m
 | `skills/decision-page/references/answers-format.md` | how answers and comment threads are stored, for debugging; `page.py read` reads them |
 | `skills/decision-page/references/publish.md` | the Artifact and static backends, read only when one is used |
 | `skills/decision-page/references/live.md` | reading along with `wait` and `reply`, and Ask now, read only when the user answers now |
-| `skills/decision-page/assets/page.html` | the one page template: the three looks, tabs, rendering, threads, and the three answer stores |
+| `skills/decision-page/assets/page.html` | the one page template: the four looks, tabs, rendering, threads, and the three answer stores |
 | `skills/decision-page/scripts/page.py` | `new`, `build`, `serve`, `wait`, `reply`, `read`, `mark`, `history`, `stop`, `links`, `example`; standard library only |
 | `skills/decision-page/assets/example/` | the worked example `example` copies |
 | `skills/decision-page/agents/openai.yaml` | Codex: explicit invocation only |
@@ -434,7 +450,8 @@ without a permission prompt; other runtimes ignore the field.
   from, and terms found neither in a source nor in the project's files. A term without a source shows the
   project file it first appears in. `links` lists every link to check before publishing, and `read` lists the
   answers given under Other for the agent to confirm. Codenames in ordinary words are left to the runbook's
-  read-through.
+  read-through. `read` and `mark` stop with an error on an answers file they cannot read, so an answer you gave is
+  never taken for a missing one.
 - **A short runbook.** `SKILL.md` holds what every run needs; the Artifact, static and read-along details sit in
   `references/` and are read only when they apply.
 - **Answers keyed by stable ids**, so editing a card keeps its answer, and `mark` records what the agent read

@@ -1,6 +1,6 @@
 ---
 name: decision-page
-description: Put every open decision of the current task on one page the user answers in one pass, then read all the answers back at once. Each question gets a short card in plain words — what happens today, the options and what each changes, a recommendation, and an example, table or picture only where words leave the choice unclear; every short name is explained in a glossary, and the user can comment, add a note or write their own answer. Use when a task has several decisions only the user can make (their preferences or priorities, facts outside the repository, choices costly to reverse) and they would rather answer them together than one by one in the chat; not for a single quick question. A local page in Claude Code, Codex CLI, Grok Build and pi; a claude.ai Artifact on request. Runs only when the user invokes it by name.
+description: Put every open decision of the current task on one page the user answers in one pass, then read all the answers back at once. Each question gets a short card in plain words — what happens today, the options and what each changes, a recommendation, and an example, table or picture only where words leave the choice unclear; every short name is explained in a glossary, and the user can comment, add a note or write their own answer. Use when a task has several decisions only the user can make (their preferences or priorities, facts outside the repository, choices costly to reverse) and they would rather answer them together than one by one in the chat; not for a single quick question. A local page in Claude Code, Codex CLI, Grok Build and pi; a claude.ai Artifact on request, or when the user's browser is on another computer. Runs only when the user invokes it by name.
 disable-model-invocation: true
 allowed-tools: Read(${CLAUDE_SKILL_DIR}/**)
 ---
@@ -67,15 +67,17 @@ Each way of publishing first checks questions.json: fix every error it prints an
 
 Before you send the link, read the page as the newcomer, with only the page in front of you, pictures included (`references/pictures.md` says how to look at them). Could you choose well on each card from what it shows, and would anything you learned later make you feel the card had misled you, by leaving out something that matters to you or by claiming more than its evidence shows? Fix the card wherever you would have to guess, or could later feel misled, and cut what you skipped or read twice. These checks are your work; leave them out of what you tell the user.
 
+Publish where the user can open it. The local page is the default, but its address opens only on the computer this session runs on. When the user's browser is on another one, use an Artifact, or a static file when this session has no Artifact tools.
+
 - **The local page (the default, in every runtime)**: `page.py serve <q>` starts a server in the background on 127.0.0.1, prints the address, and keeps answers, comment threads and the "I'm done" signal in `answers.json`. It renders from questions.json on every load, so editing the file and reloading republishes. To have comments answered while you are away, add `--ask <runtime>` (see `references/live.md`).
-- **A claude.ai Artifact**, when the user asks for one and the Artifact tools are available. In Claude Code, offer it once, in one line, when you give the local link. Follow `references/publish.md`.
-- **A static file**, when the server cannot start or does not outlive your command: `page.py build <q> --mode static`. See `references/publish.md`.
+- **A claude.ai Artifact**, when the user asks for one or cannot open the local page, and the Artifact tools are available. In Claude Code, offer it once, in one line, when you give the local link. Follow `references/publish.md`.
+- **A static file**, when neither of those can reach the user, or the server cannot start or does not outlive your command: `page.py build <q> --mode static`. See `references/publish.md`.
 
 Then send the user one short message in plain words: the link or path, how many questions there are, which are urgent if any, how comments get answered (you reading along, Ask now, or later), and that they press the page's done button or tell you when they are done. Name buttons and tabs exactly as the page shows them: `serve` and `build` print the page's own words (I'm done is 我答完了 on a Chinese page). A finding about the project (a figure in the code that contradicts a comment, say) belongs on the card it concerns, and in one line here. Do not repeat the cards in the chat.
 
 ## 4. Stay connected while the user answers
 
-When the user is answering now, read along so their comments get answers on the page: follow `references/live.md` (`page.py wait`, then `page.py reply` for each comment). On an Artifact, answer comments sent with Send to Claude in their thread with ArtifactComments.
+When the user is answering now, read along so their comments get answers on the page: follow `references/live.md` (`page.py wait`, then `page.py reply` for each comment). On an Artifact, answer comments sent with Send to Claude in their thread.
 
 ## 5. Read back, in one pass
 
