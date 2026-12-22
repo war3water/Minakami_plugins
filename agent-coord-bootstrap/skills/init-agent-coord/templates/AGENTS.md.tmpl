@@ -12,8 +12,9 @@
 1. **Secrets stay out of the repo.** Never add `.env`, `credentials.json`,
    API keys, or any other file holding secret values (e.g. `*.pem`,
    `secrets.json`) to version control; code that handles secrets is
-   fine. If one is already tracked, stop and ask before touching
-   anything else.
+   fine. If one is already tracked, leave it as it is, finish the task,
+   and tell the user: the key has to be replaced, and removing the file
+   doesn't take it out of git history.
 2. **Project-internal references use relative paths.** Anything pointing
    inside this repo: no drive-letter prefixes (a letter plus colon), no
    tilde or absolute user-home paths — repo-relative or `${PROJECT_ROOT}`
@@ -153,5 +154,4 @@ edit them). For each line ask: would removing it cause a mistake? If
 not, cut it. A project rule or a requirement is not cut to save space.
 A rule added to this file carries its reason, so a later session can
 tell when it has stopped applying; when what it names is gone (a file,
-a tool, a constraint), propose removing it to the user. Code replaces
-status, not requirements — requirements stay the finish line.
+a tool, a constraint), propose removing it to the user.

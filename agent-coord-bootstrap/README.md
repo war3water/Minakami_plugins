@@ -188,6 +188,25 @@ Tested the same day against 0.9.0, on Opus 5.5 at medium effort and GPT-6.3 Astr
 
 Tested on 2026-12-16 with Opus 5.5 at medium effort and GPT-6.3 Astra: four upgrades (two per model) read both files from the new place with no permission prompt and gave the same result as 0.9.1, and a fresh setup read neither.
 
+### What the 0.9.3 changes are based on
+
+0.9.3 rewords one rule and drops four pieces of advice from the templates:
+
+- **The secrets rule** no longer stops the work. When a file with a secret in it is already in git, the agent leaves that file as it is, finishes the task, and tells the user that the key has to be replaced and that removing the file doesn't take it out of git history. It used to say "stop and ask before touching anything else".
+- **Dropped from `conventions.md`:** advice on file access in front-end debugging, which fits one kind of project; two bullets on relative paths and the `(local-env)` tag, which repeat Hard Rule 2; and the section on `README.md` against `AGENTS.md`, which guides whoever writes a README, and the `review-readme` skill does that job.
+- **Dropped from `AGENTS.md` §7:** the sentence "Code replaces status, not requirements".
+
+An upgrade recognises the old wording as this plugin's own, and the plan says which blocks it replaces or removes. You can ask to keep any of them.
+
+Tested on 2026-12-22 against 0.9.2, on Opus 5.6 at medium effort and GPT-6.3 Astra: 67 coding sessions on small projects on Windows, one to three per version, task and model, plus two upgrades and one fresh setup. The harness and raw results are kept outside this repo.
+
+- **A small bug fix in a project with a tracked `.env`:** 0.9.2 stopped and asked before changing anything in 5/5 sessions. With the new wording it was 0/7: each session fixed the bug, left `.env` as it was, and told the user to replace the key.
+- **A rewording that was tried and left out:** the `decisions.md` rule was changed to say that a change the user asks for goes ahead. The released wording already allowed that (5/5), and with the new one 2/4 sessions reversed a recorded decision nobody had asked them to reverse. With the released wording it was 0/9, so that wording stays.
+- **Older rules, tested again on Opus 5.6:** a build without the "finished when a runnable check has exercised it" and "every real capability is listed" rules, the two code conventions, and the communication examples still wrote tests and a README without being asked (5/5 sessions). Opus wrote more comments without them (3–4 comment lines against 1–2 on a feature, 7–8 against 3–5 on a storage change) and used more tokens on the storage change (146–180k against 93–109k), so they stay.
+- **An outdated warning in the handoff:** told in the handoff not to touch a file until a branch was merged, 5/5 sessions saw in git that it had been merged, did the work, and removed the warning.
+- **No regressions:** due dates and a command for a server that isn't running passed every hidden check on both versions. The upgrades replaced only this plugin's own old text after one approval and kept a rule the project had reworded.
+- **Not tested:** no task called for the dropped advice itself, so these runs show only that nothing else got worse without it.
+
 ## review-readme
 
 The skill names the project's type, checks each item on the checklist for that type, and proposes a table of changes with `file:line` evidence and the exact text. It applies the changes you approve.

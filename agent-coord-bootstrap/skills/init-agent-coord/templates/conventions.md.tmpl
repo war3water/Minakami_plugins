@@ -26,10 +26,6 @@
   §Debug names it and the way in: a command that runs the same code
   directly, a flag or env var that keeps it in the debugged process,
   or an attach profile.
-- Frontend local-file access during debug: temporarily expand
-  `vite.config.*` `server.fs.allow` (or the equivalent) and drive
-  uploads from in-page JS — native file dialogs break headless and
-  DevTools-driven debugging. Revoke the expansion when the session ends.
 
 ## Communication examples
 
@@ -62,11 +58,6 @@ is the failure mode this pattern exists to prevent.
 
 ## Paths and state
 
-- Repo-internal references stay relative so the docs survive a clone to
-  any machine; `${PROJECT_ROOT}` indirection also works.
-- Genuinely environment-bound references (another local repo, a system
-  service, a tool install location) carry a `(local-env)` tag so readers
-  know the line will not travel.
 - `.agent_works/` holds only the docs `AGENTS.md` §2 routes there, and
   they travel with the repo. Anything else kept there shows up in
   every search beside live code, describes the project as it was, and
@@ -86,12 +77,3 @@ is the failure mode this pattern exists to prevent.
   folder such as `src/models/` is unaffected, unless the project
   already tracks files under that name) with a download script and
   setup notes in README.
-
-## README vs AGENTS.md
-
-`README.md` is the human's entry point — optimize it for clone-and-run
-in ~5 minutes: what the project is, install, configure, run, verify, and
-the debug addresses / ports. `AGENTS.md` is the agent's entry point —
-routing, rules, working principles. Same project, two audiences, no
-content overlap. For README craft, browse the curated examples at
-<https://github.com/matiassingers/awesome-readme>.

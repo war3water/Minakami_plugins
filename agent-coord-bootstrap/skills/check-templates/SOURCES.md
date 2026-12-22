@@ -65,7 +65,7 @@ Paths in the File column are relative to the plugin's `skills/` folder.
 | C15 | `readme-checklist.md` Sources | Standard Readme section order (License last) and that it targets libraries | S-SR |
 | C16 | `readme-checklist.md` intro | Make a README: "Every project is different, so consider which of these sections apply to yours." | S-MAR |
 | C17 | `readme-checklist.md` How to use | README holds the get-started minimum; CONTRIBUTING may live in root, `docs/`, or `.github/` | S-GH-R, S-GH-C |
-| C18 | `readme-checklist.md` Sources; `conventions.md.tmpl` README vs AGENTS.md | awesome-readme is a curated example list without per-type rules | S-AR |
+| C18 | `readme-checklist.md` Sources | awesome-readme is a curated example list without per-type rules | S-AR |
 | C19 | `readme-checklist.md` Sources | awesome-README-templates collects GitHub profile READMEs; its last commit is from 2020 | S-ART |
 | C20 | `readme-checklist.md` Sources | Create React App is deprecated for new apps | S-CRA |
 | C21 | `readme-checklist.md` ML or data | Model-card content: intended use, limitations, training data, evaluation, get-started snippet | S-HF-M |
@@ -85,7 +85,6 @@ Paths in the File column are relative to the plugin's `skills/` folder.
 | C36 | `init-agent-coord/SKILL.md` "What to write" and "Write" | Creating a symlink on Windows needs Developer Mode or an administrator account | S-MSYS |
 | C37 | `init-agent-coord/references/upgrade.md` step 2 | Rule files other tools read: `.cursor/rules/`; `.windsurfrules` and `.windsurf/` (legacy, still imported). The page no longer mentions `.cursorrules`; the runbook only looks for it in older projects | S-GROK-RULES, S-DEVIN-RULES |
 | C38 | `init-agent-coord/SKILL.md` "Understand the project first"; `init-agent-coord/references/upgrade.md` step 2 | Gemini CLI keeps project settings in `.gemini/settings.json`, Codex in `.codex/config.toml` | S-GEMINI-CFG, S-CODEX-SKILLS |
-| C39 | `conventions.md.tmpl` Debugging | Vite's `server.fs.allow` restricts which files the dev server serves | S-VITE |
 | C40 | `README.md.tmpl` Debug; `readme-checklist.md` Library, CLI | `pytest --pdb` opens the debugger on a failure; `python -m pdb` runs a script under pdb; `node --inspect-brk` breaks before user code starts | S-PYTEST, S-PDB, S-NODE |
 | C41 | `readme-checklist.md` Back end | A container reaches another Compose service by its service name | S-COMPOSE-NET |
 | C42 | `init-agent-coord/SKILL.md` "What to write"; `conventions.md.tmpl` Alias mechanics | A project's instructions for Claude Code can sit in `./CLAUDE.md` or `./.claude/CLAUDE.md`, and an `@path` import resolves from the file that contains it, so `.claude/CLAUDE.md` holding `@../AGENTS.md` loads the root `AGENTS.md`. A live run confirms it (2026-12-15, Claude Code 2.1.348: a marker in `AGENTS.md` was known with only `.claude/CLAUDE.md` present, and `claude plugin validate` gave no warning for that layout) | S-CC-MEMORY |
