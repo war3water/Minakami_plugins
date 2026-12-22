@@ -1,6 +1,6 @@
 {
   "name": "code-map",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "description": "Understand a repository and keep its documentation true. code-map builds an interactive, layered code map as a local HTML file: architecture overview, module dependency map, algorithm pipeline with typed data flow, and the functions inside each stage, each module, stage and function deep-linked to your editor and every edge citing its source line. wiki builds a code wiki an agent keeps current with the code: the README as front page, an overview that pictures the system part by part, pages that name the source symbols they explain (checked by a lint), an index of every function, a run-and-debug page, rendered diagrams, executable setup commands, and a one-file viewer. function-map draws one flow as a single page filled with values recorded while the code ran: every block with its real signature, what it was given, read, returned and left behind, and every arrow with how its value travels and the lines that send and take it.",
   "author": {
     "name": "war3water",

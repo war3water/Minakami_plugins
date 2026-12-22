@@ -57,7 +57,6 @@ These bind every step, in priority order when they collide:
 
 The run is long. Keep a notes file in your work folder: what the user agreed to, the runs, the gaps still open, and every copy, process and temporary folder you started. Update it as you go, and read it again after the conversation has been summarized.
 
-
 1. **Agree what the page is for.** Read the arguments (`$ARGUMENTS`; where the runtime leaves that placeholder as written, the words after the skill's name in the user's message) and the code, then propose in a few lines: the flow to map and where it starts; the configuration it will be recorded in and why that is the one this user's project actually runs; the runs you would record and what each one shows that the others do not; and where the files will go: the page where `--out` says, else a folder outside the repository that you propose. Ask only what the code cannot tell you, and wait for the answer when you ask. Do not start recording without the yes rule 2 asks for.
 2. **Get the values.** Follow `references/method.md`, "Real values", after the user's yes.
 3. **Write the spec and build.** Follow `references/method.md` for what to draw and say, and `references/spec.md` for the form.

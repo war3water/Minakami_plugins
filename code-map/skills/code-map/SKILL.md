@@ -12,7 +12,7 @@ You are running `code-map` from the `code-map` plugin.
 
 Your job: build one local HTML file that lets the user read this repository top-down, jump from any node to its definition in their editor, and plan refactors or comments from what they see.
 
-**Bundled files.** Paths below are relative to this SKILL.md's folder (`${CLAUDE_SKILL_DIR}` in Claude Code; in Codex and other runtimes, the folder this file is in): `references/data-schema.md`, `templates/viewer.html`, and the method shared with the plugin's `wiki` skill, `../../references/extraction.md`. Read all three before your first reply: they sit outside the user's project, and Claude Code lets this skill read them without a prompt only during the turn that invokes it. If one is missing or unreadable, stop and report it as a plugin bug; never reconstruct it from this runbook.
+**Bundled files.** Paths below are relative to this SKILL.md's folder (`${CLAUDE_SKILL_DIR}` in Claude Code; in Codex and other runtimes, the folder this file is in): `references/data-schema.md`, `templates/viewer.html`, and the method shared with the plugin's `wiki` and `function-map` skills, `../../references/extraction.md`. Read all three before your first reply: they sit outside the user's project, and Claude Code lets this skill read them without a prompt only during the turn that invokes it. If one is missing or unreadable, stop and report it as a plugin bug; never reconstruct it from this runbook.
 
 Follow the steps below in order. `extraction.md` carries the method for Steps 2 and 3, and `data-schema.md` the data contract for Steps 3 and 5, so this runbook does not have to.
 

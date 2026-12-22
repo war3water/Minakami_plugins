@@ -33,7 +33,7 @@ A comment on one place in the wiki, left in the hosted copy's review mode or sai
 
 ## Lint
 
-The mechanical part is `python <skill folder>/tools/wiki.py lint`, plus `--run` when the user asked for it or when setup or commands changed since the wiki's last commit. What it checks is listed in `pages.md` §What the lint checks; with `--run` it also runs every `check:run` block in a clean checkout.
+The mechanical part is `python <skill folder>/tools/wiki.py lint`, plus `--run` when the user asked for it, because it runs the project's own commands. When setup or commands changed since the wiki's last commit and the user did not ask for `--run`, say so in the report and suggest it. What the lint checks is listed in `pages.md` §What the lint checks; with `--run` it also runs every `check:run` block in a clean checkout.
 
 Then review what a script cannot check, as Karpathy's lint does:
 

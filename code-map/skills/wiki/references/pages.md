@@ -351,6 +351,9 @@ This is the page developers need most. Start from `templates/run-and-debug.md.tm
 | a figure not given its look by `render` | a figure with colours written by hand; a figure no page shows |
 | a limits table older than the code | named limits in the code on no page, when the wiki has no limits page |
 | an index of functions older than the code | a wiki with no index of functions |
+| a page whose `kind:` is missing or unknown; no `index.md`, `SCHEMA.md` or `log.md`; a link to an absolute path or out of the repository | a page with no title or no `sources:`; a link to a line number; a README that does not link to the index |
+| a Mermaid block with no `%% id:`, or an id used twice | a capability card that lacks one of its four lines, or an overview with no cards; an API page with no `Try it`; more than six steps drawn without phases |
+| a `check:` comment with no block to act on, or without its exit code or reason; a `lint:accept` with no reason | output still waiting for `fill`; a diagram file that no page shows or no block draws; a log entry out of order, with a heading in another form, or changed after it was committed; a CodeTour step whose file or pattern is gone, or that is anchored by a line number |
 | | an overview with no picture marked `%% parts`; a box of that picture with no row in the parts table, or a part in no box; a parts table without `Open first`; a part with code that does not link its section of the map |
 
 It also reports the pictures by kind, the words a reader has to read and the longest pages, so growth is visible; there is no limit, and a page is as long as its facts need.

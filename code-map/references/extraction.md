@@ -2,7 +2,7 @@
 
 How the `code-map` skill turns a repository into the nodes and edges the viewer draws. The method is language-agnostic; §9 says what to do about the language and §10 the editor link schemes. Read this before discovering scope (runbook Step 2) and keep it open while extracting (Step 3).
 
-The plugin's `wiki` skill shares this file: §1, §2, §4, §8 and §9 find what its first build covers, §2 and the `other-process` rule of §6 give what its run-and-debug page warns about, the qualified names of §7 (without the `fn:` prefix) are its `path#Symbol` sources, and its viewer uses the schemes of §10, which `skills/wiki/tools/wiki.py` repeats in `EDITORS` and must keep in step with.
+The plugin's `wiki` skill shares this file: §1, §2, §4, §8 and §9 find what its first build covers, §2 and the `other-process` rule of §6 give what its run-and-debug page warns about, the qualified names of §7 (without the `fn:` prefix) are its `path#Symbol` sources, and its viewer uses the schemes of §10, which `skills/wiki/tools/wiki.py` repeats in `EDITORS` and must keep in step with. Its `function-map` skill uses §2 and §4 to find the entry points and the main pipeline.
 
 ## 1. Languages and repository root
 

@@ -1,6 +1,6 @@
 # code-map
 
-Three user-invoked skills for understanding a repository and keeping its documentation true. Both work in Claude Code and Codex CLI from the same plugin source.
+Three user-invoked skills for understanding a repository and keeping its documentation true. All three work in Claude Code and Codex CLI from the same plugin source.
 
 | Skill | Claude Code | Codex CLI | What it makes |
 |---|---|---|---|
@@ -117,7 +117,7 @@ $wiki                                # Codex CLI: the same modes as arguments
 | `--wiki <dir>` | wiki folder | `docs/wiki`, or the repository's documentation home |
 | `--tools <dir>` | where the copied tools live | the repository's dev-scripts folder plus `/wiki`, else `tools/wiki` |
 | `--since <ref>` | update: the commit to compare with | each page's own last commit |
-| `--run` | lint: execute the `check:run` blocks (with `--strict --clean-env`) | on in build, off in lint |
+| `--run` | lint: execute the `check:run` blocks (with `--strict --clean-env`) | off in lint; on in build and when an update touches setup or commands |
 | `--editor <name>` | viewer editor links, as for `code-map`, or `none` | `vscode` |
 | `--lang <language>` | language of the prose | the existing docs' language, else English |
 
