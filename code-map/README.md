@@ -99,7 +99,7 @@ The wiki follows Andrej Karpathy's ["LLM Wiki" pattern](https://gist.github.com/
 
 ### Usage
 
-**User-invoked only**, like `code-map`. The first build writes nothing until you approve its proposal; updates touch only the wiki and never the code; nothing is committed.
+**User-invoked only**, like `code-map`. The first build, lint fixes and answers to collected questions are written only after you approve them; updates touch only the wiki and never the code; nothing is committed.
 
 ```text
 /code-map:wiki                       # first build, or update when a wiki already exists
@@ -167,7 +167,7 @@ A function map is one page about one flow: the steps a person would name when ex
 - **Runs side by side**: each block and arrow is compared with the other runs, at the step where it does the most alike work there, so a pair of runs explains a branch. The recording keeps which code it ran, and a build from changed code stops (or builds from that commit with `--code-at`). A block can open a drawing of its own.
 - **Nothing to guess**: `fmap_check.py` lists every id, field, parameter, placeholder, arrow and return value the page leaves unexplained, and `fmap_look.py` opens the page in a real browser, measures every drawing, chooses every block and arrow in turn to test that the drawing and each panel still read, and takes pictures for a fresh reader who checks the page cold.
 
-**User-invoked only.** It runs the project's code only after you say yes to what will run, where, and with which stand-ins for anything that costs money or reaches the network; with `--no-run` it works from the code alone and says so on the page. Nothing is written into the repository, private paths and names are masked, and every copy and process is cleaned up.
+**User-invoked only.** It runs the project's code only with your yes, given in your request or after it says what will run, where, and with which stand-ins for anything that costs money or reaches the network; with `--no-run` it works from the code alone and says so on the page. Nothing is written into the repository, private paths and names are masked, and every copy and process is cleaned up.
 
 ```text
 /code-map:function-map how an order becomes an invoice --out ../maps/orders.html
