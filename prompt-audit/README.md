@@ -34,7 +34,7 @@ Rule: newest-per-series
 Always keep: Opus 4.8
 ```
 
-`Rule` is `served` (the default: every served model), `until-deprecated` (drop a model's own advice once the vendor deprecates it), or `newest-per-series` (only the newest model of each series keeps its own advice). Models under `Always keep` keep it regardless. A skipped model gets the provider file, and the report says your preferences skipped it. When `/prompt-audit:check-sources` finds new, deprecated, or retired models, it tells you what your rule now does to them and asks whether to keep the file or update it.
+`Rule` is `served` (the default: every served model), `until-deprecated` (drop a model's own advice once the vendor deprecates it), or `newest-per-series` (drop a model's own advice once a newer model of its series is listed). Models under `Always keep` keep it regardless. A skipped model gets the provider file, and the report says your preferences skipped it. When `/prompt-audit:check-sources` finds new, deprecated, or retired models, it tells you what your rule now does to them and asks whether to keep the file or update it.
 
 ## Honesty rules
 

@@ -2,7 +2,7 @@
 
 Cite as `[ref: providers/moonshot.md §<section>]`. Universal patterns are in `general.md`; universal guidance for tool-using agents is in `agentic.md`.
 
-**How to read this file.** Moonshot's prompt guide is written for all Kimi models. The sections under "All Kimi models" apply to each of them. When the user named a model in the table below, also read its model file and apply it.
+**How to read this file.** Moonshot's prompt guide is written for all Kimi models. The sections under "All Kimi models" apply to each of them. No Kimi model has a model file; the table below says where a model's own advice is.
 
 ## Models
 

@@ -10,7 +10,7 @@ Read by `check-sources` when it compares OpenAI's pages. Each page section state
 ## Seen, not registered
 
 - `examples/gpt4-1_prompting_guide` — a superseded generation; nothing to distill.
-- `prompting/migrate-from-prompt-object` — an API deprecation how-to (`v1/prompts` shuts down 2026-11-30); corroborates "keep prompts in code"; nothing to distill.
+- `prompting/migrate-from-prompt-object` — an API deprecation how-to (`v1/prompts` shuts down 2026-11-30); nothing to distill.
 - `latest-model/gpt-4.1` through `latest-model/gpt-5.6` ("Using GPT-5.x") — superseded by Using GPT-6 and Using GPT-6.2 for current guidance; the 5.1 and 5.2 Cookbook guides cover those generations.
 - `prompting` — a short landing page for the guides listed here.
 
@@ -83,8 +83,8 @@ Says its prompts are a starting point across GPT-6.2 (Astra and Sol).
 
 The provider-wide page, together with the GPT-5 Cookbook guide; its claims apply to all models.
 
-- **Distilled (all models):** the developer versus user role split (function definition versus arguments); headed sections for identity, instructions, examples, and context; reasoning models want high-level guidance where earlier GPT models wanted explicit steps; keep prompts in code with fixtures and tests (maintenance advice, Info level). Its current-models lead (the result, how to verify it, which decisions the model may make on its own) corroborates "Outcome first" and `agentic.md` "Autonomy boundaries".
-- **Excluded:** API parameter names, model-choice advice, frontend library options.
+- **Distilled (all models):** the developer versus user role split (function definition versus arguments); headed sections for identity, instructions, examples, and context; reasoning models want high-level guidance where earlier GPT models wanted explicit steps. Its current-models lead (the result, how to verify it, which decisions the model may make on its own) corroborates "Outcome first" and `agentic.md` "Autonomy boundaries".
+- **Excluded:** API parameter names, model-choice advice, frontend library options, keeping prompts in code with fixtures and tests (maintenance advice, not prompt text).
 - **Outline (H2 › H3 › H4):**
   - Choosing a model; Prompt engineering; Message roles and instruction following; Version prompts in code; Message formatting with Markdown and XML (H4: Save on cost and latency with prompt caching); Few-shot learning; Include relevant context information (H4: Planning for the context window)
   - Prompting current models › Prompting best practices for GPT-6.3 (H4: Coding, given twice; Front-end engineering; Agentic tasks)

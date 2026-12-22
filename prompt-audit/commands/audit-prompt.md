@@ -60,17 +60,17 @@ Find the provider from the names and id prefixes below.
 
 As soon as the provider is known, read in one parallel batch: `general.md`, the provider's file, `agentic.md` when the prompt drives a tool-using agent, and, when the user named a specific model, its model file and the preferences file (both below). A publisher with no file, or a model you can't place, gets `general.md` and `agentic.md` only, and the Basis field says no official prompting guide is registered for it.
 
-A model's file is `providers/<provider>/<model name>.md`, lowercase, spaces and dots turned into hyphens: Opus 5.5 is `providers/anthropic/opus-5-5.md`, GPT-6.2 Sol is `providers/openai/gpt-6-2-sol.md`. If that read fails, the provider file's Models table gives each listed model's file; a model it doesn't list has no file. There is no need to list the folder.
+A model's file is `providers/<provider>/<model name>.md`, lowercase, spaces and dots turned into hyphens: Opus 5.5 is `providers/anthropic/opus-5-5.md`, GPT-6.2 Sol is `providers/openai/gpt-6-2-sol.md`. If that read fails, the provider file's Models table gives each listed model's file or says it has none; a model it doesn't list has no file. There is no need to list the folder.
 
 The preferences file is `.prompt-audit/preferences.md` in the user's home directory; read it by its absolute path (for example `C:/Users/<name>/.prompt-audit/preferences.md` or `/home/<name>/.prompt-audit/preferences.md`). A missing file is the normal case — the defaults apply — so don't search for it any other way. It can narrow which models' advice applies:
 
 - `until-deprecated`: skip the model file of a model whose status is Deprecated.
-- `newest-per-series`: skip it unless the model's status says newest.
+- `newest-per-series`: skip it when the Models table marks another model of its series newest.
 - Models under "Always keep" are never skipped.
 
 Without the file, every listed model's advice applies; a retired model is not in the table and gets the provider file only.
 
-Where guidance disagrees, the more specific wins: the model file, then the provider file, then the universal files. The Basis field says which model file applied, or why none did: no model named, a model the table doesn't list, or skipped by the user's preferences. If a reference file can't be read, say so there and tag the findings it would have backed `[hypothesis]`.
+Where guidance disagrees, the more specific wins: the model file, then the provider file, then the universal files. The Basis field says which model file applied, or why none did: no model named, a model the table doesn't list, a listed model with no file (give the reason the table states, if any), or skipped by the user's preferences. If a reference file can't be read, say so there and tag the findings it would have backed `[hypothesis]`.
 
 ## 3. Analyze
 

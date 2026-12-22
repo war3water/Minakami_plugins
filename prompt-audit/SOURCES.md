@@ -1,6 +1,6 @@
 # Reference source registry
 
-Read by the `/prompt-audit:check-sources` command (`check-sources` skill in Codex). It records where each provider's official prompting guidance is **discovered**, meaning the vendor's machine-readable page index plus its hub page, so a newly published model page is found by listing rather than by memory. It also records which pages have been **distilled** into `references/providers/`. Audits never read these files. A provider is the company that publishes the models; a publisher with no official prompting guide has no row here and no provider file, and audits use the universal files for it.
+Read by the `/prompt-audit:check-sources` command (`check-sources` skill in Codex). It records where each provider's official prompting guidance is **discovered**, meaning the vendor's machine-readable page index plus its hub page, so a newly published model page is found by listing rather than by memory. It also records which pages have been **distilled** into `references/providers/`. Audits never read these files. A provider is the company that publishes the models; a publisher with no official prompt guidance, in a prompting guide or in its API guides, has no row here and no provider file, and audits use the universal files for it.
 
 The registry has four parts, so a check loads only what it compares:
 
@@ -44,7 +44,7 @@ Each check starts from the vendors' model lists, not only their prompting pages,
 
 - **Listed:** every model the vendor serves appears either in the provider file's Models table (when it has a prompting page or an entry) or in that file's line of served models without a page.
 - **Retired:** a model the vendor has retired leaves both Models tables and every *Applies to* at the next release, and its model file is deleted. This is enforced; no setting keeps a retired model.
-- **Deprecated or superseded:** the model stays, with its status updated, because people still run it until it retires. The Status column marks the newest model of each series.
+- **Deprecated or superseded:** the model stays, with its status updated, because people still run it until it retires. Where a series has a newer and an older model in the table, the Status column marks the newest.
 - **User preferences:** `~/.prompt-audit/preferences.md`, on the user's machine, can narrow this at audit time: `until-deprecated` or `newest-per-series`, with an "Always keep" list. Releases and checks never overwrite it. When a check finds model changes, it reminds the user and offers to update the file.
 
 | Provider | Model list | Deprecations |

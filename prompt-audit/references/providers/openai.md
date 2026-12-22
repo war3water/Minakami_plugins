@@ -8,7 +8,7 @@ Weight D1, D5, and D6 up for these models: explicit goals and defaults are load-
 
 ## Models
 
-OpenAI publishes prompting guidance per generation; one page covers several series (Astra, Sol, Terra, Luna), so models of one generation share a model file. Status is the vendor's, checked on 2026-12-22; "newest" marks the newest model of its series. A model the vendor has shut down is not listed.
+OpenAI publishes prompting guidance per generation; one page covers several series (Astra, Sol, Terra, Luna), so the model files of one page's models carry the same advice. Status is the vendor's, checked on 2026-12-22; "newest" marks the newest model of its series. A model the vendor has shut down is not listed.
 
 | Model | Id | Series | Model file | Status |
 |---|---|---|---|---|
