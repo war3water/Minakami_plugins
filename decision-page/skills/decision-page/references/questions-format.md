@@ -1,6 +1,6 @@
 # questions.json format
 
-One JSON file per task drives the page. `page.py build` checks it and names every problem; `assets/example/questions.json` is a complete example to copy from.
+One JSON file per task drives the page. `page.py build` checks it and names every problem.
 
 The page sorts the cards into tabs. **Waiting for you** holds every question whose `state` is `open`, under a heading per `group`; a report's follow-up questions without a `group` get "From: `<report title>`". **Work status** holds the progress reports that are not `archived`. **Decided** holds the questions whose `state` is `answered` and the archived reports, under a heading per `round`, then the earlier rounds from `archive/`. **Glossary** holds the terms. A tab with nothing in it is left out, except Waiting for you.
 
@@ -70,7 +70,7 @@ An option is `{"id": "...", "label": "...", "effect": "...", "recommended": true
 | `title` | yes | What was built, such as "Family tree: your three answers, built" |
 | `status` | no | The status label (default "built, please check") |
 | `done` | no | `false` while the work is still in progress (a half-filled marker instead of a tick) |
-| `text` | no | What changed, in two or three sentences (markup) |
+| `text` | no | What changed, in as few sentences as tell it plainly (markup) |
 | `more` | no | How it was checked and other detail, folded under "More" (markup) |
 | `table`, `figures` | no | As on a question card; use before and after pairs |
 | `action` | no | One thing the user has to do, shown highlighted after "One action for you:"; the Work status tab counts these |

@@ -33,21 +33,13 @@
       "ref": "PANTRY-12",
       "title": "Where should a shopping list be kept?",
       "plain": "Today every list is kept only in the browser that created it, in its [localStorage](#g-localstorage). A list made on your phone is not on your laptop, and clearing the browser's data deletes every list without a warning.",
-      "more": "Nothing is sent anywhere today, so nobody else can read the lists. Keeping them on the server means storing them in the app's database next to each person's account, so the server, and anyone who runs it, can read them. The export option keeps today's privacy and asks you to carry the file yourself.",
-      "table": {
-        "head": ["Where the list lives", "Survives clearing browser data", "Same list on phone and laptop", "Needs an account"],
-        "rows": [
-          ["Browser only (today)", "no", "no", "no"],
-          ["On the server", "yes", "yes", "yes"],
-          ["Browser, plus a file you export", "only the exported copy", "by importing the file", "no"]
-        ]
-      },
+      "more": "On the server, lists would be stored in the app's database next to each person's account. With the export option, nothing is stored there: you carry the file yourself.",
       "example": {
         "text": "Sam writes the weekend list on the laptop on Friday. On Saturday in the shop, the phone shows last week's list, because the two browsers keep separate lists.",
         "source": "PANTRY-12, as reported by a user on 14 October"
       },
       "options": [
-        {"id": "server", "label": "Keep lists on the server.", "effect": "Lists follow you to every device and survive clearing the browser. Everyone signs in once with an email link; about a week of work.", "recommended": true},
+        {"id": "server", "label": "Keep lists on the server.", "effect": "Lists follow you to every device and survive clearing the browser. Whoever runs the server can read them, which nobody can today, and everyone signs in once with an email link. About a week of work.", "recommended": "the only option that puts Friday's list on the phone by itself"},
         {"id": "browser", "label": "Keep lists in the browser only.", "effect": "Nothing changes, and no account is needed; the lost-list problem in the example remains."},
         {"id": "export", "label": "Browser only, plus Export and Import buttons.", "effect": "No account; you move a list by hand as a file, and a copy you exported survives clearing the browser."}
       ]
@@ -57,7 +49,7 @@
       "title": "Make the grey hint text darker?",
       "plain": "The hint inside the empty input (\"Add an item, e.g. 2 lemons\") is light grey on white, a [contrast ratio](#g-contrast-ratio) of about 2.2 to 1. [WCAG 2.2 AA](#g-wcag-2-2-aa) asks for at least 4.5 to 1 for text of this size. Switch between the two options below to compare them.",
       "options": [
-        {"id": "darker", "label": "Use the darker grey.", "effect": "Readable outdoors and meets WCAG 2.2 AA; the hint looks a little heavier.", "recommended": true,
+        {"id": "darker", "label": "Use the darker grey.", "effect": "Readable outdoors and meets WCAG 2.2 AA; the hint looks a little heavier.", "recommended": "the hint is there to be read, and only this one can be read outdoors",
          "figure": {"src": "shots/hint-after.svg", "alt": "The list screen with a darker grey hint that is easy to read", "caption": "Hint text in darker grey, 4.5 to 1."}},
         {"id": "keep", "label": "Keep the light grey.", "effect": "Lighter look; hard to read in sunlight or with weaker eyesight.",
          "figure": {"src": "shots/hint-before.svg", "alt": "The list screen with a very light grey hint in the empty input", "caption": "Hint text in light grey, about 2.2 to 1 (today)."}}
@@ -95,7 +87,7 @@
         "source": "made up to illustrate"
       },
           "options": [
-            {"id": "region", "label": "Follow the browser's region.", "effect": "Visitors in the United States get cups and ounces; everyone else gets grams and millilitres. Usually right; wrong for a traveller.", "recommended": true},
+            {"id": "region", "label": "Follow the browser's region.", "effect": "Visitors in the United States get cups and ounces; everyone else gets grams and millilitres. Usually right; wrong for a traveller.", "recommended": "right for most visitors, without asking them anything"},
             {"id": "metric", "label": "Always metric.", "effect": "The same for everyone; visitors used to cups switch once."},
             {"id": "ask", "label": "Ask on the first visit.", "effect": "Always right, at the cost of one extra question before the first list."}
           ]
