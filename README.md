@@ -158,7 +158,7 @@ code-map/                           Plugin source (skills only; one SKILL.md ser
     .codex-plugin/plugin.json       Manifest (canonical)
     .claude-plugin/plugin.json      Manifest (duplicate)
     references/extraction.md        Method shared by both skills: entry points, pipeline, stable names, editor link schemes
-    skills/code-map/                Map runbook; references/data-schema.md is the data contract, templates/viewer.html the viewer
+    skills/code-map/                Map runbook; references/data-schema.md is the data contract, templates/viewer.html the viewer, tools/map_check.py the check of a finished map
     skills/wiki/                    Wiki runbook; references/ (build, update, pages, readme), templates/, tools/ copied into repositories
 code-cleanup/                       Plugin source (skills only; one SKILL.md serves every runtime)
     .codex-plugin/plugin.json       Manifest (canonical)

@@ -3,7 +3,15 @@ name: code-map
 description: Build an interactive, layered code map of the current repository as a local HTML file — architecture overview, module dependency map, algorithm pipeline with typed data flow, and the functions inside each stage — each module, stage and function deep-linked to the editor, with typed inputs/outputs, hotspot flags, search, and per-node notes. USER-INVOKED ONLY — execute solely when the user explicitly names this skill ($code-map mention in Codex, /code-map:code-map in Claude Code); never auto-trigger from natural-language inference.
 disable-model-invocation: true
 argument-hint: "[path|subsystem] [--entry <symbol>] [--editor <name|scheme>] [--out <file>] [--lang <language>] [free-text scope wishes]"
-allowed-tools: Read(${CLAUDE_SKILL_DIR}/**) Read(${CLAUDE_PLUGIN_ROOT}/references/**)
+allowed-tools:
+  - Read(${CLAUDE_SKILL_DIR}/**)
+  - Read(${CLAUDE_PLUGIN_ROOT}/references/**)
+  - Bash(python ${CLAUDE_SKILL_DIR}/tools/map_check.py *)
+  - Bash(python3 ${CLAUDE_SKILL_DIR}/tools/map_check.py *)
+  - Bash(python "${CLAUDE_SKILL_DIR}/tools/map_check.py" *)
+  - Bash(python3 "${CLAUDE_SKILL_DIR}/tools/map_check.py" *)
+  - PowerShell(python ${CLAUDE_SKILL_DIR}/tools/map_check.py *)
+  - PowerShell(python "${CLAUDE_SKILL_DIR}/tools/map_check.py" *)
 ---
 
 You are running `code-map` from the `code-map` plugin.
@@ -12,7 +20,7 @@ You are running `code-map` from the `code-map` plugin.
 
 Your job: build one local HTML file that lets the user read this repository top-down, jump from any node to its definition in their editor, and plan refactors or comments from what they see.
 
-**Bundled files.** Paths below are relative to this SKILL.md's folder (`${CLAUDE_SKILL_DIR}` in Claude Code; in Codex and other runtimes, the folder this file is in): `references/data-schema.md`, `templates/viewer.html`, and the method shared with the plugin's `wiki` and `function-map` skills, `../../references/extraction.md`. Read all three before your first reply: they sit outside the user's project, and Claude Code lets this skill read them without a prompt only during the turn that invokes it. If one is missing or unreadable, stop and report it as a plugin bug; never reconstruct it from this runbook.
+**Bundled files.** Paths below are relative to this SKILL.md's folder (`${CLAUDE_SKILL_DIR}` in Claude Code; in Codex and other runtimes, the folder this file is in): `references/data-schema.md`, `templates/viewer.html`, and the method shared with the plugin's `wiki` and `function-map` skills, `../../references/extraction.md`. Read all three before your first reply: they sit outside the user's project, and Claude Code lets this skill read them without a prompt only during the turn that invokes it. If one is missing or unreadable, stop and report it as a plugin bug; never reconstruct it from this runbook. `tools/map_check.py` is the checker Step 5 runs; you need not read it.
 
 Follow the steps below in order. `extraction.md` carries the method for Steps 2 and 3, and `data-schema.md` the data contract for Steps 3 and 5, so this runbook does not have to.
 
@@ -89,7 +97,20 @@ The template is a reference, not a cage: adapt layout or styling, or add views, 
 
 ## Step 5 — Check integrity
 
-Before reporting, run the checks listed at the end of `data-schema.md`: the JSON parses, no ID dangles, every module, stage and function has `path` and `line`, every edge has evidence, everything left out is named. Fix what fails. A file that fails them is not reported as done.
+Before reporting, run the checker on the file, with the repository root as the working directory:
+
+```text
+python ${CLAUDE_SKILL_DIR}/tools/map_check.py <output path>
+```
+
+It makes the checks listed at the end of `data-schema.md`: the map against its contract, and every path, line, signature and piece of evidence against the source.
+
+- `FAIL`: the map breaks the contract. Fix it and run the checker again; a file with a `FAIL` is not reported as done.
+- `look`: the cited line does not plainly show what the map says. Open that line. Correct the map when it is wrong, and leave it when the code is as the map says, such as a call through an alias.
+
+The checker sees that a line names a thing, not that the map is right about it: which edges exist, what a function is for and what its types mean stay yours to get right.
+
+Run it as a command of its own, with the path written as above; in quotes only when it contains a space, `python3` where `python` is not Python 3, and in Codex with this file's folder in place of `${CLAUDE_SKILL_DIR}`. Where there is no Python 3, make the same checks by reading, and say so in the report.
 
 ## Step 6 — Report
 
@@ -97,7 +118,7 @@ Reply briefly; the file carries the detail:
 
 - the output path and the editor scheme used
 - the scope: entry point, pipeline name, subsystems kept, and what you left out and why
-- a count table: modules, module edges, stages, functions, call edges, inferred edges, hotspots by flag
+- a count table: modules, module edges, stages, functions, call edges, inferred edges, hotspots by flag (the checker prints them)
 - anything you could not confirm, and any open question
 
 Do not paste the JSON or the HTML into the chat.

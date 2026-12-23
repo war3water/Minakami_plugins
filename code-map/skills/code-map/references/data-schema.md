@@ -120,9 +120,14 @@ One subsystem, two modules, one import edge, two stages, two functions. Every re
 
 ## Integrity checks (runbook Step 5)
 
-1. The JSON parses, and the HTML file contains exactly one `code-map-data` script block whose content is that JSON.
-2. Every id referenced anywhere (`subsystem`, `modules`, `functions` when not a plain `name@line` string, `from`, `to`, `calls[].to`, `pipeline.entry`, `stages[].functions`, `stage`) exists as a node.
-3. Every module, stage and function has `path` and `line` (a subsystem has its modules, which carry theirs); every edge has `evidence` in `path:line` form.
+`tools/map_check.py` makes these checks. Without Python 3, make them by reading.
+
+1. The JSON parses, the HTML file contains exactly one `code-map-data` script block whose content is that JSON, and no `__CODE_MAP_…__` placeholder is left.
+2. Every id is used once, and every id referenced anywhere (`subsystem`, `modules`, `functions` when not a plain `name@line` string, `from`, `to`, `calls[].to`, `pipeline.entry`, `stages[].functions`, `stage`) exists as a node of that kind. A module's `subsystem` is the one that lists it, and `meta.scope.entry` is `pipeline.entry`.
+3. Every field in the tables above is there and of its type; only `focus`, `project`, `requires`, `runsIn` and `stage` may be empty or left out, as their rows say. Every edge has `evidence` in `path:line` form.
 4. Every edge has `confidence` equal to `seen` or `inferred`; every type object has a boolean `inferred`.
-5. `meta.scope.cut` names everything left out of the map, so nothing disappears silently.
-6. Every function flagged `other-process` has a `runsIn`.
+5. `meta.scope.cut` names everything left out of the map, so nothing disappears silently: every code file of the repository is a module of the map, or is named there by its path, its file name, a pattern or a folder above it (`tests/`).
+6. Every function flagged `other-process` has a `runsIn`, and no other function has one.
+7. The numbers agree: `length` with `line` and `endLine`; `fanIn` is no lower than the number of functions on the map that call it, and is 0 where `no-callers` is flagged.
+8. Only `meta.repoRoot` holds the repository's absolute path.
+9. Against the source: every path and line cited exists; a function's name and signature are at its line; the line given as evidence of a `seen` edge names the module or the function it leads to.

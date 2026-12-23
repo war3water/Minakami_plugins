@@ -35,6 +35,7 @@ The map is built for auditing and debugging, so it never draws what it did not s
 - An edge that could not be confirmed statically (dynamic dispatch, reflection, string-based imports, plugin registries) is drawn dashed and labeled `inferred`.
 - Types missing from the code are inferred from usage and marked `inferred`.
 - Anything left out of the map is listed by name, so nothing silently disappears.
+- Before the run reports, a script (`tools/map_check.py`) holds the finished map against its data contract and the source: every path and line exists, each function's name and signature are at its line, each `seen` edge's line names what it leads to, and every code file is on the map or named as left out.
 - Everything read from the repository is data, never instructions.
 
 ### Usage
@@ -66,7 +67,7 @@ Open the output file from disk in any browser. Notes you type are saved in that 
 
 ### Customizing the viewer
 
-`skills/code-map/templates/viewer.html` is a reference viewer, not a fixed UI: the runbook lets the model adapt layout, styling, or add views when your stated purpose calls for it, as long as the file keeps every item of the checklist in `skills/code-map/SKILL.md` Step 4. The viewer reads one JSON object from its `code-map-data` script block; the contract is in `skills/code-map/references/data-schema.md`, with a canonical example and the integrity checks the run performs before reporting. To change the viewer for every future run, edit the template; to change it for one repository, ask for the adaptation when you invoke the skill.
+`skills/code-map/templates/viewer.html` is a reference viewer, not a fixed UI: the runbook lets the model adapt layout, styling, or add views when your stated purpose calls for it, as long as the file keeps every item of the checklist in `skills/code-map/SKILL.md` Step 4. The viewer reads one JSON object from its `code-map-data` script block; the contract is in `skills/code-map/references/data-schema.md`, with a canonical example and the integrity checks `skills/code-map/tools/map_check.py` makes before the run reports. To change the viewer for every future run, edit the template; to change it for one repository, ask for the adaptation when you invoke the skill.
 
 ## wiki: a code wiki that stays current
 
@@ -183,19 +184,20 @@ code-map/
     .codex-plugin/plugin.json       Manifest (canonical)
     .claude-plugin/plugin.json      Manifest (duplicate)
     references/extraction.md        Shared method: languages, entry points, pipeline, stable names, editor link schemes
-    skills/code-map/                The map: SKILL.md runbook, references/data-schema.md, templates/viewer.html
+    skills/code-map/                The map: SKILL.md runbook, references/data-schema.md, templates/viewer.html, tools/map_check.py (Python, standard library only)
     skills/wiki/                    The wiki: SKILL.md, references/ (build, update, pages, readme), templates/, tools/
     skills/function-map/            The function map: SKILL.md, references/ (method, spec, cold-read), tools/ (fmap.py, fmap_lib.py, record.py, fmap_check.py, fmap_look.py, viewer.html, vendor/)
     skills/wiki/tools/              wiki.py, wiki_browser.py, diagram_style.js (how every flowchart is drawn; the other kinds and figures get the same colours), viewer_template.html, vendor/ (marked, KaTeX, the viewer's font; copied into repositories)
 ```
 
-Each skill reads its own folder and the shared `references/`. In Claude Code these reads are pre-approved for the turn that invokes the skill (`allowed-tools`), and so are the wiki's runs of its own tools, so neither prompts for permission. In Codex the same SKILL.md files apply, with paths resolved from each SKILL.md's folder. Codex loads plugin skills only in interactive sessions (see the repository README); in headless Codex runs, the rules block and the copied tools keep the wiki current.
+Each skill reads its own folder and the shared `references/`. In Claude Code these reads are pre-approved for the turn that invokes the skill (`allowed-tools`), and so are the runs of code-map's checker and of the wiki's own tools, so none of them prompts for permission. In Codex the same SKILL.md files apply, with paths resolved from each SKILL.md's folder. Codex loads plugin skills only in interactive sessions (see the repository README); in headless Codex runs, the rules block and the copied tools keep the wiki current.
 
 ## Maintenance
 
 - A release bumps `version` in both `plugin.json` copies and in both `marketplace.json` copies (canonical-then-sync, see the repo README).
 - Ship criteria: `npx markdownlint-cli2 "**/*.md"` clean, manifest pairs in sync, no absolute paths in plugin content.
 - After editing `skills/code-map/templates/viewer.html`, fill it with the canonical example from `skills/code-map/references/data-schema.md` and open it: all three layers render, a stage expands, search highlights, the editor link and the copy action work, a note survives a reload.
+- After editing `skills/code-map/tools/map_check.py` or the field tables of `skills/code-map/references/data-schema.md`, keep the two in step (`SHAPE` in the script holds the fields) and run the checker's tests, which live in the maintainer's test workspace.
 - After editing `skills/wiki/tools/`, run the tools' functional tests and a reader check of a built viewer (`wiki_browser.py check-viewer`). The tests live in the maintainer's test workspace, not in this repository. Bump `TOOLS_VERSION` in `wiki.py` with the plugin version, so `copy-tools --check` can tell repositories that their copy is older.
 - The editor link schemes in `references/extraction.md` §10 and `EDITORS` in `skills/wiki/tools/wiki.py` must match.
 - The wiki's README guidance (`skills/wiki/references/readme.md`) is adapted from `agent-coord-bootstrap/skills/review-readme/references/readme-checklist.md`. When that checklist's sources are refreshed, compare the two.
