@@ -46,7 +46,7 @@
   .legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; vertical-align: middle; margin-right: 4px; }
   main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 390px; min-height: 0; }
   #view { overflow: auto; padding: 12px 16px 24px; }
-  #detail { overflow: auto; border-left: 1px solid var(--line); background: var(--panel); padding: 14px 16px 24px; }
+  #detail { overflow: auto; border-left: 1px solid var(--line); background: var(--panel); padding: 14px 16px 24px; overflow-wrap: anywhere; }
   @media (max-width: 900px) {
     main { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
     #detail { border-left: 0; border-top: 1px solid var(--line); max-height: 45vh; }
@@ -111,9 +111,9 @@
   .linkish { border: 0; background: transparent; color: var(--accent); cursor: pointer; font: inherit; padding: 0; text-align: left; }
   .copy { font-size: 12px; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; color: var(--muted); background: transparent; cursor: pointer; }
   .dsec { margin-bottom: 8px; }
-  table.io { border-collapse: collapse; width: 100%; font-size: 13px; }
-  table.io td { padding: 3px 6px 3px 0; vertical-align: top; border-bottom: 1px solid var(--line); }
-  .io-name { font-family: ui-monospace, Consolas, monospace; white-space: nowrap; }
+  ul.io { list-style: none; padding: 0; margin: 0; font-size: 13px; }
+  ul.io li { padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .io-name { font-family: ui-monospace, Consolas, monospace; font-weight: 650; margin-right: 10px; }
   .inferred-tag { display: inline-block; font-size: 10px; color: var(--inferred); border: 1px solid var(--inferred); border-radius: 999px; padding: 0 5px; margin-left: 6px; vertical-align: middle; }
   ul.flags, ul.rel { list-style: none; padding: 0; margin: 0; }
   ul.rel li, ul.flags li { padding: 2px 0; }
@@ -231,7 +231,9 @@
   async function copyText(t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; } }
 
   // ---------- layered DAG layout: columns by dependency depth, back edges ignored for layering ----------
-  const NODE_W = 172, NODE_H = 36, GAP_X = 72, GAP_Y = 14, PAD = 16;
+  // An edge that skips a column crosses it in a lane between the boxes: drawn behind a box, it would read as edges the code does not have.
+  const NODE_W = 172, NODE_H = 36, GAP_X = 72, GAP_Y = 14, LANE = 10, PAD = 16;
+  const laneKey = (e) => (e.confidence === 'inferred' ? 'inferred ' : 'seen ') + e.from; // the edges of one source share a lane and fork after it
   function layoutDag(ids, edges, groupOf) {
     const idSet = new Set(ids);
     const out = new Map(); ids.forEach((i) => out.set(i, []));
@@ -258,26 +260,44 @@
     ids.forEach((i) => { if (!depth.has(i)) depth.set(i, 0); });
     const cols = new Map(); ids.forEach((i) => push(cols, depth.get(i), i));
     const colKeys = [...cols.keys()].sort((a, b) => a - b);
-    const pos = new Map(); let maxRows = 1;
+    const colOf = new Map(), lanes = colKeys.map(() => new Map()), pos = new Map(); let height = 0;
+    colKeys.forEach((d, ci) => cols.get(d).forEach((i) => colOf.set(i, ci)));
+    edges.forEach((e) => {
+      const a = colOf.get(e.from), b = colOf.get(e.to); if (a == null || b == null) return;
+      for (let c = Math.min(a, b) + 1; c < Math.max(a, b); c++) lanes[c].set(laneKey(e), a < b ? e.from : e.to);
+    });
     colKeys.forEach((d, ci) => {
-      const list = cols.get(d).sort((a, b) => (groupOf(a) + ' ' + nodes.get(a).name).localeCompare(groupOf(b) + ' ' + nodes.get(b).name));
-      maxRows = Math.max(maxRows, list.length);
-      list.forEach((id, ri) => pos.set(id, { x: PAD + ci * (NODE_W + GAP_X), y: PAD + ri * (NODE_H + GAP_Y) }));
+      const list = cols.get(d).sort((a, b) => groupOf(a).localeCompare(groupOf(b)) || nodes.get(a).name.localeCompare(nodes.get(b).name));
+      // a lane continues at the height its edge has in the column before; where a box is in the way, it passes above or below it
+      const waiting = [...lanes[ci]].map(([key, left]) => [key, lanes[ci - 1].has(key) ? lanes[ci - 1].get(key) : pos.get(left).y + NODE_H / 2]).sort((a, b) => a[1] - b[1]);
+      let y = PAD - GAP_Y / 2;
+      const place = (last) => { const [key, want] = waiting.shift(), at = Math.max(y + LANE / 2, last ? want : 0); lanes[ci].set(key, at); y = at + LANE / 2; };
+      list.forEach((id) => {
+        while (waiting.length && waiting[0][1] < y + (GAP_Y + NODE_H) / 2) place(false);
+        pos.set(id, { x: PAD + ci * (NODE_W + GAP_X), y: y + GAP_Y / 2 }); y += GAP_Y + NODE_H;
+      });
+      while (waiting.length) place(true);
+      height = Math.max(height, y + PAD - GAP_Y / 2);
     });
     const width = PAD * 2 + Math.max(1, colKeys.length) * (NODE_W + GAP_X) - GAP_X;
-    const height = PAD * 2 + maxRows * (NODE_H + GAP_Y) - GAP_Y;
-    return { pos, width, height };
+    return { pos, colOf, lanes, width, height };
   }
-  function edgePath(a, b) {
-    const y1 = a.y + NODE_H / 2, y2 = b.y + NODE_H / 2;
-    if (b.x > a.x) { const x1 = a.x + NODE_W, x2 = b.x, dx = Math.max(30, (x2 - x1) / 2); return 'M' + x1 + ',' + y1 + ' C' + (x1 + dx) + ',' + y1 + ' ' + (x2 - dx) + ',' + y2 + ' ' + x2 + ',' + y2; }
-    if (b.x < a.x) { const x1 = a.x, x2 = b.x + NODE_W; return 'M' + x1 + ',' + y1 + ' C' + (x1 - 50) + ',' + (y1 + 34) + ' ' + (x2 + 50) + ',' + (y2 + 34) + ' ' + x2 + ',' + y2; }
-    const x1 = a.x + NODE_W, x2 = b.x + NODE_W; return 'M' + x1 + ',' + y1 + ' C' + (x1 + 46) + ',' + y1 + ' ' + (x2 + 46) + ',' + y2 + ' ' + x2 + ',' + y2;
+  function edgePath(e, { pos, colOf, lanes }) {
+    const a = pos.get(e.from), b = pos.get(e.to), from = colOf.get(e.from), to = colOf.get(e.to), mid = NODE_H / 2;
+    if (e.from === e.to) { const x = a.x + NODE_W, y = a.y + mid; return 'M' + x + ',' + (y - 15) + ' C' + (x + 19) + ',' + (y - 25) + ' ' + (x + 19) + ',' + y + ' ' + x + ',' + (y - 8); }
+    // a back edge docks lower than the others: ending where a forward edge starts, the two would read as one edge with two heads
+    const dir = to > from ? 1 : -1, dock = dir > 0 ? mid : mid + 10, sag = to === from - 1 ? 24 : 0;
+    const out = (x) => (dir > 0 ? x + NODE_W : x), into = (x) => (dir > 0 ? x : x + NODE_W);
+    let x = out(a.x), y = a.y + dock, d = 'M' + x + ',' + y;
+    const curve = (x2, y2) => { const dx = dir * (sag ? 50 : GAP_X / 2); d += ' C' + (x + dx) + ',' + (y + sag) + ' ' + (x2 - dx) + ',' + (y2 + sag) + ' ' + x2 + ',' + y2; };
+    for (let c = from + dir; c !== to; c += dir) { const left = PAD + c * (NODE_W + GAP_X), at = lanes[c].get(laneKey(e)); curve(into(left), at); x = out(left); y = at; d += ' H' + x; }
+    curve(into(b.x), b.y + dock);
+    return d;
   }
   function drawGraph(ids, edges, opts) {
     opts = opts || {};
     const groupOf = opts.groupOf || (() => '');
-    const { pos, width, height } = layoutDag(ids, edges, groupOf);
+    const layout = layoutDag(ids, edges, groupOf), { pos, width, height } = layout;
     const svg = svgEl('svg', { class: 'graph', viewBox: '0 0 ' + width + ' ' + height, width: Math.round(width * state.zoom), height: Math.round(height * state.zoom) });
     const defs = svgEl('defs');
     ['seen', 'inferred'].forEach((c) => {
@@ -288,9 +308,9 @@
     svg.append(defs);
     const edgeLayer = svgEl('g', { class: 'edges' }); svg.append(edgeLayer);
     edges.forEach((e) => {
-      const a = pos.get(e.from), b = pos.get(e.to); if (!a || !b) return;
+      if (!pos.has(e.from) || !pos.has(e.to)) return;
       const conf = e.confidence === 'inferred' ? 'inferred' : 'seen';
-      const p = svgEl('path', { d: edgePath(a, b), class: 'edge ' + conf, 'marker-end': 'url(#arrow-' + conf + ')', 'data-from': e.from, 'data-to': e.to });
+      const p = svgEl('path', { d: edgePath(e, layout), class: 'edge ' + conf, 'marker-end': 'url(#arrow-' + conf + ')', 'data-from': e.from, 'data-to': e.to });
       const t = svgEl('title');
       t.textContent = nodes.get(e.from).name + ' → ' + nodes.get(e.to).name + (conf === 'inferred' ? ' (inferred)' : '') + (e.evidence ? '\n' + e.evidence : '');
       p.append(t);
@@ -415,9 +435,8 @@
   function section(title, ...body) { return el('section', { class: 'dsec' }, el('h3', { text: title }), ...body); }
   function ioTable(title, rows) {
     if (!rows.length) return section(title, el('p', { class: 'muted small', text: 'none recorded' }));
-    const t = el('table', { class: 'io' });
-    rows.forEach((r) => t.append(el('tr', {}, el('td', { class: 'io-name', text: r.name || '' }), el('td', {}, el('code', { text: r.type || '?' }), r.inferred ? el('span', { class: 'inferred-tag', text: 'inferred' }) : null), el('td', { class: 'muted', text: r.desc || '' }))));
-    return section(title, t);
+    return section(title, el('ul', { class: 'io' }, ...rows.map((r) => el('li', {}, r.name ? el('span', { class: 'io-name', text: r.name }) : null, el('code', { text: r.type || '?' }),
+      r.inferred ? el('span', { class: 'inferred-tag', text: 'inferred' }) : null, r.desc ? el('div', { class: 'muted', text: r.desc }) : null))));
   }
   function statLine(n) {
     const parts = [];
