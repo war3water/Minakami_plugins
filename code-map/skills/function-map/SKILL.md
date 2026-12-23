@@ -21,6 +21,9 @@ allowed-tools:
   - Bash(python3 ${CLAUDE_SKILL_DIR}/tools/fmap.py *)
   - Bash(python3 ${CLAUDE_SKILL_DIR}/tools/fmap_check.py *)
   - Bash(python3 ${CLAUDE_SKILL_DIR}/tools/fmap_look.py *)
+  - Bash(python3 "${CLAUDE_SKILL_DIR}/tools/fmap.py" *)
+  - Bash(python3 "${CLAUDE_SKILL_DIR}/tools/fmap_check.py" *)
+  - Bash(python3 "${CLAUDE_SKILL_DIR}/tools/fmap_look.py" *)
 ---
 
 You are running `function-map` from the `code-map` plugin. You make one page that shows how a flow of this repository works, with the values of real runs in it.

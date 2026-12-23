@@ -190,7 +190,7 @@ code-map/
     skills/wiki/tools/              wiki.py, wiki_browser.py, diagram_style.js (how every flowchart is drawn; the other kinds and figures get the same colours), viewer_template.html, vendor/ (marked, KaTeX, the viewer's font; copied into repositories)
 ```
 
-Each skill reads its own folder and the shared `references/`. In Claude Code these reads are pre-approved for the turn that invokes the skill (`allowed-tools`), and so are the runs of code-map's checker and of the wiki's own tools, so none of them prompts for permission. In Codex the same SKILL.md files apply, with paths resolved from each SKILL.md's folder. Codex loads plugin skills only in interactive sessions (see the repository README); in headless Codex runs, the rules block and the copied tools keep the wiki current.
+Each skill reads its own folder and the shared `references/`. In Claude Code these reads are pre-approved (`allowed-tools`), and so are the runs of code-map's checker and of the wiki's and function-map's own tools, but only until your next message. When a skill asks you something first and works after your answer, Claude Code may ask for permission again, depending on your permission mode. In Codex the same SKILL.md files apply, with paths resolved from each SKILL.md's folder. Codex loads plugin skills only in interactive sessions (see the repository README); in headless Codex runs, the rules block and the copied tools keep the wiki current.
 
 ## Maintenance
 
