@@ -10,6 +10,19 @@ What coding agents need from a project and its code doesn't carry: one rules fil
 
 All three run only when you invoke them by name (`disable-model-invocation: true` in Claude Code; `allow_implicit_invocation: false` in each skill's `agents/openai.yaml` for Codex).
 
+## Install
+
+```bash
+# Claude Code 2.1.275 or later
+claude plugin install agent-coord-bootstrap --marketplace war3water/Minakami_plugins
+
+# Codex CLI
+codex plugin marketplace add war3water/Minakami_plugins
+codex plugin add agent-coord-bootstrap@minakami-plugins
+```
+
+Restart the tool afterwards. For older Claude Code versions, other tools, updates, or all the plugins at once, see the [marketplace README](https://github.com/war3water/Minakami_plugins#readme).
+
 ## Usage
 
 In the project root:
