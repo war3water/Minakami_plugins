@@ -122,13 +122,14 @@ svg.wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-
 :root[data-theme="dark"] .tag.hot,:root[data-theme="dark"] .tag.sel{color:#0E1219}
 .tag.hot small,.tag.sel small{color:inherit;opacity:.85}
 .tag.err.hot,.tag.err.sel{background:var(--err);border-color:var(--err)}
-.zc{position:absolute;right:10px;bottom:10px;z-index:6;display:flex;align-items:center;gap:0;background:var(--plate);border:1px solid var(--strong);border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(16,24,40,.12);cursor:default}
+.zrow{position:absolute;right:10px;bottom:10px;z-index:6;max-width:calc(100% - 20px);display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;pointer-events:none}
+.zc{pointer-events:auto;display:flex;align-items:center;gap:0;background:var(--plate);border:1px solid var(--strong);border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(16,24,40,.12);cursor:default}
 .zc button{border:0;border-right:1px solid var(--line);background:none;height:30px;min-width:32px;padding:0 9px;font:600 13px/1 var(--sans);cursor:pointer}
 .zc button:last-child{border-right:0}
 .zc button:hover{background:var(--sunk)}
 .zc button:disabled{color:var(--muted);cursor:default;background:none}
 .zc .pct{min-width:54px;font:600 12px/1 var(--mono)}
-.zhint{position:absolute;right:196px;bottom:14px;z-index:5;font-size:11.5px;color:var(--muted);background:var(--plate);border:1px solid var(--line);border-radius:6px;padding:2px 8px;pointer-events:none}
+.zhint{font-size:11.5px;color:var(--muted);background:var(--plate);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
 .mini{position:absolute;left:10px;bottom:10px;z-index:6;background:var(--plate);border:1px solid var(--strong);border-radius:8px;padding:5px;box-shadow:0 2px 8px rgba(16,24,40,.12);cursor:pointer;line-height:0}
 .mini .mz{fill:var(--zone);stroke:var(--line);stroke-width:6}
 .mini .mb{fill:var(--strong)} .mini .mb.s{fill:var(--signal)}
@@ -503,13 +504,15 @@ span.vch{display:inline-block;vertical-align:top}
   <main class="stage" id="stage">
     <div class="diagram" id="diagram"></div>
     <div class="mini" id="mini" hidden title="The whole drawing. Click to move there."></div>
-    <div class="zhint" id="zhint">Scroll to zoom, drag to move</div>
-    <div class="zc" id="zc" role="group" aria-label="Zoom">
-      <button type="button" data-z="out" title="Zoom out (-)">−</button>
-      <button type="button" class="pct" data-z="100" id="zpct" title="Show at 100%">100%</button>
-      <button type="button" data-z="in" title="Zoom in (+)">+</button>
-      <button type="button" data-z="fit" id="zfit" title="Fit the whole drawing (0)">Fit</button>
-      <button type="button" data-act="max" id="bmax" title="Only the drawing, as large as the screen (F). Esc brings the rest back.">Full screen</button>
+    <div class="zrow">
+      <div class="zhint" id="zhint">Scroll to zoom, drag to move</div>
+      <div class="zc" id="zc" role="group" aria-label="Zoom">
+        <button type="button" data-z="out" title="Zoom out (-)">−</button>
+        <button type="button" class="pct" data-z="100" id="zpct" title="Show at 100%">100%</button>
+        <button type="button" data-z="in" title="Zoom in (+)">+</button>
+        <button type="button" data-z="fit" id="zfit" title="Fit the whole drawing (0)">Fit</button>
+        <button type="button" data-act="max" id="bmax" title="Only the drawing, as large as the screen (F). Esc brings the rest back.">Full screen</button>
+      </div>
     </div>
   </main>
   <footer class="foot" id="foot"></footer>
@@ -1480,7 +1483,7 @@ function layoutWires(colOf, ncol){
     const tcls = 'tag' + (off ? ' off' : '') + (err ? ' err' : '') + (isHot && !off ? ' hot' : '') + (isHot ? ' near' + way(x.w) : '') + (S.sel && S.sel.t === 'w' && S.sel.id === x.w.id ? ' sel' : '');
     const had = dg.querySelector('.tag[data-w="' + x.w.id + '"]');
     if (had) { had.className = tcls; had.dataset.x = x.tag[0]; had.dataset.y = x.tag[1]; had.style.left = x.tag[0] + 'px'; had.style.top = x.tag[1] + 'px'; had.style.maxWidth = mw ? mw + 'px' : ''; return; }
-    tags += '<button type="button" class="' + tcls + '" data-w="' + x.w.id + '" title=""' + esc('What travels along this arrow: ' + x.w.label + (x.w.via ? '. ' + x.w.via.word.charAt(0).toUpperCase() + x.w.via.word.slice(1) : '') + '. Choose it for the value and the lines of code.') + '" data-x="' + x.tag[0] + '" data-y="' + x.tag[1] + '" style="left:' + x.tag[0] + 'px;top:' + x.tag[1] + 'px' + (mw ? ';max-width:' + mw + 'px' : '') + '">' + esc(x.w.label) + (st.size && !off ? '<small>' + esc(sizeHere(st.size, st.val != null ? V(st.val).v : null)) + '</small>' : '') + '</button>';
+    tags += '<button type="button" class="' + tcls + '" data-w="' + x.w.id + '" title="' + esc('What travels along this arrow: ' + x.w.label + (x.w.via ? '. ' + x.w.via.word.charAt(0).toUpperCase() + x.w.via.word.slice(1) : '') + '. Choose it for the value and the lines of code.') + '" data-x="' + x.tag[0] + '" data-y="' + x.tag[1] + '" style="left:' + x.tag[0] + 'px;top:' + x.tag[1] + 'px' + (mw ? ';max-width:' + mw + 'px' : '') + '">' + esc(x.w.label) + (st.size && !off ? '<small>' + esc(sizeHere(st.size, st.val != null ? V(st.val).v : null)) + '</small>' : '') + '</button>';
   });
   const svgEl = $('wires'); svgEl.setAttribute('width', W); svgEl.setAttribute('height', H); svgEl.innerHTML = svg;
   if (tags) { dg.insertAdjacentHTML('beforeend', tags); if (RO) dg.querySelectorAll('.tag').forEach(el => RO.observe(el)); }
