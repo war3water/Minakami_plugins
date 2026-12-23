@@ -13,7 +13,7 @@ Four limits hold throughout, each for the reason given:
 
 Open your reply with a short inventory, one line per coordination doc found with its type, and go on to the plan without asking first: everything up to step 4 only reads, and the plan is the one place the user approves anything.
 
-If the inventory shows nothing to change (the plugin's own text already matches today's templates, every alias is correct, nothing to move or park), there is no plan to approve: say so in one message that opens with the line `agent-coord-bootstrap: <project_name> is up to date`, name what you checked, and stop.
+If the inventory shows nothing to change (the plugin's own text already matches today's templates, every alias is correct, `.gitignore` has the template lines that apply, nothing to move or park), there is no plan to approve: say so in one message that opens with the line `agent-coord-bootstrap: <project_name> is up to date`, name what you checked, and stop.
 
 ## 1. Note the git state
 

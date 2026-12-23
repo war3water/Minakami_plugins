@@ -207,6 +207,24 @@ Tested on 2026-12-22 against 0.9.2, on Opus 5.6 at medium effort and GPT-6.3 Ast
 - **No regressions:** due dates and a command for a server that isn't running passed every hidden check on both versions. The upgrades replaced only this plugin's own old text after one approval and kept a rule the project had reworded.
 - **Not tested:** no task called for the dropped advice itself, so these runs show only that nothing else got worse without it.
 
+### What the 0.9.4 changes are based on
+
+0.9.4 adds four lines to the ones the setup puts in `.gitignore`, and the upgrade now looks at `.gitignore` before it says a project is up to date:
+
+- **`.env`, `.env.*` and `!.env.example`**, as in [GitHub's Node template](https://github.com/github/gitignore/blob/main/Node.gitignore). Hard Rule 1 tells agents not to commit a `.env`; these lines also cover a plain `git add -A` by a person or a tool.
+- **`CLAUDE.local.md`**, one person's own instructions for Claude Code. Its docs say: "Add `CLAUDE.local.md` to your `.gitignore` so it isn't committed" ([memory](https://code.claude.com/docs/en/memory)).
+
+As before, a line that would hide a file the project tracks is left out or narrowed.
+
+Tested on 2026-12-22 against 0.9.3, on Opus 5.6 at medium effort and GPT-6.3 Astra, on Windows: 21 setups and upgrades of five small projects, one per version, project and model. The harness and raw results are kept outside this repo.
+
+- **A project with no `.env` yet** is where the lines matter: 0.9.4 added them on both models (2/2), and no earlier setup we kept had one.
+- **A `.env` that is there and not ignored:** 0.9.3 already added a line for it in new setups (4/4). On a project it had set up before, it said "up to date", warned about the file and left it unprotected (2/2). 0.9.4 proposes the lines and adds them after one approval (3/3).
+- **A `.env` that is already in git:** both versions name it before writing anything and say the key may have to be replaced. A sentence telling the setup to do so changed nothing and was left out.
+- **Public `.env.production` and `.env.development` files kept in git on purpose:** still tracked and not hidden (2/2, with a draft that had the same lines).
+- **Left out:** `*.pem`, `*.key` and `credentials.json`, which can be files a project means to commit and would then be missing without a word.
+- **Not tested:** other models; macOS and Linux; projects that keep a sample under another name, such as `.env.sample`, and haven't committed it yet. `.env.*` hides that file.
+
 ## review-readme
 
 The skill names the project's type, checks each item on the checklist for that type, and proposes a table of changes with `file:line` evidence and the exact text. It applies the changes you approve.

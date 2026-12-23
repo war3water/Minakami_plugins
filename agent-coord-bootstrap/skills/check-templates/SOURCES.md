@@ -44,6 +44,7 @@ Paths in the File column are relative to the plugin's `skills/` folder.
 | S-PYTEST | pytest: handling failures (`--pdb`) | <https://docs.pytest.org/en/stable/how-to/failures.html> | 2026-12-14 |
 | S-PDB | Python docs: pdb | <https://docs.python.org/3/library/pdb.html> | 2026-12-14 |
 | S-COMPOSE-NET | Docker Compose: networking | <https://docs.docker.com/compose/how-tos/networking/> | 2026-12-14 |
+| S-GH-GITIGNORE | GitHub: .gitignore templates (Node, Python) | <https://github.com/github/gitignore> | 2026-12-22 |
 
 ## Claims
 
@@ -88,3 +89,5 @@ Paths in the File column are relative to the plugin's `skills/` folder.
 | C40 | `README.md.tmpl` Debug; `readme-checklist.md` Library, CLI | `pytest --pdb` opens the debugger on a failure; `python -m pdb` runs a script under pdb; `node --inspect-brk` breaks before user code starts | S-PYTEST, S-PDB, S-NODE |
 | C41 | `readme-checklist.md` Back end | A container reaches another Compose service by its service name | S-COMPOSE-NET |
 | C42 | `init-agent-coord/SKILL.md` "What to write"; `conventions.md.tmpl` Alias mechanics | A project's instructions for Claude Code can sit in `./CLAUDE.md` or `./.claude/CLAUDE.md`, and an `@path` import resolves from the file that contains it, so `.claude/CLAUDE.md` holding `@../AGENTS.md` loads the root `AGENTS.md`. A live run confirms it (2026-12-15, Claude Code 2.1.348: a marker in `AGENTS.md` was known with only `.claude/CLAUDE.md` present, and `claude plugin validate` gave no warning for that layout) | S-CC-MEMORY |
+| C43 | `init-agent-coord/templates/gitignore.tmpl` | `.env`, `.env.*` and `!.env.example` are the lines GitHub's Node template uses; its Python template also ignores `.env` | S-GH-GITIGNORE |
+| C44 | `init-agent-coord/templates/gitignore.tmpl` | `CLAUDE.local.md` holds one person's instructions for a project and stays out of git: "Add `CLAUDE.local.md` to your `.gitignore` so it isn't committed." (seen 2026-12-22) | S-CC-MEMORY |
