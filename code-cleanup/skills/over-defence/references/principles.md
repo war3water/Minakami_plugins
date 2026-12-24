@@ -1,6 +1,6 @@
 # Principles and their sources
 
-Last checked: 2026-12-13
+Last checked: 2026-12-24
 
 The official guidance behind `SKILL.md`, one entry per claim. An entry gives what the skill takes from it, the
 page and heading, the model the page names, and the exact sentences. Advice that names a model is evidence
@@ -24,8 +24,11 @@ on it. Keep each quote exact, one passage per `>` block. `references/refresh.md`
 ### C2 · Broad catches, success-shaped fallbacks, silent early returns
 
 - Used for: Code, the "needs a yes" group and the usual repair (surface the error)
-- Names: Codex models (`gpt-5.3-codex`); the lines are part of the recommended starter prompt
-- Source: [Codex Prompting Guide › Recommended Starter Prompt › Code Implementation](https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide)
+- Names: `gpt-5.3-codex`; the lines were part of the recommended starter prompt
+- No longer current advice. OpenAI rewrote the guide in December 2026: today's version says nothing about error
+  handling and links this one as "historical examples". The skill keeps the rule on its own reason, that a
+  hidden failure looks like a right answer; don't cite it as what OpenAI recommends now.
+- Source: [Codex Prompting Guide, the earlier version OpenAI keeps › Recommended Starter Prompt › Code Implementation](https://raw.githubusercontent.com/openai/openai-cookbook/1cb765677a840c887cdc5e18ca619ab89f2fc598/examples/gpt-5/codex_prompting_guide.ipynb)
 
 > Tight error handling: No broad catches or silent defaults: do not add broad try/catch blocks or success-shaped fallbacks; propagate or surface errors explicitly rather than swallowing them.
 
@@ -87,8 +90,9 @@ What the pages say about re-check instructions, by the model that reads the text
 | Claude Sonnet 5.5 at `low` effort; Claude Haiku 5.5 at `low` and `medium` | the pages recommend *adding* a paragraph that names a real check (A6) | keep |
 | Claude Fable 5, long runs | the page recommends an explicit self-verification method (A7) | keep |
 | Claude Fable 5.2 | no statement on re-checks found; its advice is about cautions and absolute rules (A4, A5) | keep |
-| Other Claude models | no model-specific statement found; the general page recommends a self-check against test criteria (A3) | keep |
-| OpenAI models | no current page read here advises on it (see "Read, not used") | keep |
+| Claude Opus 5.6 | its prompting page has no statement on re-checks; Anthropic's post says the model already checks more than Opus 5.5 (A9), so raise the line as a question | keep; a line saying how often to run it can save time (A9) |
+| Other Claude models, Claude Opus 5.5 and Claude Sonnet 5.6 included | no model-specific statement found; the general page recommends a self-check against test criteria (A3) | keep |
+| OpenAI models | no current page read here advises on it (see "Read, not used") | keep; the Codex guide's starter prompt has one (A12) |
 
 "No statement found" means the page's outline was read and its text searched for verification, re-check, and
 caution wording. It is not a finding that such instructions are harmless there; propose removal for those
@@ -114,11 +118,11 @@ readers only when the user's own tests show it, or as a question.
 
 - Used for: Agent-facing text, "advice about one model is not evidence about another"
 - Names: current Claude models, with Claude Opus 5 as the named exception
-- Source: [Prompting best practices › General principles, and Thinking and reasoning](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)
+- Source: [Prompting best practices › Model-specific guidance, and Prompt for better reasoning](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)
 
 > Treat a technique that names a model as measured on that model.
 
-> Claude Opus 5 is the exception: it verifies its own work well without explicit instruction, and verification instructions carried over from prompts tuned for earlier models can cause over-verification, adding tokens and latency. On Claude Opus 5, remove these instructions rather than rewriting them.
+> Append an instruction such as “Before you finish, verify your answer against \[test criteria].” This catches errors reliably, especially for coding and math. On Claude Opus 5, remove such instructions. That model verifies its work well without them, and they can cause over-verification, which adds tokens and latency.
 
 ### A4 · Cautions pile up; "never" is read as absolute
 
@@ -176,6 +180,53 @@ readers only when the user's own tests show it, or as a question.
 
 > `/doctor prompt-audit` flags instructions that were written for older models, point at files that no longer exist, or contradict each other.
 
+### A9 · Claude Opus 5.6 checks more by default
+
+- Used for: Agent-facing text, the table above. The post doesn't say to remove re-check instructions; it says to
+  decide how much checking the work needs, and shows CLAUDE.md lines that set it.
+- Names: Claude Opus 5.6
+- Source: [Getting the most out of Opus 5.6 › Decide how much it should check its work](https://claude.dev/blog/getting-the-most-out-of-opus-5-6)
+
+> Opus 5.6 already does more self-checking than Opus 5.5 did. Before asking for something big, think through how much review you need.
+
+> Run the tests for what you changed, once. Run the full suite once at the end.
+
+### A10 · A rule without exceptions belongs in the tool, and few rules are that
+
+- Used for: Agent-facing text, a rule that exists only as text; and hooks or deny rules that enforce a preference
+- Names: no model (Claude Code in general)
+- Source: [Best practices for Claude Code › Deterministic and non-deterministic instructions, and Enforce the rules that can't have exceptions](https://code.claude.com/docs/en/best-practices)
+
+> For a rule you don't want left to Claude's judgment, use a hook, a deny rule, or a managed setting. `CLAUDE.md` is for guidelines, and Claude is allowed to decide a guideline doesn't apply.
+
+> Rules match tool calls, not intent, so it's worth knowing where the edges are:
+
+> Every hook and deny rule will occasionally fire when it shouldn't, and someone has to maintain each one.
+
+> The reverse holds too: if you have hooks for things that are only preferences, delete them and let Claude decide.
+
+- Source: [Rethinking Claude Code best practices › Decide what needs a rule](https://claude.dev/blog/rethinking-claude-code-best-practices)
+
+> Now it essentially comes down to one question: if Claude gets this wrong once, can you take it back?
+
+### A11 · Claude Opus 5.6 can take a warning in notes as a rule
+
+- Used for: Agent-facing text, cautions in handoff and memory notes; a second model for A4, and support for A10
+- Names: Claude Opus 5.6
+- Source: [Prompting Claude Opus 5.6 › Reduce unnecessary check-ins](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6)
+
+> In agentic tasks, Claude Opus 5.6 can be more cautious than you need. For example, it might pause over a minor side effect. It might also treat another agent’s warning as a rule and leave the work unfinished.
+
+> A prompt isn’t a guarantee, so if a rule must always hold, also enforce it in your application.
+
+### A12 · A concrete check in OpenAI's starter prompt
+
+- Used for: Agent-facing text, the table above
+- Names: no model in the advice itself; the guide's example runs `gpt-6.3-astra`
+- Source: [Codex prompting guide › Recommended starter prompt](https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide)
+
+> Run the relevant checks and inspect the final diff.
+
 ## The plugin's own, with no vendor source
 
 - **A limit may stay; hiding what it cut may not.** A size cap, truncation, or timeout that returns a normal
@@ -190,7 +241,6 @@ Listed so a refresh does not raise them again.
 
 - Prompting best practices › "Avoid focusing on passing tests and hardcoding" ("Tests are there to verify
   correctness, not to define the solution."): about writing general solutions, not about pruning a suite.
-- Codex Prompting Guide › Plan tool, "Promise discipline": about what a plan commits to.
 - GPT-5 prompting guide (<https://developers.openai.com/cookbook/examples/gpt-5/gpt-5_prompting_guide>): the
   page is marked "This recipe is archived and may reference outdated models or APIs." It has no advice on
   defensive code, and its SWE-Bench sample prompt asks for repeated checking ("double and triple check your

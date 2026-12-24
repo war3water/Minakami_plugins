@@ -19,7 +19,8 @@ fail when a basic function breaks, and safety rules all stay.
 ## Scope
 
 Over-defence shows up in three materials, each with a section below: **code**, **tests**, and **agent-facing
-text** (CLAUDE.md, AGENTS.md, rules files, skills, memory and handoff notes, prompts kept in the repository).
+text** (CLAUDE.md, AGENTS.md, rules files, skills, memory and handoff notes, prompts kept in the repository,
+and the hooks and permission rules that enforce any of it).
 Work on the ones the request names. When it names none, survey all three, say in a few lines what you found in
 each, and ask which to act on. When nobody can answer, do the removals that need no yes and list the rest.
 
@@ -127,6 +128,10 @@ Candidates:
   its scope, and when it stops applying. If the reason is gone, propose removing it. If you find none, ask;
 - absolute wording where the user wants to stay in control, not to forbid: "never delete files" where "ask
   before deleting files" is meant;
+- a rule whose reason still holds and where one slip couldn't be taken back, but which exists only as text:
+  propose a deny rule, a hook, or a CI check, and keep the sentence with its reason. Say which of the tools that
+  read the file it covers, which ways around it stay open, and what wanted work it would also block. A rule that
+  has exceptions stays text;
 - re-check instructions that name no concrete check ("double-check your answer", "add a final verification
   step", "verify with a subagent"). Whether these help or hurt depends on the model that reads them. Before
   proposing a change, read "Agent-facing text" in `references/principles.md` for which model each piece of

@@ -1,8 +1,9 @@
 # code-cleanup
 
 Cleans up a codebase so a maintainer can read, debug, and change it, without changing what it does: from one
-targeted change, to removing dead code and junk, to flattening call paths that jump through needless layers,
-to a full overhaul, or only a map and a plan. A second skill, `over-defence`, removes excessive defensive code,
+targeted change, to removing dead code and junk, to flattening scattered call paths and breaking up god
+functions, to a full overhaul, or only a map and a plan. It aims for a balance: neither one function that does
+everything nor one job spread over many small pieces, and less code at the end, not more. A second skill, `over-defence`, removes excessive defensive code,
 tests, and agent rules ([below](#removing-over-defence)). One `SKILL.md` per skill serves every runtime.
 
 ## Install
@@ -38,7 +39,8 @@ Start the request with the skill's name in your runtime's form:
 the skill's name (`disable-model-invocation: true` on the skill; `policy.allow_implicit_invocation: false` in the
 Codex skill policy).
 
-You don't need to investigate anything first. The prompts below use the Claude Code form.
+You don't need to investigate anything first. The prompts below use the Claude Code form. The "Tested" column
+comes from versions before 4.4.0, on Opus 5.5 and Sonnet 5.5 ([how it was tested](#how-it-was-tested)).
 
 | You want | Type | Tested |
 |---|---|---|
@@ -66,8 +68,8 @@ You don't need to investigate anything first. The prompts below use the Claude C
 - **The name alone, with no request,** surveys the project, changes nothing, and asks which level to do and
   what the repository can't show.
 - **It never commits, tags, or stashes.** Read the diff and its report: what changed, what it left alone and
-  why, each command's path before and after, and its questions for you.
-- **It also clears defensive code that can never run.** On a Tidy or Overhaul, or when you ask about defensive
+  why, each command's path before and after, the lines and functions before and after, and its questions for you.
+- **It also clears defensive code that can never run.** On a Tidy, Reorganize, or Overhaul, or when you ask about defensive
   code, it reads the `over-defence` skill's rules. A guard no caller can reach is removed like dead code. A
   defence that runs and hides a failure is not changed, because that would change behaviour; it comes back
   as a question in the report.
@@ -102,7 +104,7 @@ settle.
 |---|---|
 | Really messy, no clear logic, conflicting functions, hard to maintain | `Overhaul` |
 | The structure is fine; remove dead code, junk files, duplicates, and stale docs | `Tidy` |
-| Hard to follow or debug: needless layers, multi-hop calls, god functions, import cycles | `Reorganize` |
+| Hard to follow or debug: needless layers, one job spread over many small functions or files, god functions, import cycles | `Reorganize` |
 | One path or one feature only | `Targeted: <that change>` |
 | A map and a plan first, no edits | `Report only` |
 
@@ -155,22 +157,60 @@ original rejected. Review the diff.
 
 ## How it was tested
 
-Each prompt above ran headless in Claude Code on Claude Opus 5.5 and Sonnet 5.5, on 11 messy Python projects
-built for each level, and was compared with the exact same text without the skill. The tip on errors comes
-from a twelfth project whose error handling hides where failures start. Two blind reviewers
-(GPT-6-Astra and a fresh Opus 5.5) scored every run, and hidden behavior tests and scripted checks graded it.
-"Both models" means the skill scored at least 0.2 higher, on a 1 to 5 scale, on each model. The skill cost
-about 1.1 to 1.7 times as much as the same prompt without it.
+### The prompts
+
+These runs used the longer text from before 4.4.0. Each prompt above ran headless in Claude Code on Claude
+Opus 5.5 and Sonnet 5.5, on 11 messy Python projects built for each level, and was compared with the exact
+same text without the skill. The tip on errors comes from a twelfth project whose error handling hides where
+failures start. Two blind reviewers (GPT-6-Astra and a fresh Opus 5.5) scored every run, and hidden behavior
+tests and scripted checks graded it. "Both models" means the skill scored at least 0.2 higher, on a 1 to 5
+scale, on each model. The skill cost about 1.1 to 1.7 times as much as the same prompt without it.
 
 The projects were Python CLI tools and libraries of about 20 to 50 files; other languages and much larger
-codebases weren't tested. The same `SKILL.md` runs in Codex CLI, Grok Build, and pi but wasn't scored there. The
-test projects and results are kept outside this repository.
+codebases weren't tested. The test projects and results are kept outside this repository.
+
+### Version 4.5.0: shorter, and balanced
+
+4.5.0 has about half the words of 4.4.0 and adds the balance between god functions and fragments. Tested in
+December 2026, headless in Claude Code on Claude Opus 5.6 at medium effort, against 4.4.0 and against the same
+request without the skill. Scripted checks and hidden tests graded the runs; no blind reviewers scored them.
+
+**A real project's command handlers**: 14 commands of an engineering tool, with several functions of 200 to 430
+lines and little dead code. Two runs without the skill and two with 4.4.0; one with the final 4.5.0 wording. No
+run changed any of 653 recorded answers.
+
+| | Before | No skill | 4.4.0 | 4.5.0 |
+|---|---|---|---|---|
+| Lines | 7,062 | 7,671 and 7,697 | 7,634 and 7,732 | 7,103 |
+| Functions | 82 | 245 and 246 | 197 and 216 | 151 |
+| Helpers with one caller | 30 | 172 and 170 | 125 and 147 | 81 |
+| Functions behind a typical command | 3.5 | 13.5 and 13 | 10 and 11.5 | 9.5 |
+| Cost | | $9.99 and $8.76 | $9.96 and $10.59 | $7.60 |
+
+The project's owner rejected the results without the skill and with 4.4.0 as swollen, and accepted this one. A
+command still runs through more functions than before, because its god functions were split.
+
+**Five built projects**, two runs per version, sums over the five. Every run passed every hidden test.
+
+| | Before | No skill | 4.4.0 | 4.5.0 |
+|---|---|---|---|---|
+| Lines | 1,596 | 1,345 | 1,339 | 1,285 |
+| Functions | 181 | 127 | 123 | 115 |
+| Files | 114 | 82 | 83 | 76 |
+| Mean cost and time per run | | $0.39, 113 s | $0.57, 138 s | $0.55, 153 s |
+
+**Codex CLI**: one run on GPT-6.3 Astra at xhigh effort, on the built project with the vaguest request ("Clean
+this up."). It passed every hidden test and went from 302 lines to 237 and from 22 functions to 11; Opus 5.6
+averaged 236 and 11 there. It deleted a tracked notes file that Opus left in place and asked about. Grok Build
+and pi weren't tested.
 
 ### `over-defence` and the hand-over
 
 Tested in December 2026, headless in Claude Code on Claude Opus 5.5 at medium effort, against the same request
 without the skill. Scripted checks and hidden tests graded the runs; no blind reviewers scored them, and no
-other model or runtime was tested.
+other runtime was tested. 4.5.0 refreshed the quoted guidance and ran the built project again on Opus 5.6: no
+run with the skill changed behaviour or an agent rule before a yes, both runs without it did, and none lost
+protection.
 
 **A project built for it**: a small Python tool with three guards that can never run, three defences that
 hide failures, a test file per old bug, agent rules without reasons, and five pieces of protection that have
@@ -212,7 +252,7 @@ ongoing cleanup.
 
 | File | Loaded when |
 |---|---|
-| `skills/code-cleanup/SKILL.md` | every invocation: goal, levels, unclear-request handling, survey, the Reorganize and Overhaul procedure, the rules for each kind of change, when to ask, leftovers, report |
+| `skills/code-cleanup/SKILL.md` | every invocation: goal, levels, unclear-request handling, how to work and where to place function boundaries, what counts as dead, when to ask, leftovers, report |
 | `skills/code-cleanup/references/campaign-mode.md` | the user asks for an ongoing or exhaustive cleanup |
 | `skills/code-cleanup/assets/cleanup_ledger.md` | a campaign keeps its state in a copy of this template |
 | `skills/code-cleanup/scripts/dead_candidates.py`, `skills/code-cleanup/scripts/hotspots.py` | deterministic helpers (see `scripts/README.md`) |
@@ -235,15 +275,17 @@ files without a permission prompt; other runtimes ignore the field. `code-cleanu
   tier tables or private vocabulary: when blanket rules were tested, models followed them literally, and they
   failed in both directions (holding back requested changes, or deleting code an outside config could
   select).
-- **Rules tied to observed failures.** The rules for each kind of change exist because their absence broke
-  behavior in testing: look-alike merges that change rounding or formatting, collapsed layers that drop error
+- **Rules tied to observed failures.** The lines on merging look-alikes, collapsing layers, deleting, and asking
+  exist because their absence broke behavior in testing: look-alike merges that change rounding or formatting, collapsed layers that drop error
   translation, renamed stored keys, removed side-effect imports, deletions of code reached by name, by cron, or
   by an outside config, bug fixes slipped into a cleanup, orphaned modules, and docs or examples left stale.
 - **Asks when it should.** An empty or vague request gets a short survey and one question offering the levels;
   decisions that depend on facts outside the repository (outside consumers, deploy tooling) are asked or
   flagged, not guessed.
-- **Flattening as a first-class goal.** Reorganize maps each command's call path, folds pass-through steps into
-  their caller or callee, keeps steps that do real work, and reports the paths before and after.
+- **Balance, judged case by case.** A god function and a job in fragments are both hard to debug, and curing one
+  by causing the other is no gain. So the skill removes first, then splits, joins, grows, or leaves each function
+  by what that does to the whole. There is no limit on function length or file count: on a real project, wording
+  that only asked for god functions to be split took it from 82 functions to about 200 and made the code longer.
 - **A report-only request gets a full plan.** Findings with evidence, each command's path, the steps in order
   with what to verify before each, and the questions only the user can answer.
 - **Tests for what it changes.** In testing, agents checked each command's output before and after a

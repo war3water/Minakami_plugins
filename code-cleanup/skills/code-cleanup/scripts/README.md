@@ -17,7 +17,7 @@ scanned.
 It also tags the candidates that are probably live anyway: named in a non-Python file (`NAMED_IN`: config,
 docs, crontab, CI), defined in a module that is looked up by name (`LOOKED_UP`: `getattr` with a built string,
 `vars(module)`), run as a script (`SCRIPT`), loaded by computed imports (`DYNAMIC_IMPORT`), `DECORATED`, or
-`PUBLIC`. Every candidate still needs the check in SKILL.md ("Deleting"). For other languages, do that check
+`PUBLIC`. Every candidate still needs the check in SKILL.md ("What counts as dead"). For other languages, do that check
 by hand (LSP "Find References", production vs test references).
 
 ## `hotspots.py`: churn × size
