@@ -9,7 +9,7 @@
      next build: change the page in the repository (or, for how every wiki is drawn, the code-map plugin) and build again. -->
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* One-file wiki viewer built by wiki.py viewer: README first, a sidebar in the index's reading order, an outline of the
+/* One-file wiki viewer built by wiki.py viewer: the start page first, a sidebar in the order it lists the pages, an outline of the
    page on show, search that says where the words occur, previous and next page, source chips that open the editor,
    code blocks with a copy button, diagrams that open in a zoom and pan view, a note on each command the check does not
    run, and a notice on pages that may be out of date. Either side bar folds away; on a narrow screen the sidebar is
@@ -472,19 +472,20 @@ article details { background: var(--panel); }
 const W = /*WIKI_DATA*/null;
 // The sidebar in the words docs sites use; the page kinds behind them are the schema's (Diátaxis). The wiki's own
 // rules and log are for its maintainers, so they sit in the footer, not among the pages.
-const GROUPS = [["Start here", ["readme", "index"]], ["Tutorials", ["tutorial"]], ["How it works", ["explanation"]],
-                ["Guides", ["how-to"]], ["Reference", ["reference"]]];
+const GROUPS = [["Start here", ["index"]], ["Tutorials", ["tutorial"]], ["How it works", ["explanation"]],
+                ["Guides", ["readme", "how-to"]], ["Look things up", ["reference"]]];
 const FOOT = [["schema", "How this wiki is kept"], ["log", "Change log"]];
 const byId = new Map(W.pages.map(p => [p.id, p]));
 const rank = p => [p.kind === "readme" ? -2 : p.kind === "index" ? -1 : (p.order ?? 1e6), p.title];  // the index's reading order
 const byRank = (a, b) => { const [x, y] = [rank(a), rank(b)]; return x[0] - y[0] || x[1].localeCompare(y[1]); };
-let current = byId.has("README.md") ? "README.md" : (W.pages[0] && W.pages[0].id);
+const START = W.pages.find(p => p.kind === "index") || byId.get("README.md") || W.pages[0];
+let current = START && START.id;
 const known = GROUPS.flatMap(g => g[1]).concat(FOOT.map(f => f[0]));
 const grouped = () => GROUPS.concat([["Other", null]])
   .map(([label, kinds]) => [label, W.pages.filter(p => kinds ? kinds.includes(p.kind) : !known.includes(p.kind)).sort(byRank)])
   .filter(g => g[1].length);
 const ORDER = grouped().flatMap(([label, items]) => items.map(p => (p.group = label, p)));  // reading order, for previous and next
-const navTitle = p => p.kind === "index" ? "All pages" : p.title;
+const navTitle = p => p.kind === "index" ? "In short" : p.kind === "readme" ? "README: set it up" : p.title;
 const $ = id => document.getElementById(id);
 
 // Page addresses: anchors may only hold letters, digits and . _ ~ -, so "/" becomes "~" and "~~" starts a heading.
@@ -634,7 +635,7 @@ function copyBlock(btn) {
 // The page's own words, without the viewer's controls: what search reads and where a hit is marked.
 function textNodes(article) {
   const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT,
-    { acceptNode: n => n.parentElement.closest("[data-ui]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    { acceptNode: n => n.parentElement.closest("[data-ui], .diagram-src") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   const nodes = []; let text = "";
   for (let n; (n = walker.nextNode());) { nodes.push([n, text.length]); text += n.data; }
   return [nodes, text];
@@ -658,11 +659,34 @@ function hits(p, q) {
   for (let i = p.low.indexOf(q); i !== -1 && out.length < 400; i = p.low.indexOf(q, i + q.length)) out.push(i);
   return out;
 }
-function excerpt(p, i, q) {
-  const a = Math.max(0, i - 34), b = Math.min(p.text.length, i + q.length + 56), flat = s => s.replace(/\s+/g, " ");
-  return (a ? "…" : "") + esc(flat(p.text.slice(a, i))) + "<mark>" + esc(p.text.slice(i, i + q.length)) + "</mark>" +
-         esc(flat(p.text.slice(i + q.length, b))) + (b < p.text.length ? "…" : "");
+// Where the words stand on a page says how much the page has to say about them: in a heading, in a fact set in bold,
+// in running text, or in a code block.
+function weights(p) {
+  const article = sections.get(p.id).querySelector("article"), [nodes] = textNodes(article);
+  p.spans = nodes.map(([n, at]) => {
+    const e = n.parentElement;
+    return [at, e.closest("h1, h2, h3, h4") ? 4 : e.closest("strong") ? 3 : e.closest("pre") ? 0 : e.closest("code") ? .5 : e.closest("td, th") ? 1 : 2, e.closest("p, li, td, th, h1, h2, h3, h4, dd, pre, summary, blockquote")];
+  });
 }
+function spanAt(p, i) { let lo = 0, hi = p.spans.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (p.spans[m][0] <= i) lo = m; else hi = m - 1; } return p.spans[lo] || [0, 0, null]; }
+// The places to show for a page: the best ones, in their order on the page, no two from one paragraph.
+function best(p, at) {
+  const seen = new Set(), out = [];
+  at.map((i, n) => [i, n, ...spanAt(p, i).slice(1)]).sort((a, b) => b[2] - a[2] || a[0] - b[0])
+    .forEach(h => { if (out.length < 2 && !(h[3] && seen.has(h[3]))) { seen.add(h[3]); out.push(h); } });
+  return out;
+}
+function excerpt(p, [i, , , block], q) {  // the sentence the words stand in, cut only where it is very long
+  let lo = i, hi = i + q.length;
+  const mine = p.spans.filter(s => s[2] === block), from = block && mine.length ? mine[0][0] : Math.max(0, i - 80);
+  const after = block && mine.length ? p.spans[p.spans.indexOf(mine[mine.length - 1]) + 1] : null, to = after ? after[0] : Math.min(p.text.length, i + 200);
+  while (lo > from && i - lo < 110 && !/[.!?:]\s$/.test(p.text.slice(lo - 2, lo))) lo--;
+  while (hi < to && hi - i < 150 && !/[.!?]$/.test(p.text.slice(hi - 1, hi) + (/\s/.test(p.text[hi] || " ") ? "" : "x"))) hi++;
+  const cutA = lo > from && !/[.!?:]\s$/.test(p.text.slice(lo - 2, lo)), cutB = hi < to && !/[.!?]$/.test(p.text.slice(0, hi).slice(-1));
+  const flat = s => s.replace(/\s+/g, " ");
+  return (cutA ? "…" : "") + esc(flat(p.text.slice(lo, i))) + "<mark>" + esc(p.text.slice(i, i + q.length)) + "</mark>" + esc(flat(p.text.slice(i + q.length, hi))) + (cutB ? "…" : "");
+}
+const READ = ["index", "tutorial", "explanation", "how-to", "readme"];
 
 function nav() {
   const q = query(); let html = "";
@@ -670,12 +694,13 @@ function nav() {
     for (const [label, items] of grouped())
       html += `<div class="group"><h3>${esc(label)}</h3>` +
         items.map(p => `<button type="button" data-id="${esc(p.id)}" aria-current="${p.id === current}">${esc(navTitle(p))}</button>`).join("") + "</div>";
-  } else {  // search: the pages that mention the words, most mentions first, each with where
-    const found = ORDER.map(p => [p, hits(p, q)]).filter(f => f[1].length || f[0].title.toLowerCase().includes(q))
-      .sort((a, b) => b[0].title.toLowerCase().includes(q) - a[0].title.toLowerCase().includes(q) || b[1].length - a[1].length);
+  } else {  // search: pages about the words first, then those that mention them; each with the sentences that say most
+    const score = (p, at) => (p.title.toLowerCase().includes(q) ? 100 : 0) + (READ.includes(p.kind) ? 10 : 0) + Math.max(0, ...at.map(i => spanAt(p, i)[1])) * 5 + Math.min(4, at.length / 5);
+    const found = ORDER.map(p => { if (!p.spans) weights(p); const at = hits(p, q); return [p, at, score(p, at)]; })
+      .filter(f => f[1].length || f[0].title.toLowerCase().includes(q)).sort((a, b) => b[2] - a[2]);
     html = `<div class="results"><p class="rhead">${found.length ? (found.length === 1 ? "1 page mentions" : found.length + " pages mention") : "No page mentions"} “${esc($("q").value.trim())}”</p>` +
-      found.map(([p, at]) => `<button type="button" class="res" data-id="${esc(p.id)}" data-hit="0"><span>${esc(navTitle(p))}</span>${at.length ? `<span class="n">${at.length}</span>` : ""}</button>` +
-        at.slice(0, 2).map((i, n) => `<button type="button" class="snip" data-id="${esc(p.id)}" data-hit="${n}">${excerpt(p, i, q)}</button>`).join("")).join("") + "</div>";
+      found.map(([p, at]) => `<button type="button" class="res" data-id="${esc(p.id)}" data-hit="${at.length ? best(p, at)[0][1] : 0}"><span>${esc(navTitle(p))}</span>${at.length ? `<span class="n">${at.length}</span>` : ""}</button>` +
+        best(p, at).map(h => `<button type="button" class="snip" data-id="${esc(p.id)}" data-hit="${h[1]}">${excerpt(p, h, q)}</button>`).join("")).join("") + "</div>";
   }
   $("nav").innerHTML = html;
   $("foot").innerHTML = FOOT.map(([kind, label]) => W.pages.filter(p => p.kind === kind)
@@ -863,15 +888,15 @@ function build(p) {
       const sg = line.match(/^\s*subgraph\s+[\w-]+\s*\[\s*"([^"]+)"\s*\]/) || line.match(/^\s*subgraph\s+"?([^"\[]+?)"?\s*$/);
       if (sg) { cur = { name: sg[1].trim(), steps: [] }; phases.push(cur); return; }
       if (/^\s*end\s*$/.test(line)) { cur = null; return; }
-      for (const m of line.matchAll(/([A-Za-z_][\w-]*)\s*[\[({>]+\s*"(\d+)[\s.:)]/g)) {
-        if (cur && !phaseOf[m[2]]) phaseOf[m[2]] = cur;
+      for (const m of line.matchAll(/([A-Za-z_][\w-]*)\s*[\[({>]+\s*"(\d+)(?:\s*(?:to|-|–|and|,)\s*(\d+))?[\s.:)]/g)) {
+        for (let k = +m[2]; k <= +(m[3] || m[2]); k++) if (cur && !phaseOf[k]) phaseOf[k] = cur;  // a box can stand for steps 1 to 3
         if (m[1] === keyNode) keyStep = m[2];
       }
     });
     const track = document.createElement("div"); track.className = "steptrack"; track.dataset.ui = "";
     const bands = document.createElement("div"); bands.className = "st-bands";
     const panels = document.createElement("div"); panels.className = "st-panels";
-    const plain = { name: "", steps: [] }, used = [];
+    const used = [];  // the bands, in the order of the steps: a new one each time the phase changes
     const pick = num => {
       track.querySelectorAll(".st").forEach(s => s.setAttribute("aria-pressed", String(s.dataset.step === num)));
       panels.querySelectorAll(".st-panel").forEach(p => { p.hidden = p.dataset.step !== num; });
@@ -901,9 +926,9 @@ function build(p) {
       if (isKey) { const k = document.createElement("span"); k.className = "st-key"; k.textContent = "decides this example"; body.append(k); }
       st.addEventListener("click", () => pick(num));
       st.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target === st) { e.preventDefault(); pick(num); } });
-      const band = phaseOf[num] || plain;
-      if (!used.includes(band)) used.push(band);
-      band.steps.push(st);
+      const phase = phaseOf[num] ? phaseOf[num].name : "";
+      if (!used.length || used[used.length - 1].name !== phase) used.push({ name: phase, steps: [] });
+      used[used.length - 1].steps.push(st);
       const panel = document.createElement("div"); panel.className = "st-panel"; panel.hidden = true; panel.dataset.step = num;
       panel.innerHTML = `<b class="st-ph">${esc(num)} · ${esc(name)}${isKey ? " · the step that decides this example" : ""}</b><dl></dl>`;
       [["Method", cMethod], ["Code", cCode], ["Example", cEx]].forEach(([label, c]) => {
@@ -999,12 +1024,21 @@ function build(p) {
       sum.append(note);
     }
   });
-  // Tables scroll inside their own box; a first cell that is one name or path stays on one line.
+  // Tables scroll inside their own box; a first cell that is one name or path stays on one line. Long names in the
+  // other cells may break after / _ . : = and -, so that they do not push the explaining column out of sight.
   el.querySelectorAll("table").forEach(t => {
     const wrap = document.createElement("div"); wrap.className = "table-wrap"; t.replaceWith(wrap); wrap.append(t);
     t.querySelectorAll("td:first-child").forEach(td => {
       const only = td.children.length === 1 && td.firstElementChild;
       if (only && only.matches("code, a") && only.textContent.trim() === td.textContent.trim() && td.textContent.length <= 52) td.classList.add("nw");
+    });
+    t.querySelectorAll("td:not(.nw) code").forEach(c => {
+      const walk = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), texts = [];
+      while (walk.nextNode()) texts.push(walk.currentNode);
+      texts.filter(n => n.length > 12).forEach(n => {
+        const parts = n.textContent.split(/(?<=[\w)\]][/_.:=-]+)(?=\w{2})/);
+        if (parts.length > 1) n.replaceWith(...parts.flatMap((x, i) => i ? [document.createElement("wbr"), x] : [x]));
+      });
     });
   });
   el.querySelectorAll("pre").forEach(pre => {

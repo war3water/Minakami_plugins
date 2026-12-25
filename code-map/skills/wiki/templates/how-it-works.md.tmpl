@@ -1,25 +1,17 @@
 ---
 title: How {{the flow, in the reader's words}} works
 kind: explanation
-sources: [{{every function the maps and tables name, as path#Symbol}}]
+sources: [{{every function the page names, as path#Symbol}}]
 updated: {{date}}
 ---
 
 # How {{the flow}} works
 
-{{One or two sentences: what goes in, what comes out, and the method at the core, in plain words. When other capabilities run through the same skeleton, one sentence naming them and the steps they share.}}
+## {{One run, start to finish, as a heading for this flow}}
 
-## Think of it as {{an everyday picture}}
+{{"Suppose you …": one real input and, in a few numbered sentences, what happens to it until the result is back, with the values of a captured run. Name the function that does a step in passing. An everyday picture in front only when one fits closely, with where it stops fitting.}}
 
-{{The picture, told briefly. Leave this section out when no picture fits well.}}
-
-| In the picture | In the code | Where the picture stops fitting |
-|---|---|---|
-| {{a part of the picture}} | [{{the step}}](#{{pipeline heading slug}}) | {{the difference a reader must not carry over, or nothing}} |
-
-## {{The steps heading: what happens from the input to the output}}
-
-{{The picture of this flow, in the form the flow has (pages.md §Pictures, tables and charts): a flowchart in phases for steps that branch (§Diagrams, "Phases"), a sequence diagram where parts wait on each other, a state diagram for the life of one thing, the example's value at each stage where data is reshaped. A straight line of a few steps needs none. Each diagram as its image and, folded under it, its source:}}
+{{Where the flow branches or loops: one line that says which part is worth knowing well, and its picture, in the form it has (pages.md §Pictures, tables and charts), as an image with its source folded under it. A straight line of steps needs none.}}
 
 ![{{what the picture shows}}](../diagrams/{{id}}.svg)
 
@@ -31,11 +23,25 @@ updated: {{date}}
 ```
 </details>
 
+## {{A question the reader asks next, or its answer}}
+
+{{The answer in the first sentence, in the reader's terms: what happens, how long, how many, what to set. Then what they need to act on it. A choice as a table `If | Then`; a setting as the line that sets it. One section like this for each question.}}
+
+## {{Why it is built this way, as a heading that states the decision}}
+
+{{Only decisions a reader would otherwise question or undo. Leave this section out when there are none.}}
+
+Next: [{{the page that follows}}]({{path}})
+
+## The code behind it
+
+For whoever changes this flow: each step with its function, and who calls whom.
+
 | # | Step | Method | Code | In the example |
 |---|---|---|---|---|
 | 1 | {{step}} | {{what it applies, as the code names it, linked to its clause or source; or "the code names no clause"}} | [`{{function}}`]({{relative path to the file}}) | {{values from the captured run}} |
 
-## Who calls whom
+### Who calls whom
 
 {{One line: where the map starts; solid arrows are direct calls, dotted ones indirect.}}
 
@@ -58,10 +64,6 @@ flowchart TB
 | `{{file}}: {{caller}}` | `{{file}}: {{callee}}` |
 </details>
 
-## {{The rules that decide the result, as a heading that states them}}
+### {{The formulas and rules behind the answers above, as a heading that states them}}
 
-{{Formulas, thresholds and decision rules, each with its function and its source; under a formula of several lines, how the lines follow. When one part of the example's result decides the verdict, the build-up as a table of the captured values.}}
-
-## {{Why it is built this way, as a heading that states the decision}}
-
-{{Only decisions a reader would otherwise question or undo. Leave this section out when there are none.}}
+{{Formulas, thresholds and decision rules the sections above gave only as results, each with its function and its source. Leave this out when the sections above say it all.}}

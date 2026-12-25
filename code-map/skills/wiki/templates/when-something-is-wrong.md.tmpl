@@ -1,0 +1,40 @@
+---
+title: When something is wrong
+kind: how-to
+sources: [{{every function whose message or behaviour the page explains, as path#Symbol}}]
+updated: {{date}}
+---
+
+# When something is wrong
+
+## Narrow it down first
+
+{{Only where the messages tell the parts apart: a table `The message begins with | What failed | Read`.}}
+
+Run these in order and stop at the first one that fails.
+
+| Run | If it fails |
+|---|---|
+| `{{a command the project has}}` | {{what that means, and what it rules out}} |
+
+{{What to try when all of them pass.}}
+
+## It won't start
+
+**{{The exact message, or what the reader sees}}**
+{{The cause, and what to do, in a sentence or two.}}
+
+## It stops with an error
+
+| What you see | What it usually means | What to do |
+|---|---|---|
+| `{{the error as printed}}` | {{the cause in plain words}} | {{the remedy, with a link when more is explained elsewhere}} |
+
+## It runs, but something is off
+
+**{{The behaviour in the reader's words, such as "The total is too low"}}**
+{{The cause, and what to do.}}
+
+## Still stuck?
+
+{{The check that tells a fault here from one outside the project. What to include when asking for help, and what never to include. For whoever will fix it: find the behaviour on the [Map of the code](../reference/map.md), then stop inside it as [Run and debug](run-and-debug.md) says.}}

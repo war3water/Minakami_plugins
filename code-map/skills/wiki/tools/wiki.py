@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import copy
 import hashlib
 import html
 import json
@@ -35,7 +36,7 @@ import urllib.parse
 from datetime import date
 from pathlib import Path
 
-TOOLS_VERSION = "0.4.0"
+TOOLS_VERSION = "0.7.0"
 HERE = Path(__file__).resolve().parent
 TOOL_FILES = ["wiki.py", "wiki_browser.py", "diagram_style.js", "viewer_template.html", "vendor/marked.min.js", "vendor/marked-LICENSE.txt",
               "vendor/katex.min.js", "vendor/katex.min.css", "vendor/katex-LICENSE.txt",
@@ -275,7 +276,7 @@ def default_wiki(repo: Path) -> Path:
 
 
 def collect_pages(repo: Path, wiki: Path) -> list[Page]:
-    """The repository's root README (the wiki's front page) first, then every Markdown file under the wiki folder,
+    """The repository's root README first, then every Markdown file under the wiki folder,
     except tool folders (the one this script sits in, vendor/, diagrams/)."""
     pages = []
     if (repo / "README.md").exists():
@@ -607,7 +608,7 @@ def formula_checks(page: Page, warn) -> None:
         if re.search(r"\\\\\s*$", m.group(1), re.M) and "\\tag{" not in m.group(1):
             warn(page, page.text[:m.start()].count("\n") + 1,
                  "a formula of several lines without \\tag numbers: end each line with \\tag{1}, \\tag{2}, in an align "
-                 "block, and number the notes under it the same (pages.md, Formulas)")
+                 "block, and number the notes under it the same (formulas.md)")
 
 
 def diagram_hash(source: str) -> str:
@@ -1100,7 +1101,7 @@ def lint(repo: Path, wiki: Path, run: bool = False, in_place: bool = False, time
             missing = [lab for lab in CARD_LABELS if lab.lower() not in labels]
             if missing:
                 warn(page, line, f"the card '{heading}' has no {' or '.join(missing)} line: every capability card carries "
-                                 "Try it, How, Open first and Go deeper (pages.md, What it can do)")
+                                 "Try it, How, Open first and Go deeper (pages.md, Capability cards)")
         # an API page starts with a request the reader can send
         if page.wiki_rel and (Path(page.wiki_rel).stem == "api" or Path(page.wiki_rel).parent.name == "api") \
                 and not re.search(r"^#{2,4}\s+Try it\b", page.text, re.M | re.I):
@@ -1108,9 +1109,10 @@ def lint(repo: Path, wiki: Path, run: bool = False, in_place: bool = False, time
                           "a first call for a library, and its answer (pages.md, An API page)")
         # a long pipeline is grouped into phases, so the reader sees its shape before its steps
         for start, header, rows in table_rows(page):
-            flows = [b["source"] for b in mermaid_blocks(page) if "%% calls" not in b["source"]]
-            if header and header[0] == "#" and "step" in header and len(rows) > 6 and not any(
-                    diagram_kind(src) != "flowchart" or re.search(r"^\s*subgraph\b", src, re.M) for src in flows):
+            drawn = [b["source"] for b in mermaid_blocks(page) if "%% calls" not in b["source"] and diagram_kind(b["source"]) == "flowchart"
+                     and len(set(re.findall(r'"(\d+)[\s.:)]', b["source"]))) > 6]  # a picture of these steps, each box with its number
+            if header and header[0] == "#" and "step" in header and len(rows) > 6 and drawn and not any(
+                    re.search(r"^\s*subgraph\b", src, re.M) for src in drawn):
                 warn(page, start, f"{len(rows)} steps and no phases: group the boxes of the pipeline diagram into a few named "
                                   "phases (pages.md, Diagrams, Phases)")
         # step tables: the pipeline diagram's arrows carry what passes between steps
@@ -1202,7 +1204,7 @@ def lint(repo: Path, wiki: Path, run: bool = False, in_place: bool = False, time
             problems.append({"page": label, "line": 0, "msg": "not rendered (run wiki_browser.py render)"})
         if re.search(r"(?:fill|stroke)\s*[:=]\s*[\"']?\s*(?:#[0-9a-fA-F]{3,8}|rgb)", own):
             warnings.append({"page": label, "line": 0, "msg": "writes colours by hand: give each shape a class (part, key, "
-                             "line, dim, axis, quiet) and let render colour it (pages.md, Figures)"})
+                             "line, dim, axis, quiet) and let render colour it (figures.md)"})
         if f"figures/{fig.name}" not in shown:
             warnings.append({"page": label, "line": 0, "msg": "no page shows this figure; delete it or show it"})
 
@@ -1217,10 +1219,17 @@ def lint(repo: Path, wiki: Path, run: bool = False, in_place: bool = False, time
                                     for _, t in links(readme.text)):
         warnings.append({"page": "README.md", "line": 0, "msg": "the README does not link to the wiki's index.md"})
 
+    if index and not any(header[:2] == ["you want to", "read"] for _, header, _ in table_rows(index)):
+        warnings.append({"page": "index.md", "line": 1, "msg": "no `You want to | Read` table: the start page sends each reader "
+                         "to the one page they came for (pages.md, The start page)"})
+    if index and not (wiki / "howto" / "when-something-is-wrong.md").exists():
+        warnings.append({"page": "index.md", "line": 0, "msg": "no howto/when-something-is-wrong.md: someone who is stuck finds no page "
+                         "ordered by what they see (pages.md, When something is wrong)"})
+
     overview = next((p for p in pages if p.wiki_rel == "concepts/overview.md"), None)
     if overview and not seen_cards:
-        warnings.append({"page": overview.label, "line": 1, "msg": "no capability cards: what the project can do is not shown in one "
-                         "shape, one card for each capability (pages.md, What it can do)"})
+        warnings.append({"page": overview.label, "line": 1, "msg": "no capability cards on any page: what the project can do is not "
+                         "shown in one shape, one card for each capability, on its look-up page (pages.md, Capability cards)"})
     parts_checks(pages, warnings)
     log_checks(repo, wiki, warnings)
     stale_checks(repo, wiki, pages, warnings)
@@ -1580,12 +1589,12 @@ def unlinked_citations(page: Page, vocab: list[tuple[re.Pattern, str]] = ()) -> 
     section passes. The sources page itself is exempt; it is where the links point."""
     if page.wiki_rel and Path(page.wiki_rel).name == "sources.md":
         return []
-    if "<!-- functions:begin" in page.text or "<!-- limits:begin" in page.text:
-        return []  # a table the tool wrote quotes the code's comments, and no one edits it to add a link
+    # a table the tool wrote quotes the code's comments, and no one edits it to add a link
+    text = own_words(page).text
     out: list[tuple[int, str]] = []
     first: dict[str, tuple[int, str]] = {}
     linked: set[str] = set()
-    for i, line in enumerate(prose_lines(page.text), 1):
+    for i, line in enumerate(prose_lines(text), 1):
         if i <= page.fm_lines:
             continue
         if re.match(r"\s{0,3}#{1,6}\s", line):
@@ -1736,7 +1745,8 @@ def code_names(cell: str) -> dict[tuple[str, str], str]:
 
 
 def first_read_checks(pages: list[Page], warnings: list[dict]) -> None:
-    """The overview's "code to know first" table (header `Code | What it decides …`) covers each step of the main
+    """The overview's table of where to make a change (header `To change | Go to`; in older wikis the code to know
+    first, `Code | What it decides …`) covers each step of the main
     flow: every step of the pipeline table on a how-it-works page linked from that section has at least one of its
     functions in the table. Reading agents name exactly the functions in this table, so a step it skips, they skip;
     they also stop near its end, so the fix is a swap or a stated reason, not a longer table (trial of 2026-11-08)."""
@@ -1744,9 +1754,13 @@ def first_read_checks(pages: list[Page], warnings: list[dict]) -> None:
     for page in pages:
         lines = page.text.split("\n")
         for start, header, rows in table_rows(page):
-            if not (header and header[0] == "code" and any(h.startswith("what it decides") for h in header)):
+            if header[:2] == ["to change", "go to"]:
+                col0 = 1
+            elif header and header[0] == "code" and any(h.startswith("what it decides") for h in header):
+                col0 = 0
+            else:
                 continue
-            listed = {k for _, cells in rows for k in code_names(cells[0])}
+            listed = {k for _, cells in rows if col0 < len(cells) for k in code_names(cells[col0])}
             top = next((k for k in range(start - 1, -1, -1) if re.match(r"#{1,6} ", lines[k])), 0)
             end = next((k for k in range(start, len(lines)) if re.match(r"#{1,6} ", lines[k])), len(lines))
             flows = []
@@ -1760,7 +1774,7 @@ def first_read_checks(pages: list[Page], warnings: list[dict]) -> None:
                         h and h[0] == "#" and "step" in h and "code" in h for _, h, _ in table_rows(other)):
                     flows.append(other)
             if not flows:
-                warnings.append({"page": page.label, "line": start, "msg": "the code-to-know-first section links no how-it-works "
+                warnings.append({"page": page.label, "line": start, "msg": "the section with this table links no how-it-works "
                                  "page: link the main flow's page in its lead, so a reader can go on to the steps"})
             for flow in flows:
                 for _, fheader, frows in table_rows(flow):
@@ -1806,8 +1820,8 @@ def parts_checks(pages: list[Page], warnings: list[dict]) -> None:
             table = next((t for t in tables if t[0] > block["line"]), None)
             if table is None:
                 warnings.append({"page": page.label, "line": block["line"], "msg": f"{where} is marked `%% parts` and no parts "
-                                 "table follows it (`Part | What it does | Built on | Open first | Where it lives | How you "
-                                 "reach it`): its boxes lead nowhere"})
+                                 "table follows it (`Part | What it does | Open first | How you reach it`): its boxes "
+                                 "lead nowhere"})
                 continue
             start, header, rows = table
             names = {part_name(cells[0]): (line, cells) for line, cells in rows if cells and part_name(cells[0])}
@@ -1837,7 +1851,7 @@ def parts_checks(pages: list[Page], warnings: list[dict]) -> None:
                                          "(`[Name](../reference/map.md#name)`), so a reader goes from the part to every file in it"})
 
 
-CHECKED_COLUMNS = ("open first", "code")
+CHECKED_COLUMNS = ("open first", "code", "go to")
 
 
 CARD_LABELS = ("Try it", "How", "Open first", "Go deeper")
@@ -1866,8 +1880,8 @@ def cards(page: Page) -> list[tuple[int, str, dict[str, tuple[int, str]]]]:
 
 
 def code_cells(page: Page) -> list[tuple[int, str, str, str]]:
-    """(1-based line, column, name, link target) for each code link in a table column named `Open first` or `Code`,
-    and in `What it does` on the map: the map's rows, the overview's code to know first, a step table's code."""
+    """(1-based line, column, name, link target) for each code link in a table column named `Open first`, `Code` or
+    `Go to`, and in `What it does` on the map: the map's rows, the overview's changes, a step table's code."""
     out = []
     for _, header, rows in table_rows(page):
         # on the map (a table with `Open first`), `What it does` links the function behind each thing it names
@@ -1930,54 +1944,121 @@ LIMITS_END = "<!-- limits:end -->"
 LIMITS_BLOCK = re.compile(r"<!-- limits:begin[^>]*-->\n(.*?)<!-- limits:end -->", re.S)
 
 
+RULER = re.compile(r"[-=*~#_\u2500-\u257f]{3,}")  # "---- Limits ----": a comment that divides the file, not a note on the line under it
+
+
+def class_defaults(text: str) -> list[tuple[str, str, int]]:
+    """(Class.name, value, line) for each number a Python class keeps as a default: a field of a settings class or a
+    parameter of its constructor. 0 and -1 are left out: they say where a counter starts or that nothing was set, not a limit."""
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return []
+    out = []
+
+    def number(node) -> str | None:
+        try:
+            value = ast.literal_eval(node)
+        except (ValueError, TypeError, SyntaxError, MemoryError, RecursionError):
+            value = None
+            if isinstance(node, ast.BinOp) and LIMIT_VALUE.match(ast.unparse(node)):
+                return ast.unparse(node)
+        return ast.unparse(node) if type(value) in (int, float) and value not in (0, -1) else None
+
+    for cls in ast.walk(tree):
+        if not isinstance(cls, ast.ClassDef):
+            continue
+        for n in cls.body:
+            if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name) and n.value is not None:
+                pairs = [(n.target.id, n.value, n.lineno)]
+            elif isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name):
+                pairs = [(n.targets[0].id, n.value, n.lineno)]
+            elif isinstance(n, ast.FunctionDef) and n.name == "__init__":
+                args = n.args.posonlyargs + n.args.args
+                pairs = [(x.arg, d, x.lineno) for x, d in zip(args[len(args) - len(n.args.defaults):], n.args.defaults)]
+                pairs += [(x.arg, d, x.lineno) for x, d in zip(n.args.kwonlyargs, n.args.kw_defaults) if d is not None]
+            else:
+                continue
+            out += [(f"{cls.name}.{name}", value, line) for name, node, line in pairs if (value := number(node))]
+    return out
+
+
 def named_limits(repo: Path, wiki: Path) -> list[dict]:
     """The named numbers the code decides by: a wait, a cap, a window, a threshold, a default. Top-level constants
-    with a numeric value, outside tests, each with the comment the code gives it (on its line, else the line above).
-    A user who asks where a number comes from is asking for one of these."""
+    with a numeric value and, in Python, the defaults a class keeps for its fields and its constructor; outside tests,
+    each with the comment the code gives it (on its line, else the line above). A user who asks where a number comes
+    from is asking for one of these."""
     out = []
     for f in tracked_code(repo, wiki):
-        path = Path(f)
-        if any(part.lower() in TEST_PARTS for part in path.parts) or re.search(r"(^|[._-])(test|spec)s?[._-]", path.name.lower()):
+        if is_test_path(f):
             continue
         try:
-            lines = read(repo / f).split("\n")
+            text = read(repo / f)
         except OSError:
             continue
+        lines = text.split("\n")
+
+        def note_at(i: int, own: str) -> str:
+            if own and not RULER.search(own):
+                return own.strip()[:160]
+            above = lines[i - 1].strip() if i else ""
+            return "" if RULER.search(above.lstrip("#/")) else comment_above(lines, i)
+
         for i, line in enumerate(lines):
             m = None if line[:1] in " \t" else LIMIT_LINE.match(line)
-            if not m or not LIMIT_VALUE.match(m.group(2)) or len(m.group(2)) > 40:
-                continue
-            note = (m.group(3) or "").strip()
-            above = lines[i - 1].strip() if i else ""
-            if not note and above.startswith(("#", "//")) and not above.startswith(("#!", "# -*-", "// eslint", "# type:", "# noqa", "# pylint")):
-                note = above.lstrip("#/ ").strip()
-            out.append({"path": f, "name": m.group(1), "value": m.group(2), "note": note[:160], "line": i + 1})
+            if m and LIMIT_VALUE.match(m.group(2)) and len(m.group(2)) <= 40:
+                out.append({"path": f, "name": m.group(1), "value": m.group(2), "note": note_at(i, m.group(3) or ""), "line": i + 1})
+        if f.endswith(".py"):
+            for name, value, line in class_defaults(text):
+                own = re.search(r"#\s*(.*)$", lines[line - 1])
+                out.append({"path": f, "name": name, "value": value, "note": note_at(line - 1, own.group(1) if own else ""), "line": line})
     return out
 
 
 NOT_A_NAME = {"if", "else", "for", "while", "switch", "case", "catch", "try", "return", "do", "with", "function", "new"}
 
 
-def limit_users(repo: Path, syms: Symbols, item: dict) -> list[str]:
-    """The functions of the limit's own file that read it, innermost first found: where the number takes effect."""
-    path = repo / item["path"]
-    try:
-        _, defs = syms.defs(path)
-        lines = read(path).split("\n")
-    except (OSError, ValueError):
-        return []
-    name = re.compile(rf"(?<![\w$]){re.escape(item['name'])}(?![\w])")
+def limit_users(repo: Path, syms: Symbols, item: dict, texts: dict[str, str]) -> list[str]:
+    """The functions that read the limit, those of its own file first: where the number takes effect. A function in
+    another file is named with its file. `texts` holds the project's code, tests included, by path."""
+    own, name = item["path"], item["name"]
+    cls, _, field = name.rpartition(".")
+    word = re.compile(rf"\.{re.escape(field)}(?![\w])|(?<![\w$.]){re.escape(field)}(?![\w])" if cls else rf"(?<![\w$]){re.escape(name)}(?![\w])")
+    elsewhere = re.compile(rf"\.{re.escape(field)}(?![\w])") if cls else word
+    module = Path(own).parent.name if Path(own).stem in ("__init__", "index", "mod") else Path(own).stem
+    # another file counts when it names the class, or the module the constant is in
+    link = re.compile(rf"(?<![\w]){re.escape(cls or module)}(?![\w])")
     users: list[str] = []
-    for n, line in enumerate(lines, 1):
-        if n == item["line"] or not name.search(line):
+    tests = False
+    for f in [own] + [f for f in texts if f != own]:
+        text = texts.get(f, "")
+        if f != own and not (elsewhere.search(text) and link.search(text)):
             continue
-        # outside Python the definitions are found by pattern, which can take a statement for one
-        inside = [d for d in defs if d[1] <= n <= (d[2] or d[1]) and d[0].split(".")[-1] not in NOT_A_NAME]
-        if inside:
-            best = max(inside, key=lambda d: d[1])[0]
-            if best not in users and best != item["name"]:
-                users.append(best)
-    return users[:3]
+        if is_test_path(f):
+            tests = True
+            continue
+        try:
+            how, defs = syms.defs(repo / f)
+        except (OSError, ValueError):
+            continue
+        if how == "ast":  # the parser also lists what a function assigns; a reader is sent to the function
+            at = text.split("\n")
+            defs = [d for d in defs if re.match(r"\s*(?:async\s+)?(?:def|class)\b|\s*@", at[d[1] - 1])]
+        for n, line in enumerate(text.split("\n"), 1):
+            if (f == own and n == item["line"]) or not (word if f == own else elsewhere).search(line):
+                continue
+            # outside Python the definitions are found by pattern, which can take a statement for one
+            inside = [d for d in defs if d[1] <= n <= (d[2] or d[1]) and d[0].split(".")[-1] not in NOT_A_NAME]
+            if inside:
+                best = max(inside, key=lambda d: d[1])[0]
+                if best in (cls, name) or best.split(".")[-1] == field:
+                    continue
+                best = best if f == own else f"{Path(f).name}: {best}"
+                if best not in users:
+                    users.append(best)
+            if len(users) == 3:
+                return users
+    return users or (["only the tests"] if tests else [])
 
 
 def limits_block(repo: Path, wiki: Path) -> str:
@@ -1990,23 +2071,46 @@ def limits_block(repo: Path, wiki: Path) -> str:
         by_dir.setdefault(item["path"].rpartition("/")[0] or ".", []).append(item)
     page_dir = wiki / "reference"
     syms = Symbols(repo)
+    texts = {}
+    for f in tracked_code(repo, wiki):
+        try:
+            texts[f] = read(repo / f)
+        except OSError:
+            pass
     out = []
     for folder in sorted(by_dir):
         out += [f"### `{folder}/`", "", "| Limit | Value | Read in | The code's note | File |", "|---|---|---|---|---|"]
         for item in sorted(by_dir[folder], key=lambda x: (x["path"], x["line"])):
             link = os.path.relpath(repo / item["path"], page_dir).replace(os.sep, "/")
             note = item["note"].replace("|", "\\|").replace("`", "'")
-            users = ", ".join(f"`{u}`" for u in limit_users(repo, syms, item))
+            users = ", ".join(u if u == "only the tests" else f"`{u}`" for u in limit_users(repo, syms, item, texts))
             out.append(f"| `{item['name']}` | `{item['value']}` | {users} | {note} | [`{Path(item['path']).name}`]({link}) |")
         out.append("")
     return "\n".join(out)
 
 
+LIST_IT = " List it in index.md under Look things up."
+
+
+def own_words(page: Page) -> Page:
+    """The page without the tables the tool wrote, every other line where it was."""
+    out = copy.copy(page)
+    for table in (LIMITS_BLOCK, FUNCS_BLOCK):
+        out.text = table.sub(lambda m: "\n" * m.group(0).count("\n"), out.text)
+    return out
+
+
+def table_home(wiki: Path, table: re.Pattern, default: str) -> Path:
+    """The page that carries a table the tool writes: any page with its two markers, so a small wiki can keep a short
+    table on the page a reader opens for it, else a page of its own."""
+    return next((p for p in sorted(wiki.rglob("*.md")) if table.search(read(p))), wiki / default)
+
+
 def write_limits(repo: Path, wiki: Path) -> str:
-    """Write or refresh reference/limits.md. Only the block between its two markers is the tool's; the words around
+    """Write or refresh the table of limits. Only the block between its two markers is the tool's; the words around
     it stay as the page has them."""
     block = limits_block(repo, wiki)
-    page = wiki / "reference" / "limits.md"
+    page = table_home(wiki, LIMITS_BLOCK, "reference/limits.md")
     if not block:
         return "no named limits found in the code; nothing written"
     body = f"{LIMITS_BEGIN}\n{block}{LIMITS_END}"
@@ -2020,16 +2124,17 @@ def write_limits(repo: Path, wiki: Path) -> str:
                "where a number comes from, search this page for the number or the word, then open its file. The table is "
                "written from the code by `wiki.py limits --write`, with the code's own comment on each line; the lint fails "
                "when it is older than the code. A number the code uses without a name is not here: the page of its flow, or "
-               "the map row of its module, says it. `Read in` names the functions of the same file that use the number: "
-               "start there.\n\n" + body + "\n")
+               "the map row of its module, says it. `Read in` names up to three functions that use the number, with their "
+               "file when it is another one: start there. It is empty where the number is used outside any function, or "
+               "where nothing found uses it.\n\n" + body + "\n")
     if not page.exists() or new != read(page):
         page.parent.mkdir(parents=True, exist_ok=True)
         page.write_text(new, encoding="utf-8", newline="\n")
         state = "written"
     else:
         state = "already current"
-    return (f"{posix(page, repo)} {state}: {len(named_limits(repo, wiki))} limits in {block.count('### ')} folders. "
-            "List it in index.md under Reference.")
+    return (f"{posix(page, repo)} {state}: {len(named_limits(repo, wiki))} limits in {block.count('### ')} folders."
+            + LIST_IT * (page.name == "limits.md"))
 
 
 def limit_checks(repo: Path, wiki: Path, pages: list[Page], problems: list[dict], warnings: list[dict]) -> dict:
@@ -2038,7 +2143,7 @@ def limit_checks(repo: Path, wiki: Path, pages: list[Page], problems: list[dict]
         return {}
     text = "\n".join(p.text for p in pages)
     unnamed = [x for x in found if not re.search(rf"(?<![\w]){re.escape(x['name'])}(?![\w])", text)]
-    page = next((p for p in pages if p.wiki_rel and p.wiki_rel.replace("\\", "/") == "reference/limits.md"), None)
+    page = next((p for p in pages if p.wiki_rel and LIMITS_BLOCK.search(p.text)), None)
     block = LIMITS_BLOCK.search(page.text) if page else None
     if block:
         if block.group(1).strip() != limits_block(repo, wiki).strip():
@@ -2083,7 +2188,7 @@ def first_words(text: str) -> str:
 
 
 def comment_above(lines: list[str], at: int) -> str:
-    """The comment block that ends on the line above index `at`: its first line that says something."""
+    """The comment block that ends on the line above index `at`: its first sentence, from the first line that says something."""
     block = []
     i = at - 1
     while i >= 0 and lines[i].strip().startswith(("@", "#[")) and not lines[i].strip().startswith("#[allow"):
@@ -2091,11 +2196,14 @@ def comment_above(lines: list[str], at: int) -> str:
     while i >= 0 and lines[i].strip().startswith(COMMENT_START) and not lines[i].startswith("#!"):
         block.append(lines[i].strip())
         i -= 1
+    said: list[str] = []
     for raw in reversed(block):
         text = re.sub(r"^(///?|//!|/\*+|\*+/?|#+|--|;;|%+)\s?", "", raw).rstrip("*/ ").strip()
         if text and not COMMENT_NOISE.match(text):
-            return first_words(text)
-    return ""
+            said.append(text)
+        elif said:
+            break  # an empty line or a tag ends the first paragraph
+    return first_words(" ".join(said))
 
 
 def indexed_functions(repo: Path, wiki: Path) -> list[dict]:
@@ -2176,9 +2284,9 @@ def functions_block(repo: Path, wiki: Path) -> str:
 
 
 def write_functions(repo: Path, wiki: Path) -> str:
-    """Write or refresh reference/functions.md. Only the block between its two markers is the tool's."""
+    """Write or refresh the index of functions. Only the block between its two markers is the tool's."""
     block = functions_block(repo, wiki)
-    page = wiki / "reference" / "functions.md"
+    page = table_home(wiki, FUNCS_BLOCK, "reference/functions.md")
     if not block:
         return "no functions found in the code; nothing written"
     body = f"{FUNCS_BEGIN}\n{block}{FUNCS_END}"
@@ -2203,14 +2311,14 @@ def write_functions(repo: Path, wiki: Path) -> str:
         state = "already current"
     found = indexed_functions(repo, wiki)
     return (f"{posix(page, repo)} {state}: {len(found)} functions in {len({x['path'] for x in found})} files, "
-            f"{sum(bool(x['says']) for x in found)} with a comment of their own. List it in index.md under Reference.")
+            f"{sum(bool(x['says']) for x in found)} with a comment of their own." + LIST_IT * (page.name == "functions.md"))
 
 
 def function_checks(repo: Path, wiki: Path, pages: list[Page], problems: list[dict], warnings: list[dict]) -> dict:
     found = indexed_functions(repo, wiki)
     if not found:
         return {}
-    page = next((p for p in pages if p.wiki_rel and p.wiki_rel.replace("\\", "/") == "reference/functions.md"), None)
+    page = next((p for p in pages if p.wiki_rel and FUNCS_BLOCK.search(p.text)), None)
     block = FUNCS_BLOCK.search(page.text) if page else None
     if block:
         if block.group(1).strip() != functions_block(repo, wiki).strip():
@@ -2240,8 +2348,7 @@ def coverage_checks(repo: Path, wiki: Path, pages: list[Page], warnings: list[di
 
     linked, rows, map_page, unlinked = set(), {}, None, {}
     for page in pages:
-        if FUNCS_BLOCK.search(page.text):
-            continue  # the index of functions lists every file; it is no page about any of them
+        page = own_words(page)  # the index of functions lists every file; it tells nothing about any of them
         for ref in page.sources:
             linked.add(ref.partition("#")[0])
         for _, target in links(page.text):
@@ -3129,6 +3236,11 @@ def copy_tools(dest: Path, force: bool, check_only: bool) -> int:
         print(f"tools {TOOLS_VERSION} in {dest}" + (f"; {kept} edited file(s) kept" if kept else ""))
     else:
         print(f"installed: {old.get('tools_version', 'none')}, this copy: {TOOLS_VERSION}")
+        template = HERE.parent / "templates" / "SCHEMA.md.tmpl"  # beside the plugin's own copy only
+        schema = default_wiki(default_repo()) / "SCHEMA.md"
+        if template.exists() and schema.exists():
+            mine, current = (front_matter(read(f))[0].get("page_rules") for f in (schema, template))
+            print("page rules: " + (f"current, {current}" if mine == current else f"this wiki {mine or 'none recorded'}, the plugin {current}"))
     return 0
 
 

@@ -6,6 +6,12 @@ argument-hint: "[path|subsystem] [--entry <symbol>] [--editor <name|scheme>] [--
 allowed-tools:
   - Read(${CLAUDE_SKILL_DIR}/**)
   - Read(${CLAUDE_PLUGIN_ROOT}/references/**)
+  - Bash(python ${CLAUDE_SKILL_DIR}/tools/map_render.py *)
+  - Bash(python3 ${CLAUDE_SKILL_DIR}/tools/map_render.py *)
+  - Bash(python "${CLAUDE_SKILL_DIR}/tools/map_render.py" *)
+  - Bash(python3 "${CLAUDE_SKILL_DIR}/tools/map_render.py" *)
+  - PowerShell(python ${CLAUDE_SKILL_DIR}/tools/map_render.py *)
+  - PowerShell(python "${CLAUDE_SKILL_DIR}/tools/map_render.py" *)
   - Bash(python ${CLAUDE_SKILL_DIR}/tools/map_check.py *)
   - Bash(python3 ${CLAUDE_SKILL_DIR}/tools/map_check.py *)
   - Bash(python "${CLAUDE_SKILL_DIR}/tools/map_check.py" *)
@@ -20,9 +26,7 @@ You are running `code-map` from the `code-map` plugin.
 
 Your job: build one local HTML file that lets the user read this repository top-down, jump from any node to its definition in their editor, and plan refactors or comments from what they see.
 
-**Bundled files.** Paths below are relative to this SKILL.md's folder (`${CLAUDE_SKILL_DIR}` in Claude Code; in Codex and other runtimes, the folder this file is in): `references/data-schema.md`, `templates/viewer.html`, and the method shared with the plugin's `wiki` and `function-map` skills, `../../references/extraction.md`. Read all three before your first reply: they sit outside the user's project, and Claude Code lets this skill read them without a prompt only during the turn that invokes it. If one is missing or unreadable, stop and report it as a plugin bug; never reconstruct it from this runbook. `tools/map_check.py` is the checker Step 5 runs; you need not read it.
-
-Follow the steps below in order. `extraction.md` carries the method for Steps 2 and 3, and `data-schema.md` the data contract for Steps 3 and 5, so this runbook does not have to.
+**Bundled files.** Paths below are relative to this SKILL.md's folder (`${CLAUDE_SKILL_DIR}` in Claude Code; in Codex and other runtimes, the folder this file is in): `references/data-schema.md`, the contract for the map's data, and `../../references/extraction.md`, the method for Steps 2 and 3, which the plugin's other skills share. Read both before your first reply: they sit outside the user's project, and Claude Code lets this skill read them without a prompt only during the turn that invokes it. The viewer (`templates/viewer.html`) and the tools are run, not read.
 
 Three rules bind every step, in priority order when they collide:
 
@@ -51,20 +55,16 @@ Resolve the repository root: the nearest ancestor of the current working directo
 
 ## Step 2 — Discover and scope
 
-Apply the method in `../../references/extraction.md`:
+Find the languages, the entry points, the pipeline and the subsystems (the directories or packages that group the modules) with the method in `extraction.md` §1, §2, §4 and §9.
 
-1. Languages, from manifest files first and file extensions second.
-2. Entry points: `main`, CLI commands, server routes, exported public API, top-level scripts.
-3. The pipeline: the ordered transformations from the primary entry point's input to its final output.
-4. Subsystems: the top-level directories or packages that group the modules.
-
-Decide the scope by purpose, not by a fixed count. The map must stay readable at every layer: a module map a reader can scan in one view, a function layer limited to what the pipeline reaches. Start from what the entry point reaches; add modules whose fan-in makes them load-bearing for the architecture; leave out vendored code, generated code, tests, and one-off scripts unless the focus or the arguments name them. When the repository is larger than one readable map, map the primary pipeline now, name the other subsystems in the overview, and tell the user in Step 6 how to get each one with a focus argument. Whatever you leave out, list it by name in `meta.scope.cut`; nothing disappears silently. Why: a fixed cap would truncate a small repository's context or drown a large one; only judgment about what explains the architecture keeps the map useful at both sizes.
+Decide the scope by `extraction.md` §8. When the repository is larger than one readable map, tell the user in Step 6 how to get each of the other subsystems with a focus argument.
 
 Ask exactly one question, naming the candidates, and stop until it is answered, only when the scope is genuinely ambiguous:
 
 - no entry point is discoverable, or
 - two or more entry points are equally plausible as primary and no `--entry` was given, or
-- the focus path or subsystem does not exist.
+- the focus path or subsystem does not exist, or
+- the scope is so small that its reader would sooner read the code than a map of it: a few files, one main class, a path from input to output that fits on a screen. Say so, name the plugin's `wiki` skill as what helps a newcomer more there, and ask whether to build the map all the same. A request that already says it wants the map of a small project is the answer.
 
 Otherwise proceed without asking and state the chosen scope in Step 6. Why: on an unfamiliar repository a wrong pipeline wastes the whole run, but a clear repository should not pay a round-trip.
 
@@ -74,43 +74,44 @@ Build the data object defined in `references/data-schema.md`:
 
 - **Layer 1, overview**: subsystems, each with a one- or two-sentence summary, plus a short architecture summary of the whole scope: what the subsystems are for and how they work together.
 - **Layer 2, module dependency map**: one node per file or module in scope; one edge per import, with the `path:line` where the import appears.
-- **Layer 3, pipeline**: ordered stages; for each, the input and the output with their types, one line each, and the functions it calls. Also what the entry point needs before it can start, beyond the install (`pipeline.requires`).
-- **Layer 4, functions inside each stage**: signature, one-sentence purpose, typed inputs and outputs, call edges among functions in scope, hotspot flags. For a function flagged `other-process`, also where it runs and how a debugger reaches it (`runsIn`). Stop here: functions outside the pipeline appear only as names in their module's function list.
+- **Layer 3, pipeline**: the stages; for each, the stages whose output it takes with the line that hands it over (`from`), the input and the output with their types, one line each, and the functions it calls. Also what the entry point needs before it can start, beyond the install (`pipeline.requires`).
+- **Layer 4, functions inside each stage**: signature, one-sentence purpose, typed inputs and outputs, call edges among functions in scope, hotspot flags. For a function flagged `other-process`, also where it runs and how a debugger reaches it (`runsIn`). Stop here: functions outside the pipeline, and classes, appear only by name and line in their module's list. List every one of them: the search box finds what is listed, and it is where most readers start.
 
 Each kind of node carries the fields `data-schema.md` gives it: every node a name and what it is for, every module, stage and function its `path` and `line`, every stage and function its inputs and outputs with types. When the code carries no type information, state the type you inferred from usage and mark it `inferred`. Apply the hotspot rules and the stable-ID scheme from `extraction.md`; stable IDs are what keep the user's notes attached across regenerations.
 
 Use the language's own analysis tooling when it is already available in the repository or on the machine; otherwise read the code. Install nothing.
 
-## Step 4 — Render
+## Step 4 — Render and check
 
-Start from `templates/viewer.html`. Copy it to the output path, replace every occurrence of `__CODE_MAP_TITLE__` with the repository name, and replace `__CODE_MAP_DATA__` with the JSON from Step 3. Escape every `</` inside JSON string values as `<\/` so the embedded script block cannot terminate early.
+Write the data to a JSON file in your scratch or temporary folder, outside the repository, and run this with the repository root as the working directory:
 
-The template is a reference, not a cage: adapt layout or styling, or add views, when the user's request calls for it. Whatever you change, the file keeps every item on this checklist, because reading, checking and annotating the map depend on each one:
+```text
+python ${CLAUDE_SKILL_DIR}/tools/map_render.py <data.json> <output path>
+```
 
+It fills the viewer with the data, writes the page and makes the checks listed at the end of `data-schema.md`: the map against its contract, and every path, line, signature and piece of evidence against the source.
+
+- `FAIL`: the map breaks the contract. Fix the data and run it again; a file with a `FAIL` is not reported as done.
+- `look`: the cited line does not plainly show what the map says. Open that line. Correct the map when it is wrong, and leave it when the code is as the map says, such as a call through an alias.
+
+The checks see that a line names a thing, not that the map is right about it: which edges exist, what a function is for and what its types mean stay yours to get right.
+
+Run the command by itself, with the path written as above, because that is the form Claude Code has pre-approved; in quotes only when it contains a space, `python3` where `python` is not Python 3, and in Codex with this file's folder in place of `${CLAUDE_SKILL_DIR}`. Where there is no Python 3, copy `templates/viewer.html` to the output path, put the repository's name and the JSON in its two placeholders with every `<` of the JSON written `\u003c`, make the same checks by reading, and say so in the report.
+
+## Step 5 — Adapt the viewer, when the request calls for it
+
+Skip this when the user asked for nothing the viewer lacks. Otherwise change the layout or the styling, or add a view, in the written page, and keep what reading, checking and annotating the map depend on:
+
+- a search box that finds every function, class and module by name, path or purpose, those a module only lists included, highlights the matching boxes and jumps to a result
 - three layer views, with click-to-expand from a stage to its functions and click-to-collapse
-- a detail panel per node, with the fields its kind carries: purpose, signature, typed inputs and outputs, flags, callers and callees, an **Open in editor** link built from the editor scheme, and the `path:line` text beside it with a copy action
-- a search box that highlights matching nodes and their edges and can jump to a result
+- drawings that open at a readable size and show the main route, with every arrow one click away
+- a detail panel per node, there once a node is chosen, with the fields its kind carries: purpose, signature, typed inputs and outputs, flags, callers and callees, an **Open in editor** link built from the editor scheme, and the `path:line` text beside it with a copy action
 - hotspot badges on nodes, with a legend
 - a notes field per node, persisted in the browser's localStorage under the repository root and node ID, degrading gracefully when storage is unavailable
 - solid edges for seen relations; dashed edges labeled `inferred` for unconfirmed ones
 - one self-contained file: inline CSS and JS, no network access, opens from disk
 
-## Step 5 — Check integrity
-
-Before reporting, run the checker on the file, with the repository root as the working directory:
-
-```text
-python ${CLAUDE_SKILL_DIR}/tools/map_check.py <output path>
-```
-
-It makes the checks listed at the end of `data-schema.md`: the map against its contract, and every path, line, signature and piece of evidence against the source.
-
-- `FAIL`: the map breaks the contract. Fix it and run the checker again; a file with a `FAIL` is not reported as done.
-- `look`: the cited line does not plainly show what the map says. Open that line. Correct the map when it is wrong, and leave it when the code is as the map says, such as a call through an alias.
-
-The checker sees that a line names a thing, not that the map is right about it: which edges exist, what a function is for and what its types mean stay yours to get right.
-
-Run it as a command of its own, with the path written as above; in quotes only when it contains a space, `python3` where `python` is not Python 3, and in Codex with this file's folder in place of `${CLAUDE_SKILL_DIR}`. Where there is no Python 3, make the same checks by reading, and say so in the report.
+Then run `python ${CLAUDE_SKILL_DIR}/tools/map_check.py <output path>`, which makes the same checks without writing the page again, open the page in a browser and go through this list. Where no browser is available, say in the report that the adapted page was not opened.
 
 ## Step 6 — Report
 
@@ -125,7 +126,7 @@ Do not paste the JSON or the HTML into the chat.
 
 ## Done when
 
-The user can open the file from disk, read the overview, drill from a stage to its functions, search a symbol, click **Open in editor** and land on the definition, type a note that survives a reload, and see typed inputs and outputs on every stage and function and the hotspot flags on what they mark.
+The page is written with no `FAIL`, every `look` was opened, and an adapted viewer was tried in a browser or reported as not opened.
 
 Regenerating over an existing map is normal: overwrite the file. Notes survive because they live in the browser keyed by stable ID, not in the file.
 

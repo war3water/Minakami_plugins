@@ -41,8 +41,8 @@
     },
     {
       "name": "code-map",
-      "version": "0.6.3",
-      "description": "Build an interactive, layered code map of a repository as a local HTML file, each module, stage and function deep-linked to your editor and every edge citing its source line; and build a code wiki that an agent keeps current with the code: the README as front page, pages that name the source symbols they explain (checked by a lint), a run-and-debug page, rendered diagrams, executable setup commands, and a one-file viewer. function-map draws one flow as a single page filled with values recorded while the code ran: every block with its real signature, what it was given, read, returned and left behind, and every arrow with how its value travels and the lines that send and take it.",
+      "version": "0.7.0",
+      "description": "Build an interactive, layered code map of a repository as a local HTML file, each module, stage and function deep-linked to your editor and every edge citing its source line; and build a code wiki that an agent keeps current with the code: a start page that sends each reader to the page they need, a page for when something is wrong, pages that name the source symbols they explain (checked by a lint), a run-and-debug page, rendered diagrams, executable setup commands, and a one-file viewer. function-map draws one flow as a single page filled with values recorded while the code ran: every block with its real signature, what it was given, read, returned and left behind, and every arrow with how its value travels and the lines that send and take it.",
       "category": "review",
       "source": {
         "source": "git-subdir",

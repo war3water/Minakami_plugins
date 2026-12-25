@@ -1,6 +1,7 @@
 ---
 title: How this wiki is kept
 kind: schema
+page_rules: 0.7.0
 updated: {{date}}
 ---
 
@@ -13,17 +14,18 @@ An agent writes this wiki and keeps it current in the same change as the code it
 | Layer | What it is | Who changes it |
 |---|---|---|
 | **Sources** | {{the code, tests and captured outputs, by folder}} | developers; the wiki never edits them |
-| **Wiki** | the root `README.md` (the front page) and the pages in `{{wiki_dir}}/` | the agent, in the same change as the code |
+| **Wiki** | the root `README.md` and the pages in `{{wiki_dir}}/` | the agent, in the same change as the code |
 | **Schema** | this file | the maintainers and the agent, together |
 
 ## Pages
 
 | Readers see | Folder | `kind:` | What goes there |
 |---|---|---|---|
-| Start here | the root `README.md` | | what it is; how to set it up, run, test and debug it |
-| How it works | `concepts/` | explanation | `overview.md`: the system at work in one picture, its parts, and the code to know first. `how-<flow>-works.md`: one core flow's steps, methods, calls and rules |
-| Guides | `howto/` | how-to | how do I …; `run-and-debug.md` has where to break and the symptom table |
-| Reference | `reference/`{{, and the folders for this project's subsystems}} | reference | what exactly does X do; `map.md` has one row per module with the function to open first, and where the code is not what it seems |
+| Start here | `index.md` | index | what it is, which page to read for what, what surprises people |
+| Guides | the root `README.md` | | how to set it up, run it once and test it |
+| How it works | `concepts/` | explanation | `overview.md`: the system in one picture, its parts, what you can ask of it, where to make a change. `how-<flow>-works.md`: one run from start to finish, then what readers ask about it, and last the code behind it |
+| Guides | `howto/` | how-to | how do I …; `run-and-debug.md` has the ways to run it and where to break, `when-something-is-wrong.md` the symptoms, by what the reader sees |
+| Look things up | `reference/`{{, and the folders for this project's subsystems}} | reference | what exactly does X do; `map.md` has one row per module with the function to open first, and where the code is not what it seems |
 | Tutorials | `start/` | tutorial | walk me through it once |
 
 ```text
@@ -39,12 +41,12 @@ One or two sentences: what this page answers.
 
 ## Rules
 
-1. **Update in the same change.** A change that alters behaviour, setup, commands or layout updates every page whose `sources:` name a changed file or symbol (`wiki.py affected` lists them), and the README when setup or commands change. A new module gets a row on `reference/map.md`, a new part of the system goes on `concepts/overview.md`, a new capability (a command, a group of endpoints, a screen) gets its card with the same four lines as the others (Try it, How, Open first, Go deeper), and a new page goes in `index.md`, at its place in the reading order.
+1. **Update in the same change.** A change that alters behaviour, setup, commands or layout updates every page whose `sources:` name a changed file or symbol (`wiki.py affected` lists them), and the README when setup or commands change. A new module gets a row on `reference/map.md`, a new part of the system goes on `concepts/overview.md`, a new capability (a command, a group of endpoints, a screen) gets its row on the overview and its card with the same four lines as the others (Try it, How, Open first, Go deeper), a new error message or silent failure goes on `howto/when-something-is-wrong.md`, and a new page goes in `index.md`.
 2. **Log every change.** Append one entry at the end of `log.md`: `## [YYYY-MM-DD] <build|change|lint|decision> | <title>`, then what changed, in brief, naming by path every page updated and every page checked and still true (`Updated: … Checked: …`). Naming a page records the check, so the lint stops reporting it as out of date.
 3. **Point to symbols, not line numbers**, for example `{{an example path#symbol from this repository}}`.
 4. **Every claim is traceable** to a source symbol or a captured output. Captured examples are copied from a real run or a file ({{where captured evidence lives}}) and say where they came from; output worked out from the code is labelled expected, with the symbol it comes from, and any other example illustrative.
 5. **One home per fact.** A table, list or procedure is written in full on one page; another page gives the part its task needs, and a link.
-6. **Write for a newcomer.** Headings say the point in the reader's words. A section opens with what to do or expect, with one example; the mechanism follows. Steps in order, a choice, a conversation between parts, the life of a thing or a comparison are shown as a picture in the form that thing has, or as a table, not told in a paragraph.
+6. **Answer the reader's question first.** The start page, `concepts/` and `howto/` are read by people who want an answer: a heading is their question or its answer, the first sentence says what happens to them, how long or how much in total, and what to set; the mechanism follows only as far as it helps them act. Functions, call maps and formulas stand in the closing section, "The code behind it", or on a reference page. A fact that would surprise a newcomer is also on the start page, in one line. Steps in order, a choice, a conversation between parts, the life of a thing or a comparison are shown as a picture in the form that thing has, or as a table, not told in a paragraph.
 7. **Pictures.** Take the form the thing has. A real part, screen or result is best shown by the project's own figure, a plot the program writes or a screenshot, linked where it lives; failing those, an SVG figure in `figures/`. A chart is drawn only from numbers a captured run or a `check:run` block gives, with a line under it saying where they come from. Diagrams (steps, parts, states, conversations) and charts are fenced `mermaid` blocks whose first line is `%% id: <name>`; in a flowchart every label in double quotes without semicolons or angle brackets, and no colours in any source (`render` adds the look). The page shows `diagrams/<name>.svg` and keeps the source in a collapsed `details` block under it. A box that names code ends with a `file: function` line. On a call map (second line `%% calls`) a solid arrow is a direct call and a dotted one an indirect call. Keep a diagram within a Markdown column, about 860 px: chains top to bottom, long labels broken with `<br/>`. Run `wiki_browser.py render` after every edit, and look at the PNG it writes of each picture.
 8. **Formulas.** A formula the reader must follow goes in a fenced `math` block (TeX), with one sentence before it on what it computes, in which function and from which source; under a block of several lines, a line for each on how they follow; then a table of its symbols with the example's values. Not `$$`.
 9. **Commands that must keep working.** Every shell block is marked: `<!-- check:run -->` runs it in a temporary clean checkout (`os=…`, `exit=<code>`, `background ready=…` where needed); `<!-- check:output -->` above the output shown after a command makes the real output match it; `<!-- check:skip reason="…" -->` says why a block cannot run.

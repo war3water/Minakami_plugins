@@ -7,17 +7,29 @@ updated: {{date}}
 
 # Run and debug
 
-{{One or two sentences: how to run {{project}} at each level and where to put breakpoints. Setup is in the [README]({{relative path}}#{{setup heading slug}}).}}
+{{One or two sentences: the ways to run {{project}}, the fastest first, and how to stop inside it. Setup is in the [README]({{relative path}}#{{setup heading slug}}).}}
 
 {{What the entry point needs that a default install lacks, one line each. Leave this out when it needs nothing more.}}
 
-## Debug any part
+## {{The fastest way to see it work, without anything a newcomer lacks}}
 
-| Part | Start it under a debugger | Then break in |
-|---|---|---|
-| {{a part of the overview that runs on its own}} | {{the launch configuration by name, or the debugger command with `<command>` and `<input>` in place of the ones that vary; then one line that runs as written on a shipped input}} | [{{its section of the map}}](../reference/map.md#{{section slug}}) |
+{{One line: what this shows, and what it skips.}}
 
-{{Where the shipped example inputs are, when commands take different ones.}}
+{{The command, as a block marked check:run when it is safe to repeat, and its real output.}}
+
+- **Breakpoints:** {{the launch configuration by name, or the debugger command}}.
+- **While paused:** {{only where something fires while stopped at a breakpoint}}.
+- **In another process:** {{only where code runs outside the process the debugger attaches to}}.
+
+## {{The next way, closer to the real thing}}
+
+## {{The whole system}}
+
+## See what it is doing
+
+{{The switch that prints what each stage did, how to turn it on, and where its output goes. Where the code has none, say so and give what the runtime or a library offers without a code change.}}
+
+{{A captured sample of its output, one line per stage.}}
 
 ## Where to break
 
@@ -27,34 +39,13 @@ updated: {{date}}
 |---|---|---|---|
 | {{a question a debugger answers}} | `{{symbol}}` | `{{variables or expressions worth printing}}` | `{{path}}` |
 
-## Level 1: {{the fastest layer, run alone}}
+## Debug any part
 
-{{One line: what this level shows, and what it skips.}}
-
-{{The command, as a block marked check:run when it is safe to repeat.}}
-
-- **Breakpoints:** {{the launch configuration by name, or the debugger command}}.
-- **While paused:** {{only where something fires while stopped at a breakpoint}}.
-- **In another process:** {{only where code runs outside the process the debugger attaches to}}.
-
-## Level 2: {{the next layer}}
-
-## Level 3: {{the whole system}}
-
-## Trace
-
-{{The switch that prints what each stage did, how to turn it on, and where its output goes. Where the code has none, say so and give what the runtime or a library offers without a code change.}}
-
-{{A captured sample of its output, one line per stage.}}
-
-## When it goes wrong
-
-| Symptom | Likely stage | Check |
+| Part | Start it under a debugger | Then break in |
 |---|---|---|
-| {{the message from starting it the wrong way}} | start-up | {{the fix}} |
-| {{a message the code raises, or a failure a test covers}} | `{{symbol}}` | {{what to look at}} |
+| {{a part of the overview that runs on its own}} | {{the launch configuration by name, or the debugger command with `<command>` and `<input>` in place of the ones that vary; then one line that runs as written on a shipped input}} | [{{its section of the map}}](../reference/map.md#{{section slug}}) |
 
-A report that is not listed here: find its part on the [Map of the code](../reference/map.md).
+{{Where the shipped example inputs are, when commands take different ones.}}
 
 ## Where each output value is set
 
@@ -69,3 +60,5 @@ A report that is not listed here: find its part on the [Map of the code](../refe
 | Name | What it runs |
 |---|---|
 | {{launch configuration}} | {{program, arguments, environment}} |
+
+Next: [When something is wrong](when-something-is-wrong.md)

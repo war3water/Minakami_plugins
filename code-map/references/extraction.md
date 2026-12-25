@@ -1,8 +1,6 @@
 # Extraction method
 
-How the `code-map` skill turns a repository into the nodes and edges the viewer draws. The method is language-agnostic; §9 says what to do about the language and §10 the editor link schemes. Read this before discovering scope (runbook Step 2) and keep it open while extracting (Step 3).
-
-The plugin's `wiki` skill shares this file: §1, §2, §4, §8 and §9 find what its first build covers, §2 and the `other-process` rule of §6 give what its run-and-debug page warns about, the qualified names of §7 (without the `fn:` prefix) are its `path#Symbol` sources, and its viewer uses the schemes of §10, which `skills/wiki/tools/wiki.py` repeats in `EDITORS` and must keep in step with. Its `function-map` skill uses §2 and §4 to find the entry points and the main pipeline.
+How the plugin's skills find what a repository holds: its languages, entry points, modules, pipeline and functions. The method is language-agnostic; §9 says what to do about the language and §10 the editor link schemes.
 
 ## 1. Languages and repository root
 
@@ -10,7 +8,7 @@ Detect languages from manifests first, file extensions second. The repository ro
 
 ## 2. Entry points
 
-Look in this order and stop at the first class that yields candidates:
+A repository can have entry points of several classes; collect them all:
 
 1. Executable entry: `main` functions, `if __name__ == "__main__"`, `fn main`, `func main`, `public static void main`, scripts named `main.*`, `run.*`, `cli.*`, `app.*`, `train.*`, `serve.*`
 2. Declared entry: `[project.scripts]`, `bin` in `package.json`, `[[bin]]`, `cmd/*` directories, `Makefile` or `justfile` default targets, `Dockerfile` `CMD` / `ENTRYPOINT`
@@ -18,7 +16,7 @@ Look in this order and stop at the first class that yields candidates:
 4. Exported public API: the package `__init__`, `index.*`, `lib.rs`, `mod.rs`, public headers
 5. Tests: the most-imported module under test is a proxy for the core API
 
-`--entry` always wins. When several candidates remain, one is primary if the others call it, the README or manifest names it, or it has the largest fan-out into the repository. If none of those separates them, that is the ambiguity the runbook asks about.
+`--entry` always wins as the primary one. Otherwise it is the one the README or the manifest tells a user to run; failing that, the one the others call, or the one with the largest fan-out into the repository. If none of those separates them, that is the ambiguity the runbook asks about.
 
 Then record what the primary entry point needs before it can start, beyond installing the project:
 
@@ -42,7 +40,9 @@ Confidence:
 
 Trace from the primary entry point's input to its final output. A stage is one top-level transformation on that path: usually a function the entry point calls directly, or a clearly delimited block (a loop body, a phase behind a comment banner). One stage per transformation that changes the data's shape or meaning: fold steps that are only plumbing into the stage they serve, split a stage that hides two unrelated transformations. The test is whether a reader can hold the whole pipeline in one view.
 
-For each stage record the input and the output: type first, then one line on meaning. When the stage applies a named method (an algorithm, a standard and its clause, a formula, a retry or caching policy) and the code or its documents name it, record that name with where it is named. Types come from annotations, signatures, or declared struct types; when absent, infer from construction and use (`dict[str, Tensor]`, `list of Row`) and mark `inferred`. The output type of stage N is normally the input type of stage N+1; when it is not, say why in the stage purpose.
+For each stage record the input and the output: type first, then one line on meaning. When the stage applies a named method (an algorithm, a standard and its clause, a formula, a retry or caching policy) and the code or its documents name it, record that name with where it is named. Types come from annotations, signatures, or declared struct types; when absent, infer from construction and use (`dict[str, Tensor]`, `list of Row`) and mark `inferred`.
+
+Then record which stages each stage takes its input from, with the `path:line` that hands the value over: `seen` where that line passes it on directly, `inferred` where it travels a way you could not follow (a queue, a socket, a callback). Where the program chooses between paths, the stages of one path take nothing from another. Standing next to each other in the list connects nothing.
 
 ## 5. Functions and call edges (layer 4)
 
@@ -82,7 +82,7 @@ IDs keep a user's notes attached across regenerations, so they derive only from 
 
 ## 8. Scope and readability
 
-There is no fixed node budget. Scope is a judgment about what explains the architecture, made against one test: can a reader scan each layer in one view? Keep, in this order, what the entry point reaches, what has fan-in from more than one subsystem, and what the focus or the arguments name. Leave out vendored and generated code, tests, and one-off scripts unless named. When the repository is larger than one readable map, map the primary pipeline, name the other subsystems in the overview, and tell the user how to get each one with a focus argument. Everything left out is listed by name in `meta.scope.cut` and in the final summary, so nothing disappears silently.
+Decide the scope by purpose; there is no fixed node budget. Scope is a judgment about what explains the architecture, made against one test: can a reader scan each layer in one view? What the user asked for in the arguments (a focus, "map everything", "skip tests") comes first. Then keep, in this order, what the entry point reaches and what has fan-in from more than one subsystem. Leave out vendored and generated code, tests, and one-off scripts unless the user named them. When the repository is larger than one readable map, map the primary pipeline and name the other subsystems in the overview. Everything left out is listed by name in `meta.scope.cut` and in the final summary, so nothing disappears silently.
 
 ## 9. The language
 

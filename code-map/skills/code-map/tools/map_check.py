@@ -77,7 +77,9 @@ SHAPE = {
     "module": {"id": str, "name": str, "path": str, "line": int, "purpose": str, "subsystem": str, "functions": [str], "flags": [str]},
     "import": {"from": str, "to": str, "kind": str, "confidence": str, "evidence": str},
     "pipeline": {"entry": str, "stages": ["stage"], "requires?": [str]},
-    "stage": {"id": str, "name": str, "purpose": str, "path": str, "line": int, "input": "type", "output": "type", "functions": [str], "flags": [str]},
+    "stage": {"id": str, "name": str, "purpose": str, "path": str, "line": int, "from": ["handover"], "input": "type", "output": "type", "functions": [str],
+              "flags": [str]},
+    "handover": {"stage": str, "confidence": str, "evidence": str},
     "function": {"id": str, "name": str, "path": str, "line": int, "endLine": int, "module": str, "signature": str, "purpose": str, "inputs": ["input"],
                  "outputs": ["type"], "calls": ["call"], "fanIn": int, "length": int, "flags": [str], "runsIn?": str, "stage?": str},
     "call": {"to": str, "confidence": str, "evidence": str},
@@ -176,6 +178,9 @@ def contract(raw, rep: Report) -> dict:
     for s in pipe["stages"]:
         for f in s["functions"]:
             ref(s["id"], "functions", f, "function")
+        for e in s["from"]:
+            ref(s["id"], "from", e["stage"], "stage")
+            edge(f"arrow {e['stage']} -> {s['id']}", e)
     if not pipe["stages"]:
         rep.fail("the pipeline has no stages")
     ref("pipeline", "entry", pipe["entry"], "function")
@@ -336,6 +341,11 @@ def against_source(d: dict, src: Source, rep: Report) -> None:
         text = cited(s["id"], s["path"], s["line"])
         if text is not None and not text.strip():
             rep.look(f"{s['id']}: {s['path']}:{s['line']} is an empty line")
+        for e in s["from"]:
+            m = EVIDENCE.match(e["evidence"])
+            text = cited(f"arrow {e['stage']} -> {s['id']}", m.group(1), int(m.group(2))) if m else None
+            if text is not None and not text.strip():
+                rep.look(f"arrow {e['stage']} -> {s['id']}: {e['evidence']} is an empty line")
     for f in d["functions"]:
         text = cited(f["id"], f["path"], f["line"])
         if text is None:
@@ -396,29 +406,21 @@ def counts(d: dict) -> str:
     """The numbers the report gives."""
     calls = [c for f in d["functions"] for c in f["calls"]]
     flags = Counter(x for n in d["modules"] + d["pipeline"]["stages"] + d["functions"] for x in n["flags"])
-    guessed = sum(e["confidence"] == "inferred" for e in calls + d["moduleEdges"])
+    arrows = [e for s in d["pipeline"]["stages"] for e in s["from"]]
+    guessed = sum(e["confidence"] == "inferred" for e in calls + d["moduleEdges"] + arrows)
     amounts = ((len(d["subsystems"]), "subsystem"), (len(d["modules"]), "module"), (len(d["moduleEdges"]), "module edge"),
-               (len(d["pipeline"]["stages"]), "stage"), (len(d["functions"]), "function"), (len(calls), "call edge"), (guessed, "inferred edge"))
+               (len(d["pipeline"]["stages"]), "stage"), (len(arrows), "stage arrow"), (len(d["functions"]), "function"), (len(calls), "call edge"), (guessed, "inferred edge"))
     return (", ".join(f"{n} {name}{'' if n == 1 else 's'}" for n, name in amounts) + "\n"
             f"flags: {', '.join(f'{k} {flags[k]}' for k in FLAGS if flags[k]) or 'none'}")
 
 
-def main() -> int:
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
-            stream.reconfigure(encoding="utf-8", errors="replace")
-    ap = argparse.ArgumentParser(description="Check a finished code map against its data contract and the source.")
-    ap.add_argument("map", type=Path, help="the map's HTML file")
-    ap.add_argument("--repo", type=Path, help="the repository root (default: the map's own meta.repoRoot)")
-    a = ap.parse_args()
-    if not a.map.is_file():
-        print(f"no such file: {a.map}", file=sys.stderr)
-        return 2
+def check(page: Path, repo: Path | None = None) -> int:
+    """Check the page, print what was found and the counts, and return the exit code."""
     rep = Report()
-    raw = load(a.map, rep)
+    raw = load(page, rep)
     d = contract(raw, rep) if raw is not None else None
     if d is not None:
-        root = a.repo or Path(d["meta"]["repoRoot"] or ".")
+        root = repo or Path(d["meta"]["repoRoot"] or ".")
         if root.is_dir():
             against_source(d, Source(root.resolve()), rep)
         else:
@@ -431,6 +433,24 @@ def main() -> int:
         print(counts(d))
     print(f"{len(rep.fails)} to fix, {len(rep.looks)} to look at")
     return 2 if d is None else 1 if rep.fails else 0
+
+
+def speak_utf8() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
+def main() -> int:
+    speak_utf8()
+    ap = argparse.ArgumentParser(description="Check a finished code map against its data contract and the source.")
+    ap.add_argument("map", type=Path, help="the map's HTML file")
+    ap.add_argument("--repo", type=Path, help="the repository root (default: the map's own meta.repoRoot)")
+    a = ap.parse_args()
+    if not a.map.is_file():
+        print(f"no such file: {a.map}", file=sys.stderr)
+        return 2
+    return check(a.map, a.repo)
 
 
 if __name__ == "__main__":

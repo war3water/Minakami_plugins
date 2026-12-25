@@ -1,63 +1,44 @@
 ---
-title: {{project}} wiki
+title: {{project}}, in short
 kind: index
 updated: {{date}}
 ---
 
-# {{project}} wiki
+# {{project}}, in short
 
-{{One paragraph: what the project does, and who this wiki is for.}}
+{{What it is and who it is for, in a sentence or two of plain words.}}
 
-## Read in this order
+{{The smallest real use, as a block, with what comes back.}}
 
-Each page builds on the ones before it.
+{{What most of the project is there for: the difficulty it takes off the user, in a sentence or two.}}
 
-1. [README]({{relative path to README.md}}): {{what the reader can do after it: set it up and run it once}}
-2. [How {{project}} fits together](concepts/overview.md): {{name the parts and everything it can do}}
-3. [How {{a core flow}} works](concepts/how-{{flow}}-works.md): {{follow one capability step by step; the others share its skeleton}}
-4. [Run and debug](howto/run-and-debug.md): {{start any part under a debugger}}
-5. {{The reference pages, as look-ups, each with what it answers}}
-
-## Start here by task
-
-Read the page for your task first; the others are there when you need them.
+## Pick your page
 
 | You want to | Read |
 |---|---|
-| set it up, run it, run the tests | [README]({{relative path to README.md}}#{{setup heading slug}}) |
-| start on a user's report or a failing test | the symptoms on [Run and debug](howto/run-and-debug.md#when-it-goes-wrong); when it is not listed there, find its part on the [Map of the code](reference/map.md) and start that part as [Debug any part](howto/run-and-debug.md#debug-any-part) says; for one function inside a file, search the [Index of functions](reference/functions.md) |
-| understand what each part does | [How {{project}} fits together](concepts/overview.md) |
-| understand how {{a core flow}} works, and who calls whom | [How {{a core flow}} works](concepts/how-{{flow}}-works.md) |
-| look up a command, setting or output field | the [Reference](#reference) pages below |
+| {{know what the parts are}} | [What {{project}} is made of](concepts/overview.md) |
+| {{understand what happens between the input and the result}} | [How {{a core flow}} works](concepts/how-{{flow}}-works.md) |
+| {{run it, stop inside it, watch it work}} | [Run and debug](howto/run-and-debug.md) |
+| {{fix something that is broken right now}} | [When something is wrong](howto/when-something-is-wrong.md) |
+| {{take over the code, or change it}} | [Where to make a change](concepts/overview.md#where-to-make-a-change), and [where the code is not what it seems](reference/map.md#where-the-code-is-not-what-it-seems) |
+| {{set it up}} | [README]({{relative path to README.md}}#{{setup heading slug}}) |
 
-## How it works
+New here? {{Which page first and which next, in one line.}}
 
-| Page | What you learn |
+## {{What surprises people, as a heading that says how many}}
+
+1. **{{The fact, in the reader's terms.}}** {{What to do about it, when that is not obvious.}} [{{Why, or where it is explained}}]({{page}}#{{section}})
+
+## Look things up
+
+| Page | What you find |
 |---|---|
-| [How {{project}} fits together](concepts/overview.md) | the whole system at work in one picture, each part with where its code starts; what it can do, and the code to read first |
-| [How {{a core flow}} works](concepts/how-{{flow}}-works.md) | {{its steps, the method of each, and who calls whom}} |
-
-## Guides
-
-| Page | What you do |
-|---|---|
-| [Run and debug](howto/run-and-debug.md) | run each layer alone, where to break, trace, what each error means |
-
-## Reference
-
-| Page | What you look up |
-|---|---|
-| [Map of the code](reference/map.md) | every module: what it does, the function to open first, and where the code is not what it seems |
-| [Index of functions](reference/functions.md) | every function with what the code says about it, to search by a word from a report |
-| [Limits and defaults](reference/limits.md) | every named number the code decides by (a wait, a cap, a window, a default), and the functions that read it |
+| [{{The API, the command line, or what it can do}}]({{path}}) | {{every call, command or screen, each with how to try it}} |
 | [{{title}}]({{path}}) | {{one line}} |
-| [Standards and sources](reference/sources.md) | {{the standards, handbooks and papers the code follows, and where each is used; delete this row when the code follows none}} |
-
-## Tutorials
-
-| Page | What you walk through |
-|---|---|
-| [{{title}}]({{path}}) | {{one line, or delete this section}} |
+| [Map of the code](reference/map.md) | the file behind any behaviour, and where the code is not what it seems |
+| [Index of functions](reference/functions.md) | every function, to search by a word |
+| [Limits and defaults](reference/limits.md) | every named number the code decides by |
+| [Standards and sources](reference/sources.md) | {{the standards, handbooks and papers the code follows; delete this row when it follows none}} |
 
 <details><summary>Not written yet</summary>
 
@@ -65,4 +46,4 @@ Read the page for your task first; the others are there when you need them.
 
 </details>
 
-For whoever edits the wiki: its rules are in [SCHEMA.md](SCHEMA.md), and what changed recently is at the end of [log.md](log.md).
+For whoever edits this wiki: its rules are in [SCHEMA.md](SCHEMA.md), and what changed recently is at the end of [log.md](log.md).

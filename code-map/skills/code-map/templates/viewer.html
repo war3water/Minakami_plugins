@@ -31,12 +31,13 @@
   .tabs { display: flex; gap: 4px; }
   .tab { border: 1px solid var(--line); background: transparent; color: var(--ink); padding: 5px 12px; border-radius: 6px; cursor: pointer; font: inherit; }
   .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .search-wrap { position: relative; flex: 1 1 260px; max-width: 460px; }
-  #search { width: 100%; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: inherit; }
+  .search-wrap { position: relative; flex: 1 1 340px; max-width: 640px; }
+  #search { width: 100%; padding: 8px 12px; border: 1px solid var(--accent); border-radius: 6px; background: var(--bg); color: var(--ink); font: inherit; }
   #results { position: absolute; top: 100%; left: 0; right: 0; z-index: 20; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.15); max-height: 60vh; overflow: auto; margin-top: 4px; }
-  .result { display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; border: 0; background: transparent; color: var(--ink); padding: 6px 10px; cursor: pointer; font: inherit; }
+  .result { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 1px 8px; align-items: baseline; width: 100%; text-align: left; border: 0; background: transparent; color: var(--ink); padding: 6px 10px; cursor: pointer; font: inherit; }
   .result:hover, .result:focus { background: var(--accent-soft); outline: none; }
-  .result-name { font-family: ui-monospace, Consolas, monospace; }
+  .result-name { font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+  .result-says { grid-column: 2 / -1; font-size: 12.5px; color: var(--muted); }
   .result-empty { padding: 8px 10px; }
   .zoom { display: flex; gap: 2px; }
   .zoom button { border: 1px solid var(--line); background: transparent; color: var(--ink); min-width: 30px; height: 28px; border-radius: 6px; cursor: pointer; font: inherit; }
@@ -45,37 +46,43 @@
   .legend .sw.inferred { border-top-style: dashed; border-top-color: var(--inferred); }
   .legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; vertical-align: middle; margin-right: 4px; }
   main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 390px; min-height: 0; }
+  main.alone { grid-template-columns: minmax(0, 1fr); }
+  main.alone #detail { display: none; }
   #view { overflow: auto; padding: 12px 16px 24px; }
   #detail { overflow: auto; border-left: 1px solid var(--line); background: var(--panel); padding: 14px 16px 24px; overflow-wrap: anywhere; }
   @media (max-width: 900px) {
-    main { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+    main, main.alone { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
     #detail { border-left: 0; border-top: 1px solid var(--line); max-height: 45vh; }
   }
   h2 { font-size: 15px; margin: 6px 0 8px; }
   h3 { font-size: 12px; margin: 14px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
   .block { margin-bottom: 18px; }
   .prose { max-width: 72ch; margin: 0 0 8px; }
+  ol.glance { max-width: 84ch; margin: 0 0 10px; padding-left: 26px; }
+  ol.glance li { padding: 3px 0; }
+  ol.glance li::marker { color: var(--muted); }
+  .close { float: right; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 6px; padding: 1px 9px; cursor: pointer; font: inherit; }
   .muted { color: var(--muted); }
   .small { font-size: 12px; }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
   .card { text-align: left; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 10px 12px; cursor: pointer; font: inherit; box-shadow: var(--shadow); }
   .card:hover, .card.selected, .card.match { border-color: var(--accent); }
-  .card.dim, .stage.dim { opacity: .35; }
+  .card.dim { opacity: .35; }
   .card-title { font-weight: 650; }
   .card-sub { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
   .card-body { margin: 0; font-size: 13px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
   .chip { border: 1px solid var(--line); background: transparent; color: var(--ink); padding: 3px 10px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 12px; }
   .chip.active { background: var(--accent-soft); border-color: var(--accent); }
-  .graph-box { overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); max-height: 72vh; }
-  svg.graph { display: block; }
+  .graph-box { overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); max-height: 76vh; }
+  svg.graph { display: block; margin: 0 auto; }
   .node rect { fill: var(--node); stroke: var(--line); stroke-width: 1; cursor: pointer; }
   .node.kind-module rect { fill: var(--node-mod); }
   .node.kind-function rect { fill: var(--node-fn); }
   .node.kind-stage rect { fill: var(--node-stage); }
   .node:hover rect, .node:focus rect { stroke: var(--accent); }
   .node:focus { outline: none; }
-  .node.selected rect { stroke: var(--accent); stroke-width: 2; }
+  .node.selected rect, .node.expanded rect { stroke: var(--accent); stroke-width: 2; }
   .node.match rect { stroke: var(--accent); stroke-width: 2; fill: var(--accent-soft); }
   .node.dim, .edge.dim { opacity: .22; }
   .node.faded { opacity: .55; }
@@ -88,19 +95,11 @@
   .arrow.inferred { fill: var(--inferred); }
   .flag-dot { fill: var(--flag); }
   .note-dot { fill: var(--note); }
-  .flow { display: flex; align-items: stretch; gap: 6px; overflow-x: auto; padding: 6px 2px 10px; }
-  .stage { flex: 0 0 200px; text-align: left; border: 1px solid var(--line); background: var(--node-stage); color: var(--ink); border-radius: 8px; padding: 8px 10px; cursor: pointer; font: inherit; box-shadow: var(--shadow); }
-  .stage:hover, .stage.selected, .stage.match { border-color: var(--accent); }
-  .stage.expanded { border-width: 2px; border-color: var(--accent); }
+  .stage { height: 100%; padding: 8px 10px; overflow: hidden; pointer-events: none; color: var(--ink); }
   .stage-idx { font-size: 11px; color: var(--muted); }
-  .stage-name { font-weight: 650; }
-  .stage-io { font: 11px ui-monospace, Consolas, monospace; color: var(--muted); margin-top: 2px; word-break: break-all; }
-  .arrow { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--seen); min-width: 60px; padding: 0 4px; }
-  .arrow.inferred { color: var(--inferred); }
-  .arrow-type { font: 11px ui-monospace, Consolas, monospace; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .arrow-line { font-size: 20px; line-height: 1; }
+  .stage-name { font-weight: 650; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .stage-io { font: 11px ui-monospace, Consolas, monospace; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .drawer { border-top: 1px dashed var(--line); padding-top: 10px; }
-  .flag-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
   .badge { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--flag); color: var(--flag); }
   .kind { display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
   .detail-title { font-family: ui-monospace, Consolas, monospace; font-size: 16px; margin: 2px 0 8px; word-break: break-all; }
@@ -127,25 +126,25 @@
     <h1 id="title">__CODE_MAP_TITLE__</h1>
     <div id="meta"></div>
   </div>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Find a function, class or file ( / )" autocomplete="off" aria-label="Find a function, class or file">
+    <div id="results" hidden></div>
+  </div>
   <nav class="tabs" aria-label="Layers">
     <button class="tab active" data-layer="overview">Overview</button>
     <button class="tab" data-layer="modules">Modules</button>
     <button class="tab" data-layer="pipeline">Pipeline</button>
   </nav>
-  <div class="search-wrap">
-    <input id="search" type="search" placeholder="Search symbol or file  ( / )" autocomplete="off" aria-label="Search nodes">
-    <div id="results" hidden></div>
-  </div>
   <div class="zoom" aria-label="Zoom">
     <button id="zoom-out" title="Zoom out">−</button>
-    <button id="zoom-reset" title="Reset zoom">1:1</button>
+    <button id="zoom-reset" title="Fit the drawing to the window">Fit</button>
     <button id="zoom-in" title="Zoom in">+</button>
   </div>
   <div class="legend">
-    <span><span class="sw"></span>seen</span>
-    <span><span class="sw inferred"></span>inferred</span>
-    <span><span class="dot" style="background:var(--flag)"></span>hotspot</span>
-    <span><span class="dot" style="background:var(--note)"></span>has note</span>
+    <span><span class="sw"></span>read in the code</span>
+    <span><span class="sw inferred"></span>inferred, not confirmed</span>
+    <span><span class="dot" style="background:var(--flag)"></span>worth a look</span>
+    <span><span class="dot" style="background:var(--note)"></span>has your note</span>
   </div>
   <div id="scope"></div>
 </header>
@@ -190,10 +189,42 @@
   const add = (list, kind) => (list || []).forEach((n) => { nodes.set(n.id, n); kindOf.set(n.id, kind); });
   const stages = (DATA.pipeline && DATA.pipeline.stages) || [];
   add(DATA.subsystems, 'subsystem'); add(DATA.modules, 'module'); add(stages, 'stage'); add(DATA.functions, 'function');
+  const listedId = (m, f) => 'fn:' + m.path + '#' + f; // a function or class the map only names, as `name@line` in its module
+  (DATA.modules || []).forEach((m) => (m.functions || []).forEach((f) => {
+    const at = /^(.+)@(\d+)$/.exec(f), id = listedId(m, f); if (!at || nodes.has(f)) return;
+    nodes.set(id, { id, name: at[1], path: m.path, line: +at[2], module: m.id }); kindOf.set(id, 'listed');
+  }));
+  const KIND = { subsystem: 'part', module: 'module', stage: 'stage', function: 'function', listed: 'name only' };
   const callers = new Map(), modIn = new Map(), modOut = new Map(), stageOf = new Map();
   (DATA.functions || []).forEach((f) => (f.calls || []).forEach((c) => push(callers, c.to, { from: f.id, confidence: c.confidence, evidence: c.evidence })));
   (DATA.moduleEdges || []).forEach((e) => { push(modOut, e.from, e); push(modIn, e.to, e); });
   stages.forEach((s) => (s.functions || []).forEach((fid) => { if (!stageOf.has(fid)) stageOf.set(fid, s.id); }));
+  const stageEdges = stages.flatMap((s) => (s.from || []).filter((e) => kindOf.get(e.stage) === 'stage').map((e) => {
+    const o = nodes.get(e.stage).output || {};
+    return { from: e.stage, to: s.id, confidence: e.confidence, evidence: e.evidence, passes: [o.type, o.desc].filter(Boolean).join(': ') };
+  }));
+
+  // The main route: an arrow is left out where a longer way through the arrows that stay already leads from its start to its end.
+  function mainRoute(edges) {
+    const kept = new Set(edges.filter((e) => e.from !== e.to)), out = new Map();
+    kept.forEach((e) => push(out, e.from, e));
+    const around = (skip) => {
+      const seen = new Set([skip.from]), todo = [skip.from];
+      while (todo.length) for (const e of out.get(todo.pop()) || []) {
+        if (e === skip || !kept.has(e) || seen.has(e.to) || (e.confidence === 'inferred' && skip.confidence !== 'inferred')) continue;
+        if (e.to === skip.to) return true;
+        seen.add(e.to); todo.push(e.to);
+      }
+      return false;
+    };
+    [...kept].forEach((e) => { if (around(e)) kept.delete(e); });
+    return edges.filter((e) => e.from === e.to || kept.has(e));
+  }
+  function routeSwitch(all, drawn, what) { // says what is not drawn, and draws it on request
+    if (all.length === mainRoute(all).length) return null;
+    return el('p', { class: 'muted small' }, state.all ? 'All ' + all.length + ' ' + what + ' are drawn. ' : 'The main route: ' + drawn.length + ' of ' + all.length + ' ' + what + '. One is left out where the arrows drawn already lead there another way; the panel of a box lists all of its own. ',
+      el('button', { class: 'linkish', text: state.all ? 'Draw only the main route' : 'Draw all ' + all.length, onclick: () => { state.all = !state.all; render(); } }));
+  }
 
   const FLAG_HELP = {
     'no-doc': 'No docstring or doc comment',
@@ -205,8 +236,8 @@
     'other-process': 'Runs in another process; a debugger attached to the entry point does not stop here'
   };
 
-  const state = { layer: 'overview', subsystem: null, expanded: null, selected: null, query: '', zoom: 1 };
-  const view = $('#view'), detail = $('#detail'), searchInput = $('#search'), results = $('#results');
+  const state = { layer: 'overview', subsystem: null, expanded: null, selected: null, query: '', all: false, zoom: null }; // zoom null: fitted to the window
+  const main = $('main'), view = $('#view'), detail = $('#detail'), searchInput = $('#search'), results = $('#results');
 
   // ---------- notes (browser storage, keyed by repo root + stable node id) ----------
   const noteKey = (id) => 'codemap:' + ((DATA.meta && (DATA.meta.repoRoot || DATA.meta.repo)) || '') + ':' + id;
@@ -232,9 +263,9 @@
 
   // ---------- layered DAG layout: columns by dependency depth, back edges ignored for layering ----------
   // An edge that skips a column crosses it in a lane between the boxes: drawn behind a box, it would read as edges the code does not have.
-  const NODE_W = 172, NODE_H = 36, GAP_X = 72, GAP_Y = 14, LANE = 10, PAD = 16;
+  const NODE = { w: 172, h: 36 }, STAGE = { w: 210, h: 106 }, GAP_X = 72, GAP_Y = 14, LANE = 10, PAD = 16;
   const laneKey = (e) => (e.confidence === 'inferred' ? 'inferred ' : 'seen ') + e.from; // the edges of one source share a lane and fork after it
-  function layoutDag(ids, edges, groupOf) {
+  function layoutDag(ids, edges, groupOf, box, gap = GAP_X) {
     const idSet = new Set(ids);
     const out = new Map(); ids.forEach((i) => out.set(i, []));
     edges.forEach((e) => { if (idSet.has(e.from) && idSet.has(e.to) && e.from !== e.to) out.get(e.from).push(e.to); });
@@ -269,36 +300,53 @@
     colKeys.forEach((d, ci) => {
       const list = cols.get(d).sort((a, b) => groupOf(a).localeCompare(groupOf(b)) || nodes.get(a).name.localeCompare(nodes.get(b).name));
       // a lane continues at the height its edge has in the column before; where a box is in the way, it passes above or below it
-      const waiting = [...lanes[ci]].map(([key, left]) => [key, lanes[ci - 1].has(key) ? lanes[ci - 1].get(key) : pos.get(left).y + NODE_H / 2]).sort((a, b) => a[1] - b[1]);
+      const waiting = [...lanes[ci]].map(([key, left]) => [key, lanes[ci - 1].has(key) ? lanes[ci - 1].get(key) : pos.get(left).y + box.h / 2]).sort((a, b) => a[1] - b[1]);
       let y = PAD - GAP_Y / 2;
       const place = (last) => { const [key, want] = waiting.shift(), at = Math.max(y + LANE / 2, last ? want : 0); lanes[ci].set(key, at); y = at + LANE / 2; };
       list.forEach((id) => {
-        while (waiting.length && waiting[0][1] < y + (GAP_Y + NODE_H) / 2) place(false);
-        pos.set(id, { x: PAD + ci * (NODE_W + GAP_X), y: y + GAP_Y / 2 }); y += GAP_Y + NODE_H;
+        while (waiting.length && waiting[0][1] < y + (GAP_Y + box.h) / 2) place(false);
+        pos.set(id, { x: PAD + ci * (box.w + gap), y: y + GAP_Y / 2 }); y += GAP_Y + box.h;
       });
       while (waiting.length) place(true);
       height = Math.max(height, y + PAD - GAP_Y / 2);
     });
-    const width = PAD * 2 + Math.max(1, colKeys.length) * (NODE_W + GAP_X) - GAP_X;
-    return { pos, colOf, lanes, width, height };
+    const width = PAD * 2 + Math.max(1, colKeys.length) * (box.w + gap) - gap;
+    return { pos, colOf, lanes, width, height, box, gap };
   }
-  function edgePath(e, { pos, colOf, lanes }) {
-    const a = pos.get(e.from), b = pos.get(e.to), from = colOf.get(e.from), to = colOf.get(e.to), mid = NODE_H / 2;
-    if (e.from === e.to) { const x = a.x + NODE_W, y = a.y + mid; return 'M' + x + ',' + (y - 15) + ' C' + (x + 19) + ',' + (y - 25) + ' ' + (x + 19) + ',' + y + ' ' + x + ',' + (y - 8); }
+  // The same drawing from top to bottom: laid out with the boxes on their side, then turned over the diagonal.
+  function turned(ids, edges, groupOf, size) {
+    const l = layoutDag(ids, edges, groupOf, { w: size.h, h: size.w }, 46);
+    return { ...l, down: true, width: l.height, height: l.width, at: (id) => { const p = l.pos.get(id); return { x: p.y, y: p.x }; } };
+  }
+  const roomFor = () => Math.max(260, view.clientWidth - 40);
+  const READABLE = 0.72; // below this a box's text cannot be read; the drawing scrolls instead
+  const fitted = (width) => Math.max(READABLE, Math.min(1, roomFor() / width));
+  function applyZoom() {
+    view.querySelectorAll('svg.graph').forEach((svg) => {
+      const k = state.zoom || fitted(+svg.dataset.w); svg.setAttribute('width', Math.round(svg.dataset.w * k)); svg.setAttribute('height', Math.round(svg.dataset.h * k)); svg.dataset.k = k;
+    });
+  }
+  function edgePath(e, { pos, colOf, lanes, box, gap, down }) {
+    const xy = (x, y) => (down ? y + ',' + x : x + ',' + y);
+    const a = pos.get(e.from), b = pos.get(e.to), from = colOf.get(e.from), to = colOf.get(e.to), mid = box.h / 2;
+    if (e.from === e.to) { const x = a.x + box.w, y = a.y + mid; return 'M' + xy(x, y - 15) + ' C' + xy(x + 19, y - 25) + ' ' + xy(x + 19, y) + ' ' + xy(x, y - 8); }
     // a back edge docks lower than the others: ending where a forward edge starts, the two would read as one edge with two heads
     const dir = to > from ? 1 : -1, dock = dir > 0 ? mid : mid + 10, sag = to === from - 1 ? 24 : 0;
-    const out = (x) => (dir > 0 ? x + NODE_W : x), into = (x) => (dir > 0 ? x : x + NODE_W);
-    let x = out(a.x), y = a.y + dock, d = 'M' + x + ',' + y;
-    const curve = (x2, y2) => { const dx = dir * (sag ? 50 : GAP_X / 2); d += ' C' + (x + dx) + ',' + (y + sag) + ' ' + (x2 - dx) + ',' + (y2 + sag) + ' ' + x2 + ',' + y2; };
-    for (let c = from + dir; c !== to; c += dir) { const left = PAD + c * (NODE_W + GAP_X), at = lanes[c].get(laneKey(e)); curve(into(left), at); x = out(left); y = at; d += ' H' + x; }
+    const out = (x) => (dir > 0 ? x + box.w : x), into = (x) => (dir > 0 ? x : x + box.w);
+    let x = out(a.x), y = a.y + dock, d = 'M' + xy(x, y);
+    const curve = (x2, y2) => { const dx = dir * (sag ? gap * .7 : gap / 2); d += ' C' + xy(x + dx, y + sag) + ' ' + xy(x2 - dx, y2 + sag) + ' ' + xy(x2, y2); };
+    for (let c = from + dir; c !== to; c += dir) { const left = PAD + c * (box.w + gap), at = lanes[c].get(laneKey(e)); curve(into(left), at); x = out(left); y = at; d += ' L' + xy(x, y); }
     curve(into(b.x), b.y + dock);
     return d;
   }
   function drawGraph(ids, edges, opts) {
     opts = opts || {};
-    const groupOf = opts.groupOf || (() => '');
-    const layout = layoutDag(ids, edges, groupOf), { pos, width, height } = layout;
-    const svg = svgEl('svg', { class: 'graph', viewBox: '0 0 ' + width + ' ' + height, width: Math.round(width * state.zoom), height: Math.round(height * state.zoom) });
+    const groupOf = opts.groupOf || (() => ''), size = opts.box || NODE, pick = opts.pick || select;
+    const across = layoutDag(ids, edges, groupOf, size), room = roomFor();
+    // left to right while that fits the window at a readable size; else top to bottom, where that is the narrower one
+    const down = across.width * READABLE > room ? turned(ids, edges, groupOf, size) : null, layout = down && down.width < across.width ? down : across;
+    const { width, height } = layout, pos = { has: (id) => layout.pos.has(id), get: layout.at || ((id) => layout.pos.get(id)) };
+    const svg = svgEl('svg', { class: 'graph', viewBox: '0 0 ' + width + ' ' + height, 'data-w': width, 'data-h': height, width, height });
     const defs = svgEl('defs');
     ['seen', 'inferred'].forEach((c) => {
       const m = svgEl('marker', { id: 'arrow-' + c, viewBox: '0 0 10 10', refX: 10, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' });
@@ -312,29 +360,31 @@
       const conf = e.confidence === 'inferred' ? 'inferred' : 'seen';
       const p = svgEl('path', { d: edgePath(e, layout), class: 'edge ' + conf, 'marker-end': 'url(#arrow-' + conf + ')', 'data-from': e.from, 'data-to': e.to });
       const t = svgEl('title');
-      t.textContent = nodes.get(e.from).name + ' → ' + nodes.get(e.to).name + (conf === 'inferred' ? ' (inferred)' : '') + (e.evidence ? '\n' + e.evidence : '');
+      t.textContent = nodes.get(e.from).name + ' → ' + nodes.get(e.to).name + (conf === 'inferred' ? ' (inferred)' : '') + (e.passes ? '\n' + e.passes : '') + (e.evidence ? '\n' + e.evidence : '');
       p.append(t);
       edgeLayer.append(p);
     });
     const nodeLayer = svgEl('g', { class: 'nodes' }); svg.append(nodeLayer);
     ids.forEach((id) => {
       const n = nodes.get(id), p = pos.get(id), kind = kindOf.get(id);
-      const g = svgEl('g', { class: 'node kind-' + kind + (opts.faded && opts.faded.has(id) ? ' faded' : '') + (state.selected === id ? ' selected' : ''), transform: 'translate(' + p.x + ',' + p.y + ')', 'data-id': id, tabindex: 0, role: 'button' });
-      g.append(svgEl('rect', { width: NODE_W, height: NODE_H, rx: 6 }));
-      const label = svgEl('text', { x: 10, y: NODE_H / 2 + 4, class: 'label' }); label.textContent = truncate(n.name, 21); g.append(label);
-      (n.flags || []).slice(0, 4).forEach((f, i) => g.append(svgEl('circle', { cx: NODE_W - 10 - i * 10, cy: 8, r: 3.5, class: 'flag-dot flag-' + f })));
-      if (hasNote(id)) g.append(svgEl('circle', { cx: NODE_W - 10, cy: NODE_H - 8, r: 3.5, class: 'note-dot' }));
+      const g = svgEl('g', { class: 'node kind-' + kind + (opts.faded && opts.faded.has(id) ? ' faded' : '') + (state.selected === id ? ' selected' : '') + (state.expanded === id ? ' expanded' : ''), transform: 'translate(' + p.x + ',' + p.y + ')', 'data-id': id, tabindex: 0, role: 'button' });
+      g.append(svgEl('rect', { width: size.w, height: size.h, rx: 6 }));
+      if (opts.body) g.append(opts.body(n));
+      else { const label = svgEl('text', { x: 10, y: size.h / 2 + 4, class: 'label' }); label.textContent = truncate(n.name, 21); g.append(label); }
+      (n.flags || []).slice(0, 4).forEach((f, i) => g.append(svgEl('circle', { cx: size.w - 10 - i * 10, cy: 8, r: 3.5, class: 'flag-dot flag-' + f })));
+      if (hasNote(id)) g.append(noteDot(size));
       const t = svgEl('title');
       t.textContent = n.name + (n.signature ? '\n' + n.signature : '') + (n.path ? '\n' + n.path + ':' + (n.line || 1) : '') + ((n.flags || []).length ? '\nflags: ' + n.flags.join(', ') : '');
       g.append(t);
-      g.addEventListener('click', () => select(id));
-      g.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(id); } });
+      g.addEventListener('click', () => pick(id));
+      g.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(id); } });
       g.addEventListener('mouseenter', () => hoverEdges(svg, id, true));
       g.addEventListener('mouseleave', () => hoverEdges(svg, id, false));
       nodeLayer.append(g);
     });
     const box = el('div', { class: 'graph-box' }); box.append(svg); return box;
   }
+  const noteDot = (size) => svgEl('circle', { cx: size.w - 10, cy: size.h - 8, r: 3.5, class: 'note-dot' });
   function hoverEdges(svg, id, on) { svg.querySelectorAll('path.edge').forEach((p) => p.classList.toggle('hot', on && (p.dataset.from === id || p.dataset.to === id))); }
 
   // ---------- views ----------
@@ -342,10 +392,18 @@
     view.innerHTML = '';
     document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.layer === state.layer));
     if (state.layer === 'overview') renderOverview(); else if (state.layer === 'modules') renderModules(); else renderPipeline();
-    renderDetail(); applyQuery();
+    renderDetail(); applyZoom(); applyQuery();
   }
   function renderOverview() {
     view.append(el('section', { class: 'block' }, el('h2', { text: 'Architecture' }), el('p', { class: 'prose', text: DATA.overview || 'No overview recorded.' })));
+    const needs = (DATA.pipeline && DATA.pipeline.requires) || [];
+    if (needs.length) view.append(el('section', { class: 'block' }, el('h2', { text: 'Before the entry point can start' }),
+      el('ul', { class: 'rel prose' }, ...needs.map((t) => el('li', { text: t })))));
+    if (stages.length) {
+      view.append(el('section', { class: 'block' }, el('h2', { text: 'What a run does' }),
+        el('ol', { class: 'glance' }, ...stages.map((s) => el('li', {}, el('button', { class: 'linkish', text: s.name, onclick: () => navigateTo(s.id) }), s.purpose ? el('span', { class: 'muted', text: '  ' + s.purpose }) : null))),
+        el('button', { class: 'linkish', text: 'See it drawn', onclick: () => { state.layer = 'pipeline'; render(); } })));
+    }
     const grid = el('div', { class: 'cards' });
     (DATA.subsystems || []).forEach((s) => {
       const count = (s.modules || []).length;
@@ -355,11 +413,6 @@
         el('p', { class: 'card-body', text: s.summary || '' })));
     });
     view.append(el('section', { class: 'block' }, el('h2', { text: 'Subsystems' }), (DATA.subsystems || []).length ? grid : el('p', { class: 'muted', text: 'No subsystems recorded.' })));
-    if (stages.length) {
-      view.append(el('section', { class: 'block' }, el('h2', { text: 'Pipeline at a glance' }),
-        el('p', { class: 'prose', text: stages.map((s) => s.name).join('  →  ') }),
-        el('button', { class: 'linkish', text: 'Open the pipeline view', onclick: () => { state.layer = 'pipeline'; render(); } })));
-    }
   }
   function renderModules() {
     const chips = el('div', { class: 'chips' });
@@ -367,32 +420,24 @@
     chips.append(chip('All', null)); (DATA.subsystems || []).forEach((s) => chips.append(chip(s.name, s.id)));
     const ids = (DATA.modules || []).filter((m) => !state.subsystem || m.subsystem === state.subsystem).map((m) => m.id);
     const idSet = new Set(ids);
-    const edges = (DATA.moduleEdges || []).filter((e) => idSet.has(e.from) && idSet.has(e.to));
+    const all = (DATA.moduleEdges || []).filter((e) => idSet.has(e.from) && idSet.has(e.to)), edges = state.all ? all : mainRoute(all);
     view.append(el('section', { class: 'block' }, el('h2', { text: 'Module dependency map' }), chips,
-      el('p', { class: 'muted small', text: ids.length + ' modules, ' + edges.length + ' import edges. An arrow points from a module to what it imports; hover a node to light its edges, click it for detail.' })));
+      el('p', { class: 'muted small', text: ids.length + (ids.length === 1 ? ' module, ' : ' modules, ') + all.length + (all.length === 1 ? ' import' : ' imports') + '. An arrow points from a module to what it imports; hover a box to light its arrows, click it for its detail.' }), routeSwitch(all, edges, 'imports')));
     if (ids.length) view.append(drawGraph(ids, edges, { groupOf: (id) => nodes.get(id).subsystem || '' }));
   }
   function renderPipeline() {
     view.append(el('section', { class: 'block' }, el('h2', { text: 'Algorithm pipeline' }),
-      el('p', { class: 'muted small', text: stages.length ? 'Click a stage to expand the functions inside it; click again to collapse. The label on each arrow is the data type passed to the next stage.' : 'No pipeline recorded.' })));
-    const needs = (DATA.pipeline && DATA.pipeline.requires) || [];
-    if (needs.length) view.append(el('section', { class: 'block' }, el('h3', { text: 'Before the entry point can start' }),
-      el('ul', { class: 'rel' }, ...needs.map((t) => el('li', { text: t })))));
+      el('p', { class: 'muted small', text: stages.length ? 'Click a stage to expand the functions inside it; click again to collapse. An arrow runs from a stage to each stage that takes its output; hover it for what is passed and the line that passes it, dashed means inferred. A stage no arrow enters starts from the program’s own input.' : 'No pipeline recorded.' })));
     if (!stages.length) return;
-    const flow = el('div', { class: 'flow' });
-    stages.forEach((s, i) => {
-      flow.append(el('button', { class: 'stage' + (state.expanded === s.id ? ' expanded' : '') + (state.selected === s.id ? ' selected' : ''), 'data-id': s.id,
-        onclick: () => { state.expanded = state.expanded === s.id ? null : s.id; state.selected = s.id; setHash(s.id); render(); } },
-        el('div', { class: 'stage-idx', text: 'stage ' + (i + 1) }),
-        el('div', { class: 'stage-name', text: s.name }),
-        el('div', { class: 'stage-io', text: ((s.input && s.input.type) || '?') + ' → ' + ((s.output && s.output.type) || '?') }),
-        flagRow(s.flags)));
-      if (i < stages.length - 1) {
-        const o = s.output || {};
-        flow.append(el('div', { class: 'arrow' + (o.inferred ? ' inferred' : ''), title: o.desc || '' }, el('span', { class: 'arrow-type', text: o.type || '' }), el('span', { class: 'arrow-line', text: '⟶' })));
-      }
-    });
-    view.append(flow);
+    const order = (id) => String(stages.findIndex((s) => s.id === id)).padStart(4, '0');
+    const handed = state.all ? stageEdges : mainRoute(stageEdges);
+    put(view, routeSwitch(stageEdges, handed, 'arrows'));
+    const box = drawGraph(stages.map((s) => s.id), handed, { groupOf: order, box: STAGE, body: stageBody, pick: (id) => {
+      const { scrollLeft: left, scrollTop: top } = box;
+      state.expanded = state.expanded === id ? null : id; state.selected = id; setHash(id); render();
+      view.querySelector('.graph-box').scrollTo(left, top);
+    } });
+    view.append(box);
     const s = state.expanded && nodes.get(state.expanded);
     if (!s) return;
     const own = new Set(s.functions || []);
@@ -407,15 +452,23 @@
     else drawer.append(el('p', { class: 'muted', text: 'No functions recorded for this stage.' }));
     view.append(drawer);
   }
-  function flagRow(flags) { const row = el('div', { class: 'flag-row' }); (flags || []).forEach((f) => row.append(el('span', { class: 'badge', text: f, title: FLAG_HELP[f] || f }))); return row; }
+  function stageBody(s) {
+    const type = (t) => (t && t.type) || '?', io = (label, t) => el('div', { class: 'stage-io', text: label + type(t) });
+    const holder = svgEl('foreignObject', { width: STAGE.w, height: STAGE.h });
+    holder.append(el('div', { class: 'stage' }, el('div', { class: 'stage-idx', text: 'stage ' + (stages.indexOf(s) + 1) }),
+      el('div', { class: 'stage-name', text: s.name }), io('in   ', s.input), io('out  ', s.output)));
+    return holder;
+  }
 
   // ---------- detail panel ----------
   function renderDetail() {
     detail.innerHTML = '';
     const id = state.selected, n = id && nodes.get(id);
-    if (!n) { detail.append(el('p', { class: 'muted hint', text: 'Select a node to see its purpose, typed inputs and outputs, flags, relations, and your notes. Press / to search.' })); return; }
+    main.classList.toggle('alone', !n); // no empty panel beside the drawing
+    if (!n) return;
     const kind = kindOf.get(id);
-    detail.append(el('div', { class: 'kind', text: kind }));
+    detail.append(el('button', { class: 'close', text: 'Close', onclick: () => { state.selected = null; setHash(''); document.querySelectorAll('.selected').forEach((x) => x.classList.remove('selected')); renderDetail(); applyZoom(); applyQuery(); } }));
+    detail.append(el('div', { class: 'kind', text: KIND[kind] }));
     detail.append(el('h2', { class: 'detail-title', text: n.name }));
     if (n.signature) detail.append(el('pre', { class: 'sig' }, el('code', { text: n.signature })));
     if (n.path) {
@@ -424,6 +477,7 @@
       copyBtn.addEventListener('click', async () => { const ok = await copyText(n.path + ':' + (n.line || 1)); copyBtn.textContent = ok ? 'copied' : 'copy failed'; setTimeout(() => { copyBtn.textContent = 'copy'; }, 1200); });
       detail.append(el('div', { class: 'loc' }, el('a', { class: 'open', href: href, title: href, text: 'Open in editor' }), el('code', { class: 'loc-text', text: n.path + ':' + (n.line || 1) + (n.endLine ? '–' + n.endLine : '') }), copyBtn));
     }
+    if (kind === 'listed') detail.append(el('p', { class: 'prose', text: 'It lies outside the pipeline, so this map knows only its name and place.' }));
     if (n.purpose || n.summary) detail.append(el('p', { class: 'prose', text: n.purpose || n.summary }));
     if (kind === 'stage') put(detail, ioTable('Input', n.input ? [n.input] : []), ioTable('Output', n.output ? [n.output] : []));
     if (kind === 'function') put(detail, ioTable('Inputs', n.inputs || []), ioTable('Outputs', n.outputs || []), statLine(n));
@@ -440,7 +494,7 @@
   }
   function statLine(n) {
     const parts = [];
-    if (n.fanIn != null) parts.push('fan-in ' + n.fanIn);
+    if (n.fanIn != null) parts.push(n.fanIn ? 'called from ' + n.fanIn + (n.fanIn === 1 ? ' place' : ' places') : 'no caller found in this code');
     if (n.length != null) parts.push(n.length + ' lines');
     const st = n.stage && nodes.get(n.stage); if (st) parts.push('stage: ' + st.name);
     const m = n.module && nodes.get(n.module); if (m) parts.push('module: ' + m.name);
@@ -458,14 +512,18 @@
   }
   function relations(n, kind) {
     if (kind === 'function') {
-      put(detail, relList('Calls', (n.calls || []).map((c) => ({ id: c.to, confidence: c.confidence, evidence: c.evidence }))),
-        relList('Called by', (callers.get(n.id) || []).map((c) => ({ id: c.from, confidence: c.confidence, evidence: c.evidence }))));
+      put(detail, relList('Called by', (callers.get(n.id) || []).map((c) => ({ id: c.from, confidence: c.confidence, evidence: c.evidence }))),
+        relList('Calls', (n.calls || []).map((c) => ({ id: c.to, confidence: c.confidence, evidence: c.evidence }))));
     } else if (kind === 'module') {
       put(detail, relList('Imports', (modOut.get(n.id) || []).map((e) => ({ id: e.to, confidence: e.confidence, evidence: e.evidence }))),
         relList('Imported by', (modIn.get(n.id) || []).map((e) => ({ id: e.from, confidence: e.confidence, evidence: e.evidence }))),
-        relList('Functions', (n.functions || []).map((f) => ({ id: f }))));
+        relList('Functions and classes', (n.functions || []).map((f) => ({ id: nodes.has(f) ? f : listedId(n, f) }))));
+    } else if (kind === 'listed') {
+      put(detail, relList('Module', [{ id: n.module }]));
     } else if (kind === 'stage') {
-      put(detail, relList('Functions', (n.functions || []).map((f) => ({ id: f }))));
+      put(detail, relList('Takes its input from', stageEdges.filter((e) => e.to === n.id).map((e) => ({ id: e.from, confidence: e.confidence, evidence: e.evidence }))),
+        relList('Passes its output to', stageEdges.filter((e) => e.from === n.id).map((e) => ({ id: e.to, confidence: e.confidence, evidence: e.evidence }))),
+        relList('Functions', (n.functions || []).map((f) => ({ id: f }))));
     } else if (kind === 'subsystem') {
       put(detail, relList('Modules', (n.modules || []).map((m) => ({ id: m }))));
     }
@@ -484,7 +542,7 @@
   function refreshNoteDots() {
     document.querySelectorAll('.node').forEach((g) => {
       const id = g.dataset.id, has = hasNote(id), dot = g.querySelector('.note-dot');
-      if (has && !dot) g.append(svgEl('circle', { cx: NODE_W - 10, cy: NODE_H - 8, r: 3.5, class: 'note-dot' }));
+      if (has && !dot) g.append(noteDot(kindOf.get(id) === 'stage' ? STAGE : NODE));
       if (!has && dot) dot.remove();
     });
   }
@@ -494,7 +552,7 @@
   function select(id) {
     state.selected = id; setHash(id);
     document.querySelectorAll('[data-id]').forEach((x) => x.classList.toggle('selected', x.dataset.id === id));
-    renderDetail();
+    renderDetail(); applyZoom(); applyQuery();
   }
   function findStageCalling(fid) {
     for (const s of stages) for (const f of (s.functions || [])) { const fn = nodes.get(f); if (fn && (fn.calls || []).some((c) => c.to === fid)) return s.id; }
@@ -503,24 +561,31 @@
   function navigateTo(id) {
     const kind = kindOf.get(id); if (!kind) return;
     if (kind === 'subsystem') state.layer = 'overview';
-    else if (kind === 'module') { state.layer = 'modules'; const m = nodes.get(id); if (state.subsystem && m.subsystem !== state.subsystem) state.subsystem = null; }
+    else if (kind === 'module' || kind === 'listed') { state.layer = 'modules'; const m = nodes.get(kind === 'listed' ? nodes.get(id).module : id); if (state.subsystem && m.subsystem !== state.subsystem) state.subsystem = null; }
     else if (kind === 'stage') { state.layer = 'pipeline'; state.expanded = id; }
     else { state.layer = 'pipeline'; const sid = nodes.get(id).stage || stageOf.get(id) || findStageCalling(id); if (sid) state.expanded = sid; }
     state.selected = id; setHash(id); render();
-    const target = view.querySelector('[data-id="' + CSS.escape(id) + '"]');
+    const target = view.querySelector('[data-id="' + CSS.escape(kind === 'listed' ? nodes.get(id).module : id) + '"]');
+    if (kind === 'listed' && target) target.classList.add('selected');
     if (target && target.scrollIntoView) target.scrollIntoView({ block: 'center', inline: 'center' });
   }
 
   // ---------- search ----------
   const matches = (n, q) => [n.name, n.path, n.signature, n.id].some((v) => v && String(v).toLowerCase().includes(q));
+  const says = (n) => n.purpose || n.summary || '';
+  const wordsIn = (n, q) => { const all = [n.name, n.path, says(n)].join(' ').toLowerCase(); return q.split(/\s+/).every((w) => all.includes(w)); };
   function applyQuery() {
     const q = state.query.trim().toLowerCase();
-    document.querySelectorAll('[data-id]').forEach((x) => { const n = nodes.get(x.dataset.id); if (!n) return; const hit = !!q && matches(n, q); x.classList.toggle('match', hit); x.classList.toggle('dim', !!q && !hit); });
+    const drawn = [...document.querySelectorAll('[data-id]')].filter((x) => nodes.has(x.dataset.id)), none = !drawn.some((x) => matches(nodes.get(x.dataset.id), q));
+    // once a result is chosen, what it is joined to stays readable: its callers are often what the reader came for
+    const near = new Set(state.selected ? [state.selected] : []);
+    document.querySelectorAll('path.edge').forEach((p) => { if (p.dataset.from === state.selected) near.add(p.dataset.to); if (p.dataset.to === state.selected) near.add(p.dataset.from); });
+    drawn.forEach((x) => { const n = nodes.get(x.dataset.id), hit = !!q && !none && matches(n, q); x.classList.toggle('match', hit); x.classList.toggle('dim', !!q && !none && !hit && !near.has(x.dataset.id)); });
     document.querySelectorAll('path.edge').forEach((p) => {
-      if (!q) { p.classList.remove('match', 'dim'); return; }
+      if (!q || none) { p.classList.remove('match', 'dim'); return; }
       const a = nodes.get(p.dataset.from), b = nodes.get(p.dataset.to);
       const hit = !!((a && matches(a, q)) || (b && matches(b, q)));
-      p.classList.toggle('match', hit); p.classList.toggle('dim', !hit);
+      p.classList.toggle('match', hit); p.classList.toggle('dim', !hit && p.dataset.from !== state.selected && p.dataset.to !== state.selected);
     });
   }
   function renderResults() {
@@ -534,12 +599,12 @@
       if (name.includes(q)) return 2;
       if (String(n.path || '').toLowerCase().includes(q)) return 3;
       if (String(n.signature || '').toLowerCase().includes(q)) return 4;
-      return 5;
+      return matches(n, q) ? 5 : 6;
     };
-    const hits = [...nodes.values()].filter((n) => matches(n, q)).map((n) => [score(n), n]).sort((a, b) => a[0] - b[0]).map((x) => x[1]).slice(0, 30);
-    if (!hits.length) results.append(el('div', { class: 'muted result-empty', text: 'no matches' }));
+    const hits = [...nodes.values()].filter((n) => matches(n, q) || wordsIn(n, q)).map((n) => [score(n), n]).sort((a, b) => a[0] - b[0]).map((x) => x[1]).slice(0, 30);
+    if (!hits.length) results.append(el('div', { class: 'muted result-empty', text: 'Nothing on this map has “' + state.query.trim() + '” in its name, its path or what it is for.' }));
     hits.forEach((n) => results.append(el('button', { class: 'result', onclick: () => { results.hidden = true; navigateTo(n.id); } },
-      el('span', { class: 'kind', text: kindOf.get(n.id) }), el('span', { class: 'result-name', text: n.name }), el('span', { class: 'muted small', text: n.path ? n.path + ':' + (n.line || 1) : '' }))));
+      el('span', { class: 'kind', text: KIND[kindOf.get(n.id)] }), el('span', { class: 'result-name', text: n.name }), el('span', { class: 'muted small', text: n.path ? n.path + ':' + (n.line || 1) : '' }), says(n) ? el('span', { class: 'result-says', text: says(n) }) : null)));
     results.hidden = false;
   }
   searchInput.addEventListener('input', () => { state.query = searchInput.value; applyQuery(); renderResults(); });
@@ -556,9 +621,11 @@
 
   // ---------- tabs, zoom, header ----------
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => { state.layer = t.dataset.layer; render(); }));
-  $('#zoom-in').addEventListener('click', () => { state.zoom = Math.min(2.2, +(state.zoom + 0.15).toFixed(2)); render(); });
-  $('#zoom-out').addEventListener('click', () => { state.zoom = Math.max(0.4, +(state.zoom - 0.15).toFixed(2)); render(); });
-  $('#zoom-reset').addEventListener('click', () => { state.zoom = 1; render(); });
+  const zoomNow = () => { const svg = view.querySelector('svg.graph'); return svg ? +svg.dataset.k : 1; };
+  $('#zoom-in').addEventListener('click', () => { state.zoom = Math.min(2.2, +(zoomNow() + 0.15).toFixed(2)); applyZoom(); });
+  $('#zoom-out').addEventListener('click', () => { state.zoom = Math.max(0.2, +(zoomNow() - 0.15).toFixed(2)); applyZoom(); });
+  $('#zoom-reset').addEventListener('click', () => { state.zoom = null; applyZoom(); });
+  window.addEventListener('resize', applyZoom);
   function renderMeta() {
     const m = DATA.meta || {}, sc = m.scope || {};
     if (m.repo) { $('#title').textContent = m.repo; document.title = m.repo + ' · code map'; }
@@ -567,7 +634,8 @@
     if (sc.entry) { const e = nodes.get(sc.entry); parts.push('entry ' + (e ? e.name : sc.entry)); }
     if (sc.focus) parts.push('focus ' + sc.focus);
     if (m.editorScheme) parts.push('links open in ' + m.editorScheme.split(':')[0]);
-    parts.push((DATA.modules || []).length + ' modules, ' + stages.length + ' stages, ' + (DATA.functions || []).length + ' functions');
+    const listed = [...kindOf.values()].filter((k) => k === 'listed').length;
+    parts.push((DATA.modules || []).length + ' modules, ' + stages.length + ' stages, ' + (DATA.functions || []).length + ' functions in detail' + (listed ? ', ' + listed + ' more by name' : ''));
     $('#meta').textContent = parts.join(' · ');
     const box = $('#scope'); box.innerHTML = '';
     if (sc.kept) box.append(el('span', { text: sc.kept + ' ' }));
