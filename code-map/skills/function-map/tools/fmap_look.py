@@ -3,11 +3,12 @@
 usage: python fmap_look.py <page.html> --out <folder> [--pick N] [--seed S] [--browser <path>]
 
 1. Every drawing of every run is laid out in the browser and measured: an arrow that runs through a block, an arrow
-   end that does not touch a block, a label lying on a block or on a bridge, two arrows that cross without a bridge
-   or lie on one line are faults. Then every block and every arrow of each drawing is chosen in turn, as a reader would: the chosen
+   end that does not touch a block, a label that lies on a block, covers a part of an arrow or stands far from its own,
+   two arrows that cross without a bridge or lie on one line are faults. Then every block and every arrow of each drawing is chosen in turn, as a reader would: the chosen
    one must be marked as no other is, what leads to it and from it must come forward, the rest must step back, and an
    arrow's panel must open on the value that travelled. (The page does all this itself when opened with ?fmapcheck.)
-2. Pictures for a reader: each run's top drawing as it opens and with one block chosen, and the panel of N blocks or
+   It also says how large the text of each kind of drawing comes out in a laptop's window (1440 by 900).
+2. Pictures for a reader: the page as it opens, each run's top drawing, the same with one block chosen, and the panel of N blocks or
    arrows picked at random from every drawing (seeded, so a second look picks the same ones). A panel is taken whole,
    one screenful per picture (panel-NN-part1.png, part2, ...), at a size that needs no shrinking to be read; a value
    longer than most of a screen stays in its box, as on the page, with a note saying how many lines the picture leaves
@@ -79,7 +80,7 @@ def main(argv: list[str]) -> int:
     faults = 0
     try:
         # ---- 1. the layout of every drawing, measured by the page itself
-        dom = run(browser, profile, ["--virtual-time-budget=60000", "--window-size=1680,960", "--dump-dom", url + "?fmapcheck"]).stdout
+        dom = run(browser, profile, ["--virtual-time-budget=60000", "--window-size=1440,900", "--dump-dom", url + "?fmapcheck"]).stdout
         m = re.search(r'<pre id="fmapcheck"[^>]*>(.*?)</pre>', dom, re.S)
         if not m:
             print("layout: the page did not report its own check (an older viewer, or the browser stopped early)")
@@ -88,7 +89,7 @@ def main(argv: list[str]) -> int:
             rows = json.loads(m.group(1).replace("&quot;", '"').replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&"))
             lay = [r for r in rows if "states" not in r]
             chosen = [r for r in rows if "states" in r]
-            bad = [r for r in lay if any(r.get(k) for k in ("through", "loose", "labels", "unbridged", "overlaps", "hidden"))]
+            bad = [r for r in lay if any(r.get(k) for k in ("through", "loose", "labels", "unbridged", "overlaps", "hidden", "far"))]
             print(f"layout: {len(lay)} drawings measured, {sum(r.get('crossings', 0) for r in lay)} crossings of two arrows; {len(bad)} with faults")
             for r in bad:
                 print(f"  {r['at']}: " + "; ".join(r.get("which") or [f"{r['through']} arrows through a block, {r['loose']} loose ends, {r['labels']} labels on a block"]))
@@ -101,9 +102,18 @@ def main(argv: list[str]) -> int:
             for r in worse:
                 print(f"  {r['at']}: " + "; ".join(r["which"][:6]) + (f"; and {len(r['which']) - 6} more" if len(r["which"]) > 6 else ""))
             faults += len(bad) + len(worse)
+            size = {}
+            for r in lay:
+                if r.get("px"):
+                    size.setdefault(r["at"].split(" moment")[0].split("/", 1)[1], []).append(r["px"])
+            small = sorted((min(v), k) for k, v in size.items())
+            if small:
+                print("text: block titles come out at " + ", ".join(f"{px:g} px in {k!r}" for px, k in small[:6]) + (f", larger in {len(small) - 6} more" if len(small) > 6 else "")
+                      + " (the page's other text is 14); below about 10 a reader has to zoom: fewer words in blocks, fewer columns, or steps folded into a block with a drawing inside")
             (out / "layout.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
         # ---- 2. pictures for a reader
-        shots = []
+        shots = [{"file": "opening.png", "shows": "the page as it opens: is it plain what the page is about, what this run did and what each run came to?", "link": ""}]
+        run(browser, profile, ["--virtual-time-budget=8000", "--window-size=1440,900", f"--screenshot={out / 'opening.png'}", url])
         for s in D["scenarios"]:
             root = next((w["root"] for w in D.get("ways", []) if w["id"] == s.get("way")), D["root"])
             name = f"drawing-{s['id']}.png"

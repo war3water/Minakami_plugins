@@ -16,8 +16,12 @@ required
                            src(), step() need the source folder, which is set before it is called.
   scene(run)            -> (scenes, card). Called once per scenario of the recording, run being an fmap_lib.Run.
                            scenes: {drawing id: {"moments": [...], "frames": [{"blocks": {...}, "wires": {...}}]}};
-                           card: the scenario's entry in the page's row of runs. For a run without a recording it holds
-                           "source": one sentence on what the run's values are, shown in every panel of that run.
+                           card: the run as the page introduces it: {"id": run.key, "label": its name, "small": what was set
+                           up differently for it, "outcome": what came of it, in one line, "ok": False when it ended
+                           badly, "cols": one text for each of meta()'s "columns", for the table that compares the runs}.
+                           Optional: "look", the id of the block in the main drawing where the outcome was decided;
+                           "way", the id of the way of working it belongs to (WAYS); "source", required for a run without
+                           a recording: one sentence on what its values are, shown in every panel of that run.
                            Set run.srcs before storing values (run.P, run.W, run.val): {source name: {"text": set,
                            "num": {field: number}}}, the places a value's parts may come from, in matching order.
                            Bind a block to its recorded call with run.bind(blocks, block_id=record); the library

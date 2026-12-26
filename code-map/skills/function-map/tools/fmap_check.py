@@ -204,6 +204,12 @@ def gaps(D: dict) -> list[dict]:
     for s in D.get("scenarios", []):
         if not (s.get("small") or "").strip():
             gap("page: run", s.get("id", "?"), "a run without the line that says what was set up differently for it")
+        way = next((w.get("root") for w in D.get("ways") or [] if w.get("id") == s.get("way")), None)
+        top = (D.get("pipelines") or {}).get(way or D.get("root")) or {}
+        if s.get("look") and s["look"] not in (top.get("blocks") or {}):
+            gap("page: run", s.get("id", "?"), f"its `look` names {s['look']!r}, which is no block of the main drawing")
+        if s.get("ok") is False and not s.get("look"):
+            gap("page: run", s.get("id", "?"), "a run that ended badly without `look`, the block where that was decided: it is the first thing its reader asks")
         if s.get("norec") and not (s.get("source") or "").strip():
             gap("page: run", s.get("id", "?"), "a run without a recording whose card has no \"source\": the sentence that says what its "
                 "values are (a capture and what was done to it, taken from tests, or worked out from the code)")

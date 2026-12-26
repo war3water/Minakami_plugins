@@ -35,7 +35,7 @@ code,.m{font-family:var(--mono);font-size:.92em}
 [hidden]{display:none!important}
 
 .app{display:grid;height:100vh;height:100dvh;overflow:hidden;padding:12px 0 8px 16px;column-gap:0;row-gap:8px;
-  --pw:440px;grid-template-columns:minmax(0,1fr) 14px var(--pw) 12px;grid-template-rows:auto auto minmax(0,1fr) auto;
+  --pw:clamp(370px,28vw,440px);grid-template-columns:minmax(0,1fr) 14px var(--pw) 12px;grid-template-rows:auto auto minmax(0,1fr) auto;
   grid-template-areas:"top split panel ." "path split panel ." "stage split panel ." "foot split panel ."}
 .app.nopanel,.app.free{grid-template-columns:minmax(0,1fr) 16px;grid-template-areas:"top ." "path ." "stage ." "foot ."}
 .app.nopanel .split,.app.free .split{display:none}
@@ -44,18 +44,19 @@ code,.m{font-family:var(--mono);font-size:.92em}
 .top{grid-area:top;display:flex;flex-direction:column;gap:8px;min-width:0}
 .ttl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
 .ttl h1{margin:0;font:700 19px/1.25 var(--sans);letter-spacing:-.012em}
-.ttl p{margin:0;font-size:13px;color:var(--muted)}
+.ttl p{margin:0;font-size:13px;color:var(--muted);order:2;flex:1 0 100%}   /* under the title and the buttons: the height is the drawing's */
+.ttl h1{flex:1 1 0;min-width:0}.app.fold .ttl h1{flex:0 1 auto}
 .scn{display:flex;gap:8px;flex-wrap:wrap;min-width:0}
-.sc{flex:1 1 150px;max-width:330px;min-width:0;text-align:left;background:var(--plate);border:1px solid var(--line);border-radius:8px;padding:6px 10px 7px;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.sc{flex:1 1 150px;max-width:330px;align-content:start;min-width:0;text-align:left;background:var(--plate);border:1px solid var(--line);border-radius:8px;padding:6px 10px 7px;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr);gap:0}
 .sc:hover{border-color:var(--strong)}
 .sc[aria-checked="true"]{border-color:var(--signal);box-shadow:0 0 0 1px var(--signal);background:var(--frame)}
 .sc b{font:650 13px/1.35 var(--sans)}
-.sc span{font-size:11.5px;line-height:1.4;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sc .res{color:var(--ok);font-weight:600}
+.sc .res{font-size:12px;line-height:1.38;color:var(--ok);font-weight:600;overflow-wrap:anywhere;text-wrap:balance}
 .sc .res.bad{color:var(--err)}
 
 /* where you are */
-.path{grid-area:path;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0;min-height:30px;font-size:12.5px}
+.path{grid-area:path;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0;font-size:12.5px}
+.path:empty{display:none}
 .crumb{border:1px solid var(--strong);background:var(--plate);border-radius:6px;padding:3px 10px;cursor:pointer;font:600 12.5px/1.35 var(--sans)}
 .crumb:hover{border-color:var(--ink)}
 .crumb.cur{background:var(--ink);color:var(--ground);border-color:var(--ink);cursor:default}
@@ -66,19 +67,20 @@ code,.m{font-family:var(--mono);font-size:.92em}
 .sib button:hover{color:var(--ink)}
 .sib button.cur{background:var(--signal-soft);color:var(--ink);font-weight:650}
 .sib button .k{font-family:var(--mono);margin-right:4px}
-.mom{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.mom{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
 .mom .ml{color:var(--muted);font-weight:600}
 .mom button{border:1px solid var(--strong);background:var(--plate);border-radius:5px;min-width:26px;height:24px;padding:0 6px;font:600 12px/1 var(--mono);cursor:pointer}
 .mom button[aria-checked="true"]{background:var(--signal);color:#fff;border-color:var(--signal)}
-.mom .cap{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mom .mg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;margin-right:8px}.mom .mh{font:600 12.5px/1 var(--sans);margin-right:2px}
+.mom .cap{color:var(--ink);min-width:0;line-height:1.4}
 
 /* the drawing */
 .stage{grid-area:stage;position:relative;min-width:0;min-height:0;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:
   radial-gradient(circle at 1px 1px,var(--line) 1px,transparent 1.2px) 0 0/22px 22px,var(--ground);cursor:grab;touch-action:none}
 .stage.pan{cursor:grabbing}
 .diagram{position:absolute;left:0;top:0;transform-origin:0 0}
-.grid{display:grid;column-gap:100px;row-gap:50px;padding:26px 30px 30px;align-items:start}
-svg.wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:1}
+.grid{display:grid;gap:0;width:max-content;padding:8px 24px 22px;align-items:start}   /* columns and the space between them: arrange() */
+svg.wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:6}   /* above the blocks: no block, sheet or outline covers the end of an arrow */
 .w{fill:none;stroke:var(--strong);stroke-width:1.5}
 .w.off{stroke:var(--line);stroke-dasharray:3 4}
 .w.err{stroke:var(--err)}
@@ -94,33 +96,37 @@ svg.wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-
 .blk.o-yours::before{background:var(--yours)} .blk.o-set::before{background:var(--set)} .blk.o-svc::before{background:var(--svc)}
 .blk:hover{border-color:var(--ink)}
 .blk .t{font:650 13.5px/1.28 var(--sans);display:flex;gap:7px;align-items:baseline}
-.blk .t .k{flex:none;font:700 10.5px/1 var(--mono);background:var(--ink);color:var(--plate);border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;transform:translateY(-1.5px)}
-.blk .c{font:500 10.5px/1.4 var(--mono);color:var(--muted);overflow-wrap:anywhere}
-.blk .sg{font:500 10.5px/1.4 var(--mono);color:var(--ink);overflow-wrap:anywhere;border-top:1px solid var(--line);padding-top:3px;margin-top:1px}
+.blk .t .k{flex:none;font:700 10.5px/1 var(--mono);background:var(--ink);color:var(--plate);border-radius:9px;min-width:18px;height:18px;padding:0 3px;display:inline-flex;align-items:center;justify-content:center;transform:translateY(-1.5px)}
+.blk .c{font:500 11.5px/1.38 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.blk .sg{font:500 11px/1.4 var(--mono);color:var(--ink);overflow-wrap:anywhere;border-top:1px solid var(--line);padding-top:3px;margin-top:1px}
 .blk .sg i{font-style:normal;color:var(--muted)}
-.blk .f{font-size:12px;line-height:1.38;overflow-wrap:anywhere;font-weight:600;color:var(--ok)}
+.blk .f{font-size:12.5px;line-height:1.36;text-wrap:balance;overflow-wrap:anywhere;font-weight:600;color:var(--ok)}
 .blk .f.bad{color:var(--err)}
 .blk .kind{font-size:11px;line-height:1.3;color:var(--muted)}
-.blk.off{opacity:.5;border-style:dashed;box-shadow:none}
+.lean .blk .sg,.lean .blk .kind{display:none}
+.blk.off{opacity:.55;border-style:dashed;box-shadow:none}
 .blk.off .f{color:var(--muted)}
 .blk.sel{border-color:var(--signal);border-style:solid;background:color-mix(in srgb,var(--signal) 9%,var(--plate));outline:3px solid var(--signal);outline-offset:3px;box-shadow:0 10px 26px rgba(29,78,216,.3);opacity:1;z-index:5}
 .blk.sel .rel{display:block;position:absolute;right:6px;top:-10px;z-index:6;font:700 10px/1.5 var(--sans);border-radius:8px;padding:0 7px;white-space:nowrap;background:var(--signal);color:#fff;box-shadow:0 0 0 2px var(--plate)}
 .blk.adj{border-color:var(--signal);box-shadow:0 0 0 1px var(--signal)}
 .blk.nest{margin-bottom:5px}
 .blk.nest::after{content:"";position:absolute;left:6px;right:-6px;top:6px;bottom:-6px;border:1px solid var(--strong);border-radius:8px;z-index:-1;background:var(--plate)}
-.blk .open{align-self:flex-start;margin-top:3px;border:1px solid var(--ink);background:var(--ink);color:var(--ground);border-radius:5px;padding:2px 9px 3px;font:600 11.5px/1.3 var(--sans);cursor:pointer}
+.blk .open{align-self:flex-start;margin-top:3px;border:1px solid var(--ink);background:var(--ink);color:var(--ground);border-radius:5px;padding:2px 8px 3px;font:600 12px/1.3 var(--sans);white-space:nowrap;cursor:pointer}
 .blk .open:hover{background:var(--signal);border-color:var(--signal);color:#fff}
 .blk.stub{border-style:dashed;border-radius:14px;padding:6px 12px 7px;background:var(--ground);box-shadow:none}
 .blk.stub::before{display:none}
 .blk.stub .t{font:600 12px/1.3 var(--mono)}
-.tag{position:absolute;z-index:3;transform:translate(-50%,-50%);width:max-content;max-width:92px;border:1px solid var(--strong);background:var(--plate);border-radius:5px;padding:1px 6px 2px;font:600 10.5px/1.3 var(--sans);text-align:center;cursor:pointer;color:var(--ink)}
-.tag small{display:block;font:500 10px/1.25 var(--mono);color:var(--muted)}
+.tag{position:absolute;z-index:7;transform:translate(-50%,-50%);width:max-content;min-width:min-content;border:1px solid var(--line);background:var(--plate);border-radius:5px;padding:0 4px 1px;font:600 11.5px/1.25 var(--sans);text-align:center;cursor:pointer;color:var(--ink)}
+.tag small{display:none}
+.tag:hover small{display:block;position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);width:max-content;max-width:150px;border-radius:4px;padding:1px 6px 2px;font:600 11px/1.3 var(--mono);background:var(--ink);color:var(--ground)}
+.tag.near,.tag:hover{z-index:8}
+.meas .tag{display:block!important}
 .tag:hover{border-color:var(--ink)}
-.tag.off{opacity:.55;border-style:dashed}
+.tag.off{opacity:.7;border-style:dashed}
+.tag.off:not(.near){display:none}   /* a way this run did not take keeps its faint line; its name comes with the block it belongs to */
 .tag.err{border-color:var(--err);color:var(--err)}
 .tag.hot,.tag.sel{background:var(--signal);border-color:var(--signal);color:#fff;opacity:1}
 :root[data-theme="dark"] .tag.hot,:root[data-theme="dark"] .tag.sel{color:#0E1219}
-.tag.hot small,.tag.sel small{color:inherit;opacity:.85}
 .tag.err.hot,.tag.err.sel{background:var(--err);border-color:var(--err)}
 .zrow{position:absolute;right:10px;bottom:10px;z-index:6;max-width:calc(100% - 20px);display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;pointer-events:none}
 .zc{pointer-events:auto;display:flex;align-items:center;gap:0;background:var(--plate);border:1px solid var(--strong);border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(16,24,40,.12);cursor:default}
@@ -178,6 +184,7 @@ svg.wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-
 .pb:hover{border-color:var(--ink)}
 .pbody{flex:1 1 0;min-height:0;overflow:auto;padding:13px 16px 22px;font-size:13.5px;line-height:1.5;overscroll-behavior:contain;container-type:inline-size}
 .pbody > *{margin:0 0 12px}
+.pbody > .meta{margin-bottom:12px}
 .pbody > *:last-child{margin-bottom:0}
 .pbody p{margin:0 0 8px}
 .what{font-size:14.5px;line-height:1.5}
@@ -214,7 +221,7 @@ svg.wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-
 .rv{grid-column:1 / -1;font:400 12px/1.5 var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);background:var(--sunk);border-radius:5px;padding:2px 7px;margin-top:3px}
 .rv.none{font-family:var(--sans);white-space:normal;color:var(--muted);background:none;padding:0}
 .rf{grid-column:1 / -1;font-size:12px;line-height:1.4;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:2px}
-.rf .or{display:inline-flex;align-items:center;gap:4px}
+.or{display:inline-flex;align-items:center;gap:5px}.or .dot{flex:none}
 .vw{border-top:1px solid var(--line);background:var(--sunk)}
 .vw .tools{display:flex;flex-wrap:wrap;gap:4px 12px;padding:5px 10px 0;font-size:11.5px;color:var(--muted)}
 .jv{padding:7px 10px 9px;font:400 12px/1.55 var(--mono);overflow-wrap:anywhere;container-type:inline-size}
@@ -330,7 +337,6 @@ ul.plain{margin:0 0 8px;padding-left:18px}
   .wideb,.floatb{display:none}
   .mom{margin-left:0}
 }
-.grid{column-gap:146px;row-gap:66px}
 .w.file{stroke-dasharray:8 4}
 .w.process{stroke-dasharray:1.5 5;stroke-linecap:round;stroke-width:2.2}
 .w.off{stroke-dasharray:3 4;stroke-width:1.5}
@@ -409,13 +415,13 @@ span.vch{display:inline-block;vertical-align:top}
 .iow.grp .wn{font-weight:600}
 .iow.grp .gw{cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
 .iow.grp .gd{font-weight:400;color:var(--muted)}
-.lgd .lf{margin-left:0;color:var(--ink)}
-.lgd{flex:none;border-bottom:1px solid var(--line);background:var(--plate);padding:5px 12px 6px 16px;font-size:12px;line-height:1.45;color:var(--muted);max-height:38%;overflow:auto}
+.lgd{flex:none;border-top:1px solid var(--line);background:var(--plate);padding:5px 12px 6px 16px;font-size:12px;line-height:1.45;color:var(--muted);max-height:38%;overflow:auto}
 .win .lgd{padding-left:13px}
-.lgd .lh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.lgd .lh{display:flex;align-items:center;gap:4px 10px}
+.lgd .lcs{display:flex;flex-wrap:wrap;gap:4px 10px;flex:1;min-width:0;height:21px;overflow:hidden}   /* as many as one line holds */
 .lgd .lh > b{color:var(--ink);font-weight:650}
 .lgd .lc{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.lgd .lx{border:0;background:none;padding:0;margin-left:auto;font:600 12px/1.4 var(--sans);color:var(--signal);cursor:pointer}
+.lgd .lx{border:0;background:none;padding:0;margin-left:auto;white-space:nowrap;font:600 12px/1.4 var(--sans);color:var(--signal);cursor:pointer}
 .lgd .ll{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin-top:6px;align-items:baseline}
 .lgd .ll span:nth-child(2n){color:var(--ink)}
 .lgd .end{grid-column:1 / -1;color:var(--muted)}
@@ -475,21 +481,37 @@ span.vch{display:inline-block;vertical-align:top}
 .w.near.out{stroke:var(--signal);stroke-width:2.6;opacity:1}
 .w.off.near{stroke-width:1.8;opacity:.75}
 .tag.near.in{background:var(--ink);border-color:var(--ink);color:var(--ground);opacity:1}
-.tag.near.in small{color:inherit;opacity:.85}
-.tag.near.off{opacity:.8;background:var(--plate);color:var(--ink)}
-.tag.near.in::before{content:"in · ";font-weight:500;opacity:.8}
-.tag.near.out::before{content:"out · ";font-weight:500;opacity:.85}
+.tag.near.off{opacity:1;background:var(--plate);color:var(--ink)}
 .blk .rel{display:none}
+.blk .look{position:absolute;right:6px;top:-10px;z-index:4;font:700 10.5px/1.5 var(--sans);border-radius:8px;padding:0 7px;white-space:nowrap;background:var(--ok);color:var(--plate)}
+.blk .look.bad{background:var(--err)}
+.diagram.focus .blk .look{display:none}
+/* the run, step by step */
+.res1{font:700 17px/1.35 var(--sans);color:var(--ok);margin:0 0 2px}.res1.bad{color:var(--err)}
+.res1 + p{color:var(--muted);margin:0}
+.steps1{list-style:none;margin:0;padding:0}
+.st1{display:grid;grid-template-columns:26px minmax(0,1fr);gap:0 8px;padding:6px 8px 7px 6px;border-top:1px solid var(--line);cursor:pointer}
+.steps1 li:first-child .st1{border-top:0}
+.st1:hover{background:var(--sunk)}
+.st1 .k{grid-row:1 / span 3;font:700 11px/1 var(--mono);background:var(--ink);color:var(--plate);border-radius:11px;min-width:22px;height:22px;padding:0 3px;justify-self:start;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.st1 b{font-weight:650;font-size:14px;line-height:1.4}.st1 .f{color:var(--ok);font-weight:600;font-size:13.5px;line-height:1.4;overflow-wrap:anywhere}.st1 .f.bad{color:var(--err)}
+.st1.off{color:var(--muted)}.st1.off .k{background:var(--plate);color:var(--muted);box-shadow:inset 0 0 0 1px var(--strong)}.st1.off .f{color:var(--muted);font-weight:400;font-size:12.5px}.st1.off b{font-weight:500}
+.st1.here{background:var(--ok-soft);border-radius:8px;border-top-color:transparent}.st1.here.bad{background:var(--err-soft)}
+.st1 .lnk{justify-self:start;font-size:12.5px;margin-top:1px}
+.st1 .hw{font:600 11px/1.5 var(--sans);color:var(--ok);margin-left:8px;white-space:nowrap}.st1.bad .hw{color:var(--err)}
+.first1 .bd,.first1 .rdt,.first1 .jv,.first1 .sent pre{max-height:150px!important;overflow:auto}
+.tbl tr[data-sc]{cursor:pointer}.tbl tr[data-sc]:hover td{background:var(--sunk)}.tbl tr.on[data-sc]:hover td{background:var(--signal-soft)}
+.lnk.back1{display:block;margin:0 0 3px;font:600 12px/1.4 var(--sans)}
 .blk.pre .rel,.blk.post .rel{display:block;position:absolute;right:6px;top:-9px;z-index:4;font:700 10px/1.5 var(--sans);border-radius:8px;padding:0 7px;white-space:nowrap}
 .blk.pre .rel{background:var(--ink);color:var(--ground)}
 .blk.lkd .rel{display:block;position:absolute;right:6px;top:-9px;z-index:4;font:600 10px/1.5 var(--sans);border-radius:8px;padding:0 7px;white-space:nowrap;background:var(--plate);color:var(--muted);border:1px dashed var(--muted)}
 .blk.post .rel{background:var(--signal);color:#fff}
 .blk.pre{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
 .blk.post{border-color:var(--signal);box-shadow:0 0 0 1.5px var(--signal)}
-.diagram.focus .blk:not(.sel):not(.pre):not(.post):not(.adj){opacity:.42}
+.diagram.focus .blk:not(.sel):not(.pre):not(.post):not(.adj){opacity:.6}
 .diagram.focus .blk.off.pre,.diagram.focus .blk.off.post{opacity:.75}
-.diagram.focus .w:not(.near):not(.hot){opacity:.3}
-.diagram.focus .tag:not(.near):not(.hot):not(.sel){opacity:.32}
+.diagram.focus .w:not(.near):not(.hot){opacity:.45}
+.diagram.focus .tag:not(.near):not(.hot):not(.sel){color:color-mix(in srgb,var(--ink) 45%,var(--plate))}   /* never see-through: a line under it would strike it out */
 .diagram.focus .zh{opacity:.75}
 @media (prefers-reduced-motion:no-preference){.blk,.tag,.w{transition:opacity .15s ease}}
 </style>
@@ -522,8 +544,8 @@ span.vch{display:inline-block;vertical-align:top}
       <button class="pb wideb" id="bwide" type="button">Wide</button>
       <button class="pb floatb" id="bfloat" type="button">Float</button>
       <button class="pb" id="bclose" type="button">Close</button></div>
-    <div class="lgd" id="plgd" hidden></div>
     <div class="pbody" id="pbody"></div>
+    <div class="lgd" id="plgd" hidden></div>
   </aside>
 </div>
 <script type="application/json" id="fmap-data">__DATA__</script>
@@ -811,9 +833,8 @@ function marksFor(box, body){
   if (!box || !body) return;
   const found = LEG.filter(L => body.querySelector(L.q));
   if (!found.length) { box.hidden = true; box.innerHTML = ''; return; }
-  if (STORE.lgdHide) { box.innerHTML = '<div class="lh"><button type="button" class="lx lf" data-act="lgdhide" aria-expanded="false">▸ Marks here (' + found.length + ')</button></div>'; box.hidden = false; return; }
   const open = !!STORE.lgdOpen;
-  let h = '<div class="lh"><button type="button" class="lx lf" data-act="lgdhide" aria-expanded="true" title="Fold the marks away">▾ Marks here</button>' + found.map(L => '<span class="lc">' + L.sw + esc(L.s) + '</span>').join('') + '<button type="button" class="lx" data-act="lgd">' + (open ? 'Shorter' : 'What each means') + '</button></div>';
+  let h = '<div class="lh">' + (open ? '<b>Marks in this panel</b>' : '<span class="lcs">' + found.map(L => '<span class="lc">' + L.sw + esc(L.s) + '</span>').join('') + '</span>') + '<button type="button" class="lx" data-act="lgd" aria-expanded="' + open + '">' + (open ? 'Fold' : found.length === 1 ? 'What this mark means' : 'What the ' + found.length + ' marks mean') + '</button></div>';
   if (open) h += '<div class="ll">' + found.map(L => '<span>' + L.sw + '</span><span>' + L.t + '</span>').join('') + '<span class="end">Text without a mark is as it stands in the recording. Nothing is shortened: a value that is long folds, and opens whole.</span></div>';
   box.innerHTML = h; box.hidden = false;
 }
@@ -1219,21 +1240,24 @@ function renderTop(){
   const way = wayOf(), ways = D.ways || [], cur = scOf();
   $('curun').innerHTML = '<b>' + esc((way ? way.label + ': ' : '') + cur.label) + '</b><span>' + esc(cur.outcome) + '</span>';
   $('bfold').textContent = STORE.fold ? 'Show the runs' : 'Hide the runs'; $('app').classList.toggle('fold', !!STORE.fold);
-  $('scn').innerHTML = (ways.length > 1 ? '<div class="ways" role="radiogroup" aria-label="Which way of working">' + ways.map(w => '<button type="button" role="radio" aria-checked="' + (!!way && w.id === way.id) + '" data-way="' + w.id + '" title="' + esc(w.title || '') + '">' + esc(w.label) + '<small>' + esc(w.note) + '</small></button>').join('') + '</div>' : '') + D.scenarios.filter(s => !way || s.way === way.id).map(s => '<button class="sc" type="button" role="radio" aria-checked="' + (s.id === S.sc) + '" data-sc="' + s.id + '" title="' + esc(s.code || '') + '"><b>' + esc(s.label) + '</b><span>' + esc(s.small) + '</span><span class="res' + (s.ok ? '' : ' bad') + '">' + esc(s.outcome) + '</span></button>').join('');
+  $('scn').innerHTML = (ways.length > 1 ? '<div class="ways" role="radiogroup" aria-label="Which way of working">' + ways.map(w => '<button type="button" role="radio" aria-checked="' + (!!way && w.id === way.id) + '" data-way="' + w.id + '" title="' + esc(w.title || '') + '">' + esc(w.label) + '<small>' + esc(w.note) + '</small></button>').join('') + '</div>' : '') + D.scenarios.filter(s => !way || s.way === way.id).map(s => '<button class="sc" type="button" role="radio" aria-checked="' + (s.id === S.sc) + '" data-sc="' + s.id + '" title="' + esc(s.small || '') + '"><b>' + esc(s.label) + '</b><span class="res' + (s.ok ? '' : ' bad') + '">' + esc(s.outcome) + '</span></button>').join('');
+}
+// "Model 2, try 3": steps that share the words before the comma stand together under them, and no group is split over two lines
+function momButtons(ms) {
+  const parts = ms.map(m => /^(.+?), (.+)$/.exec(m.label)), one = (m, i, text) => '<button type="button" role="radio" aria-checked="' + (i === momIx()) + '" aria-label="' + esc(m.label) + '" data-mom="' + i + '">' + esc(text) + '</button>';
+  if (!parts.every(Boolean) || new Set(parts.map(p => p[1])).size === ms.length) return ms.map((m, i) => one(m, i, m.label)).join('');
+  return parts.map((p, i) => (i && parts[i - 1][1] === p[1] ? '' : (i ? '</span>' : '') + '<span class="mg"><span class="mh">' + esc(p[1]) + '</span>') + one(ms[i], i, p[2])).join('') + '</span>';
 }
 function renderPath(){
   const chain = []; let p = P(); while (p) { chain.unshift(p); p = p.parent ? D.pipelines[p.parent.pipeline] : null; }
-  let h = chain.map((q, i) => (i ? '<span class="sep">›</span>' : '') + '<button type="button" class="crumb' + (q.id === S.pipe ? ' cur' : '') + '" data-go="' + q.id + '">' + esc(q.title) + '</button>').join('');
+  let h = chain.length < 2 ? '' : chain.map((q, i) => (i ? '<span class="sep">›</span>' : '') + '<button type="button" class="crumb' + (q.id === S.pipe ? ' cur' : '') + '" data-go="' + q.id + '">' + esc(q.title) + '</button>').join('');
   const cur = P();
   if (cur.parent) {
     const par = D.pipelines[cur.parent.pipeline], sibs = Object.values(par.blocks).filter(b => b.inside);
     if (sibs.length > 1) h += '<span class="sep">other steps with a drawing inside</span><span class="sib">' + sibs.map(b => '<button type="button" class="' + (b.inside === S.pipe ? 'cur' : '') + '" data-go2="' + b.inside + '">' + (b.n ? '<span class="k">' + b.n + '</span>' : '') + esc(b.title) + '</button>').join('') + '</span>';
-  } else {
-    const n = Object.values(cur.blocks).filter(b => b.inside).length;
-    if (n) h += '<span class="sep">' + plural(n, 'block') + ' with a stacked edge ' + (n === 1 ? 'has' : 'have') + ' a drawing inside. Double-click one to open it.</span>';
   }
   const sc = scene();
-  if (sc.moments.length > 1) h += '<span class="mom"><span class="ml">' + esc(sc.momentName || cur.momentName || 'Case') + '</span>' + sc.moments.map((m, i) => '<button type="button" role="radio" aria-checked="' + (i === momIx()) + '" data-mom="' + i + '">' + esc(m.label) + '</button>').join('') + '<span class="cap">' + esc(sc.moments[momIx()].caption) + '</span></span>';
+  if (sc.moments.length > 1) h += '<span class="mom"><span class="ml">' + esc(sc.momentName || cur.momentName || 'Case') + '</span>' + momButtons(sc.moments) + '<span class="cap">' + esc(sc.moments[momIx()].caption) + '</span></span>';
   else if (sc.moments[0] && sc.moments[0].caption) h += '<span class="mom"><span class="cap">' + esc(sc.moments[0].caption) + '</span></span>';
   $('path').innerHTML = h;
 }
@@ -1242,10 +1266,10 @@ function renderFoot(){
   let h = '<span>Colour inside a value says where that part came from:</span>';
   ['yours', 'set', 'svc'].forEach(o => { if (ORIGIN[o] && ORIGIN[o].legend) h += '<span class="lg"><span class="dot o-' + o + '"></span>' + esc(ORIGIN[o].legend) + '</span>'; });
   const ln = (dash, wd) => '<svg width="30" height="8" aria-hidden="true"><path d="M1 4 H29" fill="none" stroke="var(--strong)" stroke-width="' + (wd || 1.6) + '"' + (dash ? ' stroke-dasharray="' + dash + '" stroke-linecap="round"' : '') + '/></svg>';
-  h += '<span class="lg">A label on an arrow is the value that travels there:</span><span class="lgw">' + ln() + 'handed on inside one call</span><span class="lgw">' + ln('8 4') + 'through a file, read later</span><span class="lgw">' + ln('1.5 5', 2.2) + 'to or from another process</span>';
+  h += '<span class="lg">A label beside an arrow is the value that travels there:</span><span class="lgw">' + ln() + 'handed on inside one call</span><span class="lgw">' + ln('8 4') + 'through a file, read later</span><span class="lgw">' + ln('1.5 5', 2.2) + 'to or from another process</span>';
   h += '<span class="lg"><span class="mask" role="button" tabindex="0" data-mask="">‹masked›</span> replaced on purpose</span>';
   if (Object.values(D.pipelines).some(pl => Object.values(pl.blocks).some(b => b.starts))) h += '<span class="lg"><span class="sbx">Starts</span> on a block: what starts it when no arrow does. Numbers give the order of the steps, not who started whom.</span>';
-  h += '<span class="lg">Choose a block: <span class="sbx" style="background:var(--ink);color:var(--ground);border-style:solid;border-color:var(--ink)">in</span> dark arrows bring it something, <span class="sbx" style="background:var(--signal);color:#fff;border-style:solid;border-color:var(--signal)">out</span> blue arrows carry something on, and the blocks before and after it are marked.</span>';
+  h += '<span class="lg">Choose a block: <span class="sbx" style="background:var(--ink);color:var(--ground);border-style:solid;border-color:var(--ink)">dark</span> arrows bring it something, <span class="sbx" style="background:var(--signal);color:#fff;border-style:solid;border-color:var(--signal)">blue</span> arrows carry something on, and the blocks before and after it are marked. Faint dotted arrows were not used in this run; their names show with a block they belong to.</span>';
   h += '<span class="lg">Code links: <button type="button" class="lnk" data-act="root">' + (repoRoot() ? esc(repoRoot()) : 'set where ' + esc(D.meta.repoName || 'the repository') + ' is') + '</button></span>';
   const ids = D.meta.idsMain || Object.keys(DICT.ids);
   if (ids.length) h += '<span class="ids">Ids: ' + ids.map(k => '<span role="button" tabindex="0" class="idp" data-idfam="' + esc(k) + '">' + esc(k) + '-</span> ' + esc(DICT.ids[k].name)).join(' ') + '</span>';
@@ -1263,6 +1287,10 @@ function miniSig(b, st){
   const ps = c.params.map(p => p.name), shown = ps.length > 4 ? ps.slice(0, 3).concat(['<i>+' + (ps.length - 3) + ' more</i>']) : ps;
   return '<span class="sg">' + (ran && ran !== base ? esc(ran.split('.').pop()) : '') + '(' + shown.join(', ') + ')' + (c.ret ? ' <i>→</i> ' + esc(c.ret) : '') + '</span>';
 }
+// a name from the code breaks at its joints, not in the middle of a word
+const brk = s => esc(s).replace(/([_./(,:=])(?=[^\s])/g, '$1<wbr>');
+// what a small drawing leaves out of a block is in its tooltip, and in its panel
+function tipOf(b, st){ const sig = b.stub ? '' : miniSig(b, st).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&'); return [sig && (b.code || '').replace(/\(.*$/, '') + sig, b.kind].filter(Boolean).join('\n'); }
 let LAY = null, RO = null, ROraf = 0;
 function geoSig(){
   const dg = $('diagram'), g = $('grid'); if (!g) return '';
@@ -1271,19 +1299,20 @@ function geoSig(){
 function measure(){
   const dg = $('diagram');
   GEO.blocks = [...dg.querySelectorAll('.blk')].map(el => ({x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight, s: el.classList.contains('sel')}));
+  GEO.tags = [...dg.querySelectorAll('.tag')].map(el => ({x: el.offsetLeft - el.offsetWidth / 2, y: el.offsetTop - el.offsetHeight / 2, w: el.offsetWidth, h: el.offsetHeight}));
   GEO.zones = [...dg.querySelectorAll('.zone')].map(el => ({x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight}));
 }
 // The arrows are routed from the measured blocks. When a block changes size after that (a font arrives, or a browser
 // extension adds a translation under each text), they are routed again from the new measures.
-function relayout(){
+function relayout(again){
   if (!LAY || !$('grid')) return;
-  let n = 0;
-  do { layoutWires(LAY.colOf, LAY.ncol); measure(); const sig = geoSig(); if (sig === LAY.sig) break; LAY.sig = sig; } while (++n < 4);
-  applyZ();
+  if (again || !LAY.r) arrange();
+  if (!LAY.r) return;
+  paint(); measure(); LAY.sig = geoSig(); applyZ();
 }
 function watchSizes(){
   if (typeof ResizeObserver === 'undefined') return;
-  if (!RO) RO = new ResizeObserver(() => { if (ROraf) return; ROraf = requestAnimationFrame(() => { ROraf = 0; if (LAY && geoSig() !== LAY.sig) relayout(); }); });
+  if (!RO) RO = new ResizeObserver(() => { if (ROraf) return; ROraf = requestAnimationFrame(() => { ROraf = 0; if (LAY && geoSig() !== LAY.sig) relayout(true); }); });
   RO.disconnect(); const dg = $('diagram'); if ($('grid')) RO.observe($('grid')); dg.querySelectorAll('.blk,.tag').forEach(el => RO.observe(el));
 }
 function renderDiagram(){
@@ -1296,222 +1325,335 @@ function renderDiagram(){
   const cols = []; p.zones.forEach(z => z.lanes.forEach((ln, li) => cols.push({zone: z, lane: ln})));
   const colOf = {}; cols.forEach((c, i) => c.lane.forEach(id => colOf[id] = i));
   let maxRow = 1; Object.values(p.blocks).forEach(b => maxRow = Math.max(maxRow, b.row || 1));
-  let h = '<div class="grid" id="grid" style="grid-template-columns:' + cols.map(c => (c.zone.w || 204) + 'px').join(' ') + '">';
+  let h = '<div class="grid" id="grid">';
   let c0 = 0;
   p.zones.forEach(z => {
     const span = z.lanes.length;
-    h += '<div class="zone o-' + z.origin + '" style="grid-column:' + (c0 + 1) + ' / span ' + span + ';grid-row:1 / span ' + (maxRow + 1) + ';align-self:stretch"></div>';
-    h += '<div class="zh o-' + z.origin + '" style="grid-column:' + (c0 + 1) + ' / span ' + span + ';grid-row:1"><b>' + esc(z.title) + '</b>' + esc(z.note || '') + '</div>';
+    h += '<div class="zone o-' + z.origin + '" style="grid-column:' + (2 * c0 + 1) + ' / span ' + (2 * span - 1) + ';grid-row:1 / span ' + (maxRow + 1) + ';align-self:stretch"></div>';
+    h += '<div class="zh o-' + z.origin + '" style="grid-column:' + (2 * c0 + 1) + ' / span ' + (2 * span - 1) + ';grid-row:1"><b>' + esc(z.title) + '</b>' + esc(z.note || '') + '</div>';
     c0 += span;
   });
   Object.values(p.blocks).forEach(b => {
     const st = fr.blocks[b.id] || {state: 'off'};
     const zone = cols[colOf[b.id]].zone;
     const selCls = S.sel && (S.sel.t === 'b' || S.sel.t === 's') && S.sel.id === b.id ? ' sel' : '';
-    h += '<div class="blk o-' + zone.origin + (b.stub ? ' stub' : '') + (st.state === 'off' ? ' off' : '') + (b.inside ? ' nest' : '') + selCls + '" role="button" tabindex="0" data-b="' + b.id + '" style="grid-column:' + (colOf[b.id] + 1) + ';grid-row:' + ((b.row || 1) + 1) + '">' +
-      '<span class="rel"></span><span class="t">' + (b.n ? '<span class="k">' + b.n + '</span>' : '') + '<span>' + esc(b.title) + '</span></span>' +
+    h += '<div class="blk o-' + zone.origin + (b.stub ? ' stub' : '') + (st.state === 'off' ? ' off' : '') + (b.inside ? ' nest' : '') + selCls + '" role="button" tabindex="0" data-b="' + b.id + '" title="' + esc(tipOf(b, st)) + '" style="grid-column:' + (2 * colOf[b.id] + 1) + ';grid-row:' + ((b.row || 1) + 1) + '">' +
+      '<span class="rel"></span>' + (scOf().look === b.id && st.state !== 'off' ? '<span class="look' + (scOf().ok ? '' : ' bad') + '">decided here</span>' : '') + '<span class="t">' + (b.n ? '<span class="k">' + b.n + '</span>' : '') + '<span>' + esc(b.title) + '</span></span>' +
       (b.starts ? '<span class="sb"><b>Starts:</b> ' + esc(b.starts.short || b.starts.by) + '</span>' : '') +
-      (b.code ? '<span class="c">' + esc(b.code) + '</span>' : '') + (b.stub ? '' : miniSig(b, st)) +
+      (b.code ? '<span class="c">' + brk(b.code) + '</span>' : '') + (b.stub ? '' : miniSig(b, st)) +
       (st.fact ? '<span class="f' + (st.bad ? ' bad' : '') + '">' + esc(st.fact) + '</span>' : '') +
       (b.kind && !b.stub ? '<span class="kind">' + esc(b.kind) + '</span>' : '') +
-      (b.inside ? '<button class="open" type="button" data-open="' + b.inside + '">Open the ' + Object.values(D.pipelines[b.inside].blocks).filter(x => !x.stub && !x.shared).length + ' steps inside</button>' : '') +
+      (b.inside ? '<button class="open" type="button" data-open="' + b.inside + '" title="Open the drawing of what this step does inside">' + plural(Object.values(D.pipelines[b.inside].blocks).filter(x => !x.stub && !x.shared).length, 'step') + ' inside ›</button>' : '') +
       '</div>';
   });
-  h += '</div><svg class="wires" id="wires"></svg>';
+  h += '</div><svg class="wires" id="wires"></svg>' + p.wires.map(w => {
+    const st = fr.wires[w.id] || {state: 'off'}, off = st.state === 'off';
+    return '<button type="button" class="tag' + (off ? ' off' : '') + '" data-w="' + w.id + '" title="' + esc('What travels along this arrow: ' + w.label + (w.via ? '. ' + w.via.word.charAt(0).toUpperCase() + w.via.word.slice(1) : '') + '. Choose it for the value and the lines of code.') + '">' + brk(w.label) + (st.size && !off ? '<small>' + esc(sizeHere(st.size, st.val != null ? V(st.val).v : null)) + '</small>' : '') + '</button>';
+  }).join('');
   dg.innerHTML = h;
-  LAY = {key: dkey, colOf, ncol: cols.length, sig: ''};
-  relayout(); LAY.sig = geoSig(); watchSizes();
+  LAY = {key: dkey, colOf, ncol: cols.length, sig: '', w: cols.map(c => c.zone.w || 204), edge: cols.map((c, i) => i + 1 < cols.length && cols[i + 1].zone !== c.zone)};
+  relayout(true); watchSizes();
 }
-/* ---------- wires: routed from the measured blocks ---------- */
-function rectOf(el){ return {x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight}; }
-function layoutWires(colOf, ncol){
-  const p = P(), fr = frame(), dg = $('diagram'), grid = $('grid');
-  const R = {}; dg.querySelectorAll('.blk').forEach(el => R[el.dataset.b] = rectOf(el));
-  const W = grid.offsetWidth, H = grid.offsetHeight;
-  const colX = []; for (let i = 0; i < ncol; i++) colX.push(null);
-  Object.keys(R).forEach(id => { const c = colOf[id]; colX[c] = {l: R[id].x, r: R[id].x + R[id].w}; });
+// The drawing is laid out for the room it has. Narrow blocks make it less wide and taller, wide ones the reverse; of the
+// widths tried, the one that shows the whole drawing largest is taken. Signatures stand in the blocks only where the text
+// stays large with them. Then the arrows are routed, and every label gets a place beside its arrow, never on one: where a
+// line or a label finds no free place, the space between those columns or rows grows, and only that one.
+const KMAX = 1.25, EDGE = 14, LANE = 10, OFF = 5;   // a line keeps EDGE from a block it runs along and LANE from another line; a label keeps OFF from its own
+function arrange(){
+  const p = P(), dg = $('diagram'), g = $('grid'), st = $('stage'), sw = st.clientWidth, sh = st.clientHeight, n = LAY.ncol, col = LAY.colOf;
+  if (!sw || !sh) return;
+  const row = id => p.blocks[id].row || 1, rows = Math.max(1, ...Object.keys(p.blocks).map(row)), blks = [...dg.querySelectorAll('.blk')];
+  LAY.tags = labelSizes(dg);
+  const usual = id => LAY.tags[id][Math.min(1, LAY.tags[id].length - 1)], gap = [], up = Array(rows + 1).fill(24), wide = Array(n).fill(112);
+  up[1] = 14;
+  for (let i = 0; i < n - 1; i++) gap.push((LAY.edge[i] ? 42 : 34) + (blks.some(el => col[el.dataset.b] === i && el.classList.contains('nest')) ? 6 : 0));
+  p.wires.forEach(w => {
+    const ca = col[w.from], cb = col[w.to], size = usual(w.id);
+    if (Math.abs(ca - cb) === 1) gap[Math.min(ca, cb)] = Math.max(gap[Math.min(ca, cb)], size.w + 12);
+    if (ca === cb) { const r = Math.max(row(w.from), row(w.to)); const over = p.blocks[row(w.from) < row(w.to) ? w.from : w.to]; up[r] = Math.max(up[r], size.h + (over.inside ? 18 : 12)); }
+  });
+  const lay = (s, lean) => {
+    g.classList.toggle('lean', lean);
+    g.style.gridTemplateColumns = LAY.w.map((w, i) => Math.max(wide[i], Math.round(w * s)) + 'px' + (i < n - 1 ? ' ' + gap[i] + 'px' : '')).join(' ');
+    blks.forEach(el => { el.style.marginTop = up[row(el.dataset.b)] + 'px'; });
+    return Math.min(sw / (g.offsetWidth - 12), (sh - 6) / (g.offsetHeight + 4), KMAX);
+  };
+  const fit = () => {
+    const best = lean => { let m = null; for (const s of [1, .93, .86, .8, .74, .68, .62, .57]) { const k = lay(s, lean); if (!m || k > m.k * 1.015) m = {s, k, lean}; } return m; };
+    let m = best(false); if (m.k < 1.08) { const q = best(true); if (q.k > m.k * 1.03) m = q; }
+    lay(m.s, m.lean); return m;
+  };
+  let m = fit(), r = route(), grown = false; const tried = {};
+  for (let i = 0; i < 24; i++) {
+    const need = r.need.filter(q => (tried[q.why] = (tried[q.why] || 0) + 1) <= 9);
+    if (need.length) {
+      const more = {}; need.forEach(q => ['gap', 'up', 'wide'].forEach(k => { if (q[k] != null) more[k + q[k]] = Math.max(more[k + q[k]] || 0, q.add); }));
+      gap.forEach((_, j) => gap[j] += more['gap' + j] || 0); up.forEach((_, j) => up[j] += more['up' + j] || 0); wide.forEach((_, j) => { if (more['wide' + j]) wide[j] = Math.max(wide[j], Math.round(LAY.w[j] * m.s)) + more['wide' + j]; });
+      lay(m.s, m.lean); grown = true;
+    } else if (grown) { m = fit(); grown = false; }   // with the spaces as they now are, another width of the blocks may be the better one
+    else break;
+    r = route();
+  }
+  LAY.r = r;
+}
+// each label at a few widths, measured once: broken over lines, or in one
+function labelSizes(dg){
+  const T = [...dg.querySelectorAll('.tag')], out = {};
+  dg.classList.add('meas');
+  [62, 84, 124, 220].forEach(m => { T.forEach(el => { el.style.maxWidth = m + 'px'; }); T.forEach(el => { const a = out[el.dataset.w] = out[el.dataset.w] || [], w = el.offsetWidth, h = el.offsetHeight; if (!a.some(o => o.w === w && o.h === h)) a.push({m, w, h}); }); });
+  dg.classList.remove('meas');
+  return out;
+}
+// a block as it is seen: one with steps inside shows a second sheet, and an arrow ends at the edge of that
+function rectOf(el){ const s = el.classList.contains('nest') ? 6 : 0; return {x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth + s, h: el.offsetHeight + s, w0: el.offsetWidth}; }
+/* ---------- arrows and labels: routed from the measured blocks; says where more room is needed ---------- */
+function route(){
+  const p = P(), dg = $('diagram'), {colOf, ncol} = LAY, frames = D.scenes[S.sc][S.pipe].frames, need = [];
+  const R = {}, bad = []; dg.querySelectorAll('.blk').forEach(el => R[el.dataset.b] = rectOf(el));
+  const colX = []; Object.keys(R).forEach(id => { const c = colOf[id], q = colX[c] || (colX[c] = {l: Infinity, r: -Infinity}); q.l = Math.min(q.l, R[id].x); q.r = Math.max(q.r, R[id].x + R[id].w); });
   for (let i = 0; i < ncol; i++) if (!colX[i]) { const pl = i ? colX[i - 1].r + 100 : 30; colX[i] = {l: pl, r: pl + 188}; }
-  const gutter = g => g < 0 ? colX[0].l - 22 : g >= ncol - 1 ? colX[ncol - 1].r + 22 : (colX[g].r + colX[g + 1].l) / 2;   // gutter g lies right of column g
-  const zoneTop = Math.min(...[...dg.querySelectorAll('.zone')].map(z => z.offsetTop)), zoneBot = Math.max(...[...dg.querySelectorAll('.zone')].map(z => z.offsetTop + z.offsetHeight));
-  const hitsRow = (y, cA, cB, skip) => Object.keys(R).some(id => { const c = colOf[id]; if (c <= Math.min(cA, cB) || c >= Math.max(cA, cB)) return false; const r = R[id]; return y > r.y - 8 && y < r.y + r.h + 8; });
+  const Z = [...dg.querySelectorAll('.zone')], zoneTop = Math.min(...Z.map(z => z.offsetTop)), zoneBot = Math.max(...Z.map(z => z.offsetTop + z.offsetHeight));
+  const o = dg.getBoundingClientRect(), k = o.width / dg.offsetWidth || 1, heads = [];
+  dg.querySelectorAll('.zh').forEach(el => [el.querySelector('b').firstChild, el.lastChild].forEach(n => { if (!n || n.nodeType !== 3) return; const r = document.createRange(); r.selectNodeContents(n); [...r.getClientRects()].forEach(q => heads.push({x: (q.x - o.x) / k, y: (q.y - o.y) / k, w: q.width / k, h: q.height / k})); }));
   const between = (a, b) => Object.keys(R).some(id => colOf[id] === colOf[a] && R[id].y > Math.min(R[a].y, R[b].y) && R[id].y < Math.max(R[a].y, R[b].y) && id !== a && id !== b);
+
+  const badges = [...dg.querySelectorAll('.blk .look')].filter(el => el.offsetWidth).map(el => { const b = el.closest('.blk'); return {x: b.offsetLeft + el.offsetLeft, y: b.offsetTop + el.offsetTop, w: el.offsetWidth, h: el.offsetHeight}; });
+  // the rows of blocks, from top to bottom, and the row number that starts each
+  const bands = Object.keys(R).map(id => [R[id].y, R[id].y + R[id].h, p.blocks[id].row || 1]).sort((m, n) => m[0] - n[0]).reduce((acc, iv) => { const last = acc[acc.length - 1]; if (last && iv[0] <= last[1]) last[1] = Math.max(last[1], iv[1]); else acc.push(iv.slice()); return acc; }, []);
 
   // 1. the kind of route, and the side of each block it uses
   const ws = p.wires.map(w => {
-    const a = R[w.from], b = R[w.to], ca = colOf[w.from], cb = colOf[w.to];
-    let kind, sa, sb;
-    if (ca === cb) { if (!between(w.from, w.to)) { kind = 'V'; sa = b.y > a.y ? 'bottom' : 'top'; sb = b.y > a.y ? 'top' : 'bottom'; } else { kind = 'U'; sa = sb = w.side || 'right'; } }
-    else if (cb > ca) { kind = 'F'; sa = 'right'; sb = 'left'; }
-    else { kind = 'B'; sa = 'left'; sb = 'right'; }
-    return {w, a, b, ca, cb, kind, sa, sb};
+    const a = R[w.from], b = R[w.to], ca = colOf[w.from], cb = colOf[w.to], used = frames.some(f => ((f.wires[w.id] || {}).state || 'off') !== 'off');
+    const [kind, sa, sb] = ca !== cb ? (cb > ca ? ['F', 'right', 'left'] : ['B', 'left', 'right']) : between(w.from, w.to) ? ['U', w.side || 'right', w.side || 'right'] : b.y > a.y ? ['V', 'bottom', 'top'] : ['V', 'top', 'bottom'];
+    return {w, a, b, ca, cb, kind, sa, sb, used, at: []};
   });
-  // 2. ports: wires on one side of a block are spread along it, ordered by where they go
-  const sides = {};
-  ws.forEach(x => { (sides[x.w.from + '|' + x.sa] = sides[x.w.from + '|' + x.sa] || []).push({x, end: 'a'}); (sides[x.w.to + '|' + x.sb] = sides[x.w.to + '|' + x.sb] || []).push({x, end: 'b'}); });
-  Object.keys(sides).forEach(k => {
-    const [id, side] = k.split('|'), r = R[id], list = sides[k];
-    const other = e => { const o = e.end === 'a' ? e.x.b : e.x.a; return side === 'top' || side === 'bottom' ? o.x + o.w / 2 : o.y + o.h / 2 + (e.end === 'a' ? .1 : 0); };
-    list.sort((m, n) => other(m) - other(n));
-    list.forEach((e, i) => {
-      const f = (i + 1) / (list.length + 1), g = (i + .5) / list.length;
-      const pt = side === 'left' ? [r.x, r.y + r.h * f] : side === 'right' ? [r.x + r.w, r.y + r.h * f] : side === 'top' ? [r.x + r.w * g, r.y] : [r.x + r.w * g, r.y + r.h];
-      if (e.end === 'a') e.x.pa = pt; else e.x.pb = pt;
+  // 2. ports: arrows on one side of a block are spread along it, ordered by where they go, those to one
+  //    block in the order the map names them. Where the two blocks face each
+  //    other the arrow is level; two arrows on one side keep apart, so they never read as one.
+  //    An upright arrow stands in line with the step number, clear of the marks on the right of a block's upper edge.
+  const sides = {}, port = (id, side, x, end) => (sides[id + '|' + side] = sides[id + '|' + side] || []).push({x, end, r: R[id], side});
+  ws.forEach(x => { port(x.w.from, x.sa, x, 'a'); port(x.w.to, x.sb, x, 'b'); x.faces = x.a !== x.b && (x.kind === 'F' || x.kind === 'B') && Math.min(x.a.y + x.a.h, x.b.y + x.b.h) - Math.max(x.a.y, x.b.y) > 18 && !Object.keys(R).some(id => colOf[id] > Math.min(x.ca, x.cb) && colOf[id] < Math.max(x.ca, x.cb) && R[id].y < Math.min(x.a.y + x.a.h, x.b.y + x.b.h) && R[id].y + R[id].h > Math.max(x.a.y, x.b.y)); });
+  const goal = e => { const q = e.end === 'a' ? e.x.b : e.x.a, h = e.x.way && e.x.way.length > 1 ? +e.x.way[1].slice(1) : null; return h == null ? q.y + q.h / 2 : h < 0 ? -1e4 : h >= bands.length - 1 ? 1e4 : bands[h][1]; };
+  const ports = () => {
+    const at = (e, y) => { e.x['p' + e.end][1] = y; if (e.x.faces) e.x['p' + (e.end === 'a' ? 'b' : 'a')][1] = y; }, get = e => e.x['p' + e.end][1], lists = [];
+    Object.values(sides).forEach(list => {
+      const {r, side} = list[0], flat = side === 'top' || side === 'bottom'; if (!flat) { list.sort((m, n) => goal(m) - goal(n)); lists.push(list); } else list.sort((m, n) => (m.x.sb === 'bottom') - (n.x.sb === 'bottom'));
+      list.forEach((e, i) => { e.x['p' + e.end] = flat ? [r.x + 22 + (r.w0 - 22) * i / list.length, side === 'top' ? r.y : r.y + r.h] : [side === 'left' ? r.x : r.x + r.w, r.y + r.h * (i + 1) / (list.length + 1)]; });
     });
-  });
-  const pairs = {};
-  ws.forEach(x => { if (x.kind !== 'F' && x.kind !== 'B') return; const k = [x.w.from, x.w.to].sort().join('|'); (pairs[k] = pairs[k] || []).push(x); });
-  Object.values(pairs).forEach(list => {
-    const a = list[0].a, b = list[0].b, o0 = Math.max(a.y, b.y) + 9, o1 = Math.min(a.y + a.h, b.y + b.h) - 9;
-    if (o1 - o0 < 6 * (list.length - 1)) return;
-    list.forEach((x, i) => { const y = o0 + (o1 - o0) * (i + 1) / (list.length + 1); x.pa[1] = y; x.pb[1] = y; });
-  });
-  // 3. the path
-  const used = {}, chan = {top: 0, bot: 0}, gapUse = {};
-  // the free strips between rows of blocks: a wire that is blocked along both of its rows runs through one
-  const bands = Object.values(R).map(r => [r.y, r.y + r.h]).sort((m, n) => m[0] - n[0]).reduce((acc, iv) => { const last = acc[acc.length - 1]; if (last && iv[0] <= last[1]) last[1] = Math.max(last[1], iv[1]); else acc.push(iv.slice()); return acc; }, []);
-  const gaps = []; for (let i = 0; i + 1 < bands.length; i++) gaps.push((bands[i][1] + bands[i + 1][0]) / 2);
-  const track = g => { const n = used[g] = (used[g] || 0) + 1; const k = Math.ceil((n - 1) / 2) * (n % 2 ? 1 : -1); return gutter(g) + k * 13; };
-  const peek = g => { const n = (used[g] || 0) + 1; return gutter(g) + Math.ceil((n - 1) / 2) * (n % 2 ? 1 : -1) * 13; };
-  // does a route pass through the inside of any block? Its own two ends only touch an edge.
-  const crosses = pts => { for (let i = 1; i < pts.length; i++) { const l = Math.min(pts[i - 1][0], pts[i][0]), r = Math.max(pts[i - 1][0], pts[i][0]), t = Math.min(pts[i - 1][1], pts[i][1]), b = Math.max(pts[i - 1][1], pts[i][1]); for (const id in R) { const q = R[id]; if (l < q.x + q.w - 2 && r > q.x + 2 && t < q.y + q.h - 2 && b > q.y + 2) return true; } } return false; };
-  let crossed = 0;
-  ws.forEach(x => {
+    ws.forEach(x => { if (x.faces) { const lo = Math.max(x.a.y, x.b.y) + 9, hi = Math.min(x.a.y + x.a.h, x.b.y + x.b.h) - 9; x.pa[1] = x.pb[1] = Math.min(hi, Math.max(lo, (x.pa[1] + x.pb[1]) / 2)); x.lo = lo; x.hi = hi; } });
+    for (let n = 0; n < 40; n++) {
+      let moved = false;
+      lists.forEach(list => {
+        const {r} = list[0], step = Math.min(17, (r.h - 18) / Math.max(1, list.length - 1)), l = list;
+        for (let i = 1; i < l.length; i++) { const lack = step - get(l[i]) + get(l[i - 1]); if (lack < .5) continue; moved = true; [[l[i - 1], -1], [l[i], 1]].forEach(([e, s]) => { const lo = e.x.faces ? e.x.lo : r.y + 9, hi = e.x.faces ? e.x.hi : r.y + r.h - 9; at(e, Math.min(hi, Math.max(lo, get(e) + s * lack / 2))); }); }
+      });
+      if (!moved) break;
+    }
+    // a step of a few pixels in an arrow says nothing: the end that has the room moves level with the other
+    ws.forEach(x => {
+      if ((x.kind !== 'F' && x.kind !== 'B') || x.faces || x.pa[1] === x.pb[1] || Math.abs(x.pa[1] - x.pb[1]) > 16) return;
+      for (const [mv, to, id, side, r] of [['pb', 'pa', x.w.to, x.sb, x.b], ['pa', 'pb', x.w.from, x.sa, x.a]]) { const y = x[to][1]; if (y > r.y + 9 && y < r.y + r.h - 9 && !sides[id + '|' + side].some(e => e.x !== x && Math.abs(get(e) - y) < 12)) { x[mv][1] = y; break; } }
+    });
+  };
+  // 3. the way each arrow goes: through the spaces between columns (v) and between rows (h), above or below them all
+  const chan = {}, channel = key => chan[key] || (chan[key] = {key, t: +key.slice(1), v: key[0] === 'v', runs: [], lean: 0});
+  const span = c => c.v ? [c.t < 0 ? -Infinity : colX[c.t].r, c.t >= ncol - 1 ? Infinity : colX[c.t + 1].l] : c.t < 0 ? [-Infinity, zoneTop] : c.t >= bands.length - 1 ? [zoneBot, Infinity] : [bands[c.t][1], bands[c.t + 1][0]];
+  const place1 = (c, t) => {   // where track t of a channel lies
+    const [lo, hi] = span(c), n = c.n || 1, step = c.v ? LANE : 12;
+    if (lo === -Infinity) return hi - (c.v ? 24 : 12) - (c.v ? LANE : 24) * t; if (hi === Infinity) return lo + (c.v ? 24 : 12) + (c.v ? LANE : 24) * t;
+    const all = (n - 1) * step, room = hi - lo - 2 * (c.v ? EDGE : 12), g = all > room ? Math.max(0, room) / Math.max(1, n - 1) : step, w = g * (n - 1);
+    return (c.lean < 0 ? lo + (c.v ? EDGE : 12) : c.lean > 0 ? hi - (c.v ? EDGE : 12) - w : (lo + hi - w) / 2) + g * t;
+  };
+  const line = (x, at) => {   // the corners of an arrow whose stretches lie at these places
     const [ax, ay] = x.pa, [bx, by] = x.pb;
-    if (x.kind === 'V') { const mx = (ax + bx) / 2; x.pts = [[ax, ay], [ax, (ay + by) / 2], [bx, (ay + by) / 2], [bx, by]]; if (Math.abs(ax - bx) < 3) x.pts = [[mx, ay], [mx, by]]; x.tag = [mx, (ay + by) / 2]; x.vn = (sides[x.w.from + '|' + x.sa] || []).filter(e => e.x.kind === 'V').length; return; }
-    if (x.kind === 'U') { const g = x.sa === 'left' ? x.ca - 1 : x.ca, gx = track(g); x.pts = [[ax, ay], [gx, ay], [gx, by], [bx, by]]; x.tag = [gutter(g), (ay + by) / 2]; return; }
-    const fwd = x.kind === 'F';
-    const gNearB = fwd ? x.cb - 1 : x.cb, gNearA = fwd ? x.ca : x.ca - 1;
-    // the ways a wire can go, shortest first; the first that passes through no block is taken
-    const cands = [];
-    const one = g => ({gs: [g], pts: [[ax, ay], [peek(g), ay], [peek(g), by], [bx, by]], tag: [gutter(g), (ay + by) / 2]});
-    cands.push(one(gNearB)); if (gNearA !== gNearB) cands.push(one(gNearA));
-    const mid = (ay + by) / 2, two = gNearA !== gNearB, x1 = peek(gNearA), x2 = two ? peek(gNearB) : x1 + 13;
-    gaps.slice().sort((m, n) => Math.abs(m - mid) - Math.abs(n - mid)).forEach(g0 => {
-      const n = (gapUse[g0] || 0) + 1, gy = g0 + Math.ceil((n - 1) / 2) * (n % 2 ? 1 : -1) * 11;
-      cands.push({gs: [gNearA, gNearB], gap: g0, pts: [[ax, ay], [x1, ay], [x1, gy], [x2, gy], [x2, by], [bx, by]], tag: [two ? gutter(gNearB) : gutter(gNearA), two ? (gy + by) / 2 : (ay + gy) / 2]});
-    });
-    const top = mid < (zoneTop + zoneBot) / 2;
-    [top, !top].forEach(tp => { const cy = tp ? zoneTop - 10 - 12 * chan.top : zoneBot + 10 + 12 * chan.bot; cands.push({gs: [gNearA, gNearB], out: tp ? 'top' : 'bot', pts: [[ax, ay], [x1, ay], [x1, cy], [x2, cy], [x2, by], [bx, by]], tag: [(x1 + x2) / 2, cy]}); });
-    let c = cands.find(q => !crosses(q.pts)); if (!c) { c = cands[cands.length - 2]; crossed++; }
-    c.gs.forEach(g => track(g)); if (c.gap != null) gapUse[c.gap] = (gapUse[c.gap] || 0) + 1; if (c.out) chan[c.out]++;
-    x.pts = c.pts; x.tag = c.tag;
+    return at.length === 1 ? [[ax, ay], [at[0], ay], [at[0], by], [bx, by]] : at.length === 3 ? [[ax, ay], [at[0], ay], [at[0], at[1]], [at[2], at[1]], [at[2], by], [bx, by]] : Math.abs(ax - bx) < 3 || ay === by ? [[ax, ay], [ay === by ? bx : ax, by]] : [[ax, ay], [ax, (ay + by) / 2], [bx, (ay + by) / 2], [bx, by]];
+  };
+  const hits = (pts, q, m) => pts.some((b, i) => { if (!i) return false; const a = pts[i - 1]; return Math.min(a[0], b[0]) < q.x + q.w + m && Math.max(a[0], b[0]) > q.x - m && Math.min(a[1], b[1]) < q.y + q.h + m && Math.max(a[1], b[1]) > q.y - m; });
+  const crosses = (x, pts) => Object.keys(R).some(id => hits(pts, R[id], id === x.w.from || id === x.w.to ? -2 : 5));
+  const ways1 = () => ws.forEach(x => {
+    x.at = []; x.way = null; if (x.kind === 'V') return;
+    if (x.kind === 'U') { x.way = ['v' + (x.sa === 'left' ? x.ca - 1 : x.ca)]; }
+    else {
+      if (x.pa[1] === x.pb[1] && !crosses(x, [x.pa, x.pb])) return;
+      const fwd = x.kind === 'F', gB = 'v' + (fwd ? x.cb - 1 : x.cb), gA = 'v' + (fwd ? x.ca : x.ca - 1), ways = [[gB]]; if (gA !== gB) ways.push([gA]);
+      for (let i = -1; i < bands.length; i++) ways.push([gA, 'h' + i, gB]);
+      let best = Infinity;
+      ways.forEach((w, i) => {
+        const pts = line(x, w.map((key, j) => { const c = channel(key), [lo, hi] = span(c); return lo === -Infinity ? hi - 24 : hi === Infinity ? lo + 24 : (lo + hi) / 2 + (gA === gB && w.length > 1 && j !== 1 ? (j ? 6 : -6) : 0); }));
+        let cost = i + (crosses(x, pts) ? 1e5 : 0) + 400 * heads.filter(q => hits(pts, q, 1) || w.some((key, j) => { const c = channel(key), [lo, hi] = span(c); return c.v && lo + EDGE - 2 < q.x + q.w && hi - EDGE + 2 > q.x && Math.min(pts[j + 1][1], pts[j + 2][1]) < q.y + q.h && Math.max(pts[j + 1][1], pts[j + 2][1]) > q.y; })).length + (w.length > 1 ? 40 + 30 * channel(w[1]).runs.length : 0); for (let j = 1; j < pts.length; j++) cost += Math.abs(pts[j][0] - pts[j - 1][0]) + Math.abs(pts[j][1] - pts[j - 1][1]);
+        if (cost < best) { best = cost; x.way = w; }
+      });
+    }
+    x.way.forEach((key, j) => { const c = channel(key), run = {x, j, t: 0}; c.runs.push(run); x.at[j] = run; });
   });
-  // 3b. two arrows never lie on one line: where stretches of two arrows run together, one of them moves aside.
-  //     A stretch that ends on a block may move only along that block's side.
-  const NEAR = 4, STEP = 7, stuck = {};
-  const level = (q, i) => Math.abs(q[i - 1][1] - q[i][1]) < .01 && Math.abs(q[i - 1][0] - q[i][0]) > .01, upright = (q, i) => Math.abs(q[i - 1][0] - q[i][0]) < .01 && Math.abs(q[i - 1][1] - q[i][1]) > .01;
-  const together = (q, i, r, j) => {
+  ports(); ways1(); Object.values(chan).forEach(c => { c.runs = []; }); ports(); ways1();   // the second time in the order in which they leave
+  // 4. tracks: arrows that share a space get a track each unless they are clear of one another; then tracks change places as
+  //    long as fewer lines cross
+  const chans = Object.values(chan).filter(c => c.runs.length), extent = q => { const pts = line(q.x, q.x.at.map((r, j) => { const c = channel(q.x.way[j]), [lo, hi] = span(c); return lo === -Infinity ? hi - 24 : hi === Infinity ? lo + 24 : (lo + hi) / 2; })), c = channel(q.x.way[q.j]).v ? 1 : 0, i = q.j + 1; return [Math.min(pts[i][c], pts[i + 1][c]), Math.max(pts[i][c], pts[i + 1][c])]; };
+  chans.forEach(c => {
+    c.runs.forEach(q => { q.e = extent(q); }); c.n = 0;
+    c.runs.forEach(q => { while (c.runs.some(r => r !== q && r.set && r.t === q.t && r.e[0] < q.e[1] + 14 && r.e[1] > q.e[0] - 14)) q.t++; q.set = true; c.n = Math.max(c.n, q.t + 1); });
+    const by = c.runs.reduce((s, q) => s + (q.x.used ? 3 : 1) * (q.x.kind === 'B' ? 1 : -1), 0); c.lean = c.v ? Math.sign(by) : 0;
+    const [lo, hi] = span(c), want = (c.v ? 2 * EDGE : 24) + (c.n - 1) * (c.v ? LANE : 12);
+    if (hi - lo < want - .5) need.push(c.v ? {why: c.key, gap: c.t, add: Math.ceil(want - hi + lo)} : {why: c.key, up: bands[c.t + 1][2], add: Math.ceil(want - hi + lo)});
+  });
+  const draw = x => { x.pts = line(x, x.at.map((q, j) => place1(channel(x.way[j]), q.t))); };
+  const crossings = (x, y) => { let n = 0; for (let i = 1; i < x.pts.length; i++) for (let j = 1; j < y.pts.length; j++) { const a = x.pts[i - 1], b = x.pts[i], c = y.pts[j - 1], d = y.pts[j], h = a[1] === b[1]; if (h === (c[1] === d[1])) continue; const [p0, p1, q0, q1] = h ? [a, b, c, d] : [c, d, a, b]; if (q0[0] > Math.min(p0[0], p1[0]) && q0[0] < Math.max(p0[0], p1[0]) && p0[1] > Math.min(q0[1], q1[1]) && p0[1] < Math.max(q0[1], q1[1])) n++; } return n * (x.used ? 2 : 1) * (y.used ? 2 : 1); };
+  const tangle = set => set.reduce((s, x) => s + ws.reduce((n, y) => n + (y === x ? 0 : crossings(x, y)), 0), 0);
+  ws.forEach(draw);
+  for (let pass = 0, better = true; better && pass < 4; pass++) {
+    better = false;
+    chans.forEach(c => { for (let i = 0; i < c.n; i++) for (let j = i + 1; j < c.n; j++) {
+      const swap = () => { c.runs.forEach(q => { q.t = q.t === i ? j : q.t === j ? i : q.t; }); set.forEach(draw); }, set = [...new Set(c.runs.filter(q => q.t === i || q.t === j).map(q => q.x))];
+      const was = tangle(set); if (!was) continue; swap(); if (tangle(set) < was) better = true; else swap();
+    } });
+  }
+  // 5. two arrows never lie on one line, nor so close that they read as one: one of them moves aside. A stretch that ends on
+  //    a block may move only along that block's side.
+  const NEAR = 4, level = (q, i) => Math.abs(q[i - 1][1] - q[i][1]) < .01 && Math.abs(q[i - 1][0] - q[i][0]) > .01, upright = (q, i) => Math.abs(q[i - 1][0] - q[i][0]) < .01 && Math.abs(q[i - 1][1] - q[i][1]) > .01;
+  const together = (q, i, r, j, near) => {
     const hz = level(q, i) && level(r, j), vt = upright(q, i) && upright(r, j); if (!hz && !vt) return false;
-    const k = hz ? 0 : 1, o = hz ? 1 : 0;
-    return Math.abs(q[i][o] - r[j][o]) < NEAR && Math.min(Math.max(q[i - 1][k], q[i][k]), Math.max(r[j - 1][k], r[j][k])) - Math.max(Math.min(q[i - 1][k], q[i][k]), Math.min(r[j - 1][k], r[j][k])) > 8;
+    const m = hz ? 0 : 1, n = hz ? 1 : 0;
+    return Math.abs(q[i][n] - r[j][n]) < near && Math.min(Math.max(q[i - 1][m], q[i][m]), Math.max(r[j - 1][m], r[j][m])) - Math.max(Math.min(q[i - 1][m], q[i][m]), Math.min(r[j - 1][m], r[j][m])) > 8;
   };
   const onSide = (pt, r, hz) => hz ? pt[1] > r.y + 5 && pt[1] < r.y + r.h - 5 : pt[0] > r.x + 5 && pt[0] < r.x + r.w - 5;
-  const clear = (x, q, i) => !ws.some(y => y !== x && y.pts && y.pts.some((_, j) => j > 0 && together(q, i, y.pts, j)));
-  for (let guard = 0; guard < 80; guard++) {
-    let hit = null;
-    for (let m = 0; m < ws.length && !hit; m++) for (let n = m + 1; n < ws.length && !hit; n++) {
-      const q = ws[m].pts, r = ws[n].pts;
-      for (let i = 1; i < q.length && !hit; i++) for (let j = 1; j < r.length && !hit; j++) if (together(q, i, r, j) && !stuck[m + '.' + i + '|' + n + '.' + j]) hit = [m, i, n, j];
-    }
-    if (!hit) break;
-    const [m, i, n, j] = hit; let moved = false;
-    for (const [wi, si] of [[n, j], [m, i]]) {
-      const x = ws[wi], hz = level(x.pts, si), o = hz ? 1 : 0;
-      for (const d of [STEP, -STEP, 2 * STEP, -2 * STEP]) {
-        const q = x.pts.map(pt => pt.slice()); q[si - 1][o] += d; q[si][o] += d;
-        if (si === 1 && !onSide(q[0], x.a, hz)) continue;
-        if (si === q.length - 1 && !onSide(q[si], x.b, hz)) continue;
-        if (crosses(q) || !clear(x, q, si)) continue;
-        x.pts = q; moved = true; break;
+  const apart = () => {
+    const stuck = {}, clear = (x, q, i) => !ws.some(y => y !== x && y.pts.some((_, j) => j > 0 && together(q, i, y.pts, j, 7)));
+    for (let guard = 0; guard < 80; guard++) {
+      let hit = null;
+      for (let m = 0; m < ws.length && !hit; m++) for (let n = m + 1; n < ws.length && !hit; n++) for (let i = 1; i < ws[m].pts.length && !hit; i++) for (let j = 1; j < ws[n].pts.length && !hit; j++) if (together(ws[m].pts, i, ws[n].pts, j, 7) && !stuck[m + '.' + i + '|' + n + '.' + j]) hit = [m, i, n, j];
+      if (!hit) break;
+      const [m, i, n, j] = hit; let moved = false;
+      for (const [wi, si] of [[n, j], [m, i]]) {
+        const x = ws[wi], hz = level(x.pts, si), c = hz ? 1 : 0;
+        for (const d of [8, -8, 16, -16]) {
+          const q = x.pts.map(pt => pt.slice()); q[si - 1][c] += d; q[si][c] += d;
+          if ((si === 1 && !onSide(q[0], x.a, hz)) || (si === q.length - 1 && !onSide(q[si], x.b, hz)) || crosses(x, q) || !clear(x, q, si)) continue;
+          x.pts = q; moved = true; break;
+        }
+        if (moved) break;
       }
-      if (moved) break;
+      if (!moved) stuck[m + '.' + i + '|' + n + '.' + j] = 1;
     }
-    if (!moved) stuck[m + '.' + i + '|' + n + '.' + j] = 1;
-  }
-  // 4. where a level stretch of one arrow crosses an upright stretch of another, the level one passes over on a small arch,
-  //    so two lines that cross are never read as lines that meet; two arrows on the same line for a stretch are counted
-  const HOP = 6, CORNER = 7.5, segs = [];
-  let crossN = 0, unbridged = 0, overlaps = 0; const lying = [];
-  ws.forEach((x, wi) => { x.hops = {}; for (let i = 1; i < x.pts.length; i++) { const a = x.pts[i - 1], b = x.pts[i]; segs.push({wi, i, a, b, h: Math.abs(a[1] - b[1]) < .01, v: Math.abs(a[0] - b[0]) < .01}); } });
-  segs.forEach(sg => {
-    if (!sg.h) return;
-    const y = sg.a[1], xa = Math.min(sg.a[0], sg.b[0]), xb = Math.max(sg.a[0], sg.b[0]), at = [];
-    segs.forEach(t => {
-      if (t.wi === sg.wi) return;
-      if (t.v) { const x = t.a[0], ya = Math.min(t.a[1], t.b[1]), yb = Math.max(t.a[1], t.b[1]); if (x > xa + 1 && x < xb - 1 && y > ya + 1 && y < yb - 1) at.push(x); }
-      else if (t.h && t.wi > sg.wi && Math.abs(t.a[1] - y) < NEAR && Math.min(xb, Math.max(t.a[0], t.b[0])) - Math.max(xa, Math.min(t.a[0], t.b[0])) > 8) { overlaps++; lying.push(ws[sg.wi].w.id + ' and ' + ws[t.wi].w.id); }
+  };
+  // 6. where two arrows of this run cross, the level one passes over on a small arch, so they are never read as lines that
+  //    meet; a faint line of another run leaves a gap where one of this run passes. Two arrows on one line are counted.
+  const HOP = 6, CORNER = 6; let crossN, unbridged, lying;
+  const bridge = () => {
+    crossN = unbridged = 0; lying = [];
+    ws.forEach((x, m) => { x.hops = {}; x.cuts = {}; ws.forEach((y, n) => { if (n > m) for (let i = 1; i < x.pts.length; i++) for (let j = 1; j < y.pts.length; j++) if (together(x.pts, i, y.pts, j, NEAR)) lying.push(x.w.id + ' and ' + y.w.id); }); });
+    ws.forEach(x => { for (let i = 1; i < x.pts.length; i++) {
+      if (!x.used) {
+        const c = level(x.pts, i) ? 0 : 1, v = x.pts[i][1 - c], lo = Math.min(x.pts[i - 1][c], x.pts[i][c]), hi = Math.max(x.pts[i - 1][c], x.pts[i][c]), cut = [];
+        ws.forEach(o => { if (o.used) for (let j = 1; j < o.pts.length; j++) if (level(o.pts, j) !== !c) { const q = o.pts[j][c], a = Math.min(o.pts[j - 1][1 - c], o.pts[j][1 - c]), b = Math.max(o.pts[j - 1][1 - c], o.pts[j][1 - c]); if (q > lo + 6 && q < hi - 6 && v > a - 1 && v < b + 1) cut.push([q - 5, q + 5]); } });
+        if (cut.length) x.cuts[i] = cut.sort((m, n) => m[0] - n[0]);
+        continue;
+      }
+      if (!level(x.pts, i)) continue;
+      const y = x.pts[i][1], xa = Math.min(x.pts[i - 1][0], x.pts[i][0]), xb = Math.max(x.pts[i - 1][0], x.pts[i][0]), at = [], spans = [];
+      ws.forEach(o => { if (o !== x && o.used) for (let j = 1; j < o.pts.length; j++) if (upright(o.pts, j)) { const q = o.pts[j][0], ya = Math.min(o.pts[j - 1][1], o.pts[j][1]), yb = Math.max(o.pts[j - 1][1], o.pts[j][1]); if (q > xa + 1 && q < xb - 1 && y > ya + 1 && y < yb - 1) at.push(q); } });
+      crossN += at.length;
+      at.sort((m, n) => m - n).forEach(q => {
+        const end = Math.min(q - xa, xb - q), r = Math.min(HOP, Math.max(end - CORNER, end / 2));   // beside a corner the two share the room
+        if (r < 2.5) { unbridged++; return; }
+        const last = spans[spans.length - 1]; if (last && q - r <= last[1] + 1) { last[1] = q + r; last[2] = Math.max(last[2], r); } else spans.push([q - r, q + r, r]);
+      });
+      if (spans.length) x.hops[i] = spans;
+    } });
+  };
+  // 7. labels: every place beside every stretch of its arrow is looked at, at every width the label can have. Never on a
+  //    block, a title, another label, or a line this run uses, its tip and its arches; and not on a faint line of
+  //    another run while a little more space can prevent it. The labels with the fewest places choose first, and those of this run before the others,
+  //    which show only with a block they belong to.
+  const solid = Object.values(R).map(r => [r.x - 4, r.y - 4, r.x + r.w + 4, r.y + r.h + 4]).concat(heads.concat(badges).map(r => [r.x - 2, r.y - 2, r.x + r.w + 2, r.y + r.h + 2]));
+  const marks = Object.values(R).map(r => [r.x + r.w0 - 112, r.y - 10, r.x + r.w0 - 6, r.y]);   // where a chosen block and its neighbours say what they are
+  const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  const label = () => {
+    const hard = [], soft = []; bad.length = 0; let total = 0;
+    ws.forEach(x => {
+      const box = (a, b, m) => [Math.min(a[0], b[0]) - m, Math.min(a[1], b[1]) - m, Math.max(a[0], b[0]) + m, Math.max(a[1], b[1]) + m], n = x.pts.length - 1;
+      for (let i = 1; i <= n; i++) { const q = {x, i, b: box(x.pts[i - 1], x.pts[i], 3), near: box(x.pts[i - 1], x.pts[i], OFF), far: box(x.pts[i - 1], x.pts[i], 10)}; (x.used ? hard : soft).push(q); }
+      if (!x.used) return;
+      const [e, f] = [x.pts[n - 1], x.pts[n]], d = Math.hypot(f[0] - e[0], f[1] - e[1]) || 1; hard.push({b: box([f[0] - (f[0] - e[0]) / d * Math.min(d, 11), f[1] - (f[1] - e[1]) / d * Math.min(d, 11)], f, 4.6)});
+      Object.keys(x.hops).forEach(i => x.hops[i].forEach(([a, b, r]) => hard.push({b: [a - 1, x.pts[i][1] - r - 1.5, b + 1, x.pts[i][1]]})));
     });
-    if (!at.length) return;
-    crossN += at.length;
-    const spans = [];
-    at.sort((m, n) => m - n).forEach(x => {
-      const r = Math.min(HOP, x - xa - CORNER, xb - x - CORNER);
-      if (r < 2.5) { unbridged++; return; }
-      const last = spans[spans.length - 1];
-      if (last && x - r <= last[1] + 1) { last[1] = x + r; last[2] = Math.max(last[2], r); } else spans.push([x - r, x + r, r]);
+    const list = ws.filter(x => LAY.tags[x.w.id]).map(x => {
+      const longest = Math.max(...x.pts.map((q, i) => i ? Math.abs(q[0] - x.pts[i - 1][0]) + Math.abs(q[1] - x.pts[i - 1][1]) : 0)), at = [];
+      LAY.tags[x.w.id].forEach(size => { for (let i = 1; i < x.pts.length; i++) {
+        const a = x.pts[i - 1], b = x.pts[i], hz = level(x.pts, i), c = hz ? 0 : 1, len = Math.abs(a[c] - b[c]), own = hz ? size.w : size.h, across = (hz ? size.h : size.w) / 2 + OFF; if (len < 10) continue;
+        const mid = (a[c] + b[c]) / 2, slack = Math.abs(len - own) / 2, step = Math.max(6, slack / 12);
+        for (let d = 0; d <= slack + .1; d += step) for (const s of d ? [1, -1] : [1]) for (const side of [-1, 1]) {
+          const u = mid + s * d, v = (hz ? a[1] : a[0]) + side * across * (hz ? 1 : -1), px = hz ? u : v, py = hz ? v : u, box = [px - size.w / 2, py - size.h / 2, px + size.w / 2, py + size.h / 2];
+          let faint = 0, cost = d * .05 + (side > 0 ? 1.5 : 0) + 8 * (1 - len / longest) + (size.h > 24 ? 2 : 0) + (own > len ? 3 : 0);
+          for (const q of solid) if (meets(box, q)) cost += 4000;
+          for (const q of marks) if (meets(box, q)) cost += 6;
+          for (const q of hard) if (!(q.x === x && q.i === i)) { if (meets(box, q.x && q.x !== x ? q.near : q.b)) cost += 1000; else if (q.x && q.x !== x && meets(box, q.far)) cost += 16; }
+          for (const q of soft) if (!(q.x === x && q.i === i) && meets(box, q.b)) { faint++; cost += !x.used && [x.w.from, x.w.to].some(id => id === q.x.w.from || id === q.x.w.to) ? 120 : 40; }   // two that show together keep clear of each other
+          at.push({cost, px, py, box, size, faint});
+        }
+      } });
+      at.sort((m, n) => m.cost - n.cost); return {x, at, free: at.filter(q => q.cost < 1000).length};
     });
-    if (spans.length) ws[sg.wi].hops[sg.i] = spans;
+    const taken = [];
+    list.sort((m, n) => n.x.used - m.x.used || m.free - n.free).forEach(({x, at}) => {
+      let best = null; for (const q of at) { if (best && q.cost >= best.c) break; const c = q.cost + 4000 * taken.filter(t => (x.used || t.x.used || [x.w.from, x.w.to].some(id => id === t.x.w.from || id === t.x.w.to)) && meets(q.box, t.b)).length; if (!best || c < best.c) best = {c, q}; }
+      if (!best) return; const {q, c} = best; x.tag = q; taken.push({x, b: [q.box[0] - 4, q.box[1] - 4, q.box[2] + 4, q.box[3] + 4]});
+      total += Math.min(c, 1000) * (x.used ? 1 : .2); if (c >= 1000 || q.faint && (x.used || c >= 120)) bad.push(x); x.faint = c < 1000;
+    });
+    return bad.reduce((n, x) => n + (x.faint ? 2e3 : x.used ? 1e5 : 3e3), 0) + total;
+  };
+  const go1 = () => { ws.forEach(draw); apart(); bridge(); return label(); };
+  let now = go1();
+  // the lines in a space between columns may stand to its left, to its right or in the middle: what leaves the labels room
+  if (bad.length) chans.filter(c => c.v && c.t >= 0 && c.t < ncol - 1).forEach(c => { if (!bad.some(x => (x.way || []).includes(c.key) || Math.min(x.ca, x.cb) <= c.t && Math.max(x.ca, x.cb) > c.t)) return; const was = c.lean; let best = was; [-1, 0, 1].forEach(l => { if (l === was) return; c.lean = l; const s = go1(); if (s < now) { now = s; best = l; } }); c.lean = best; go1(); });
+  bad.forEach(x => {
+    const why = 'label ' + x.w.id, last = x.way && x.way[x.way.length - 1], g = last ? +last.slice(1) : x.kind === 'F' ? x.cb - 1 : x.cb;
+    if (x.kind === 'V') {
+      const size = LAY.tags[x.w.id][Math.min(1, LAY.tags[x.w.id].length - 1)], over = bands.findIndex((b, i) => i + 1 < bands.length && b[1] <= Math.max(x.pa[1], x.pb[1]) && bands[i + 1][0] >= Math.min(x.pa[1], x.pb[1]) && b[1] >= Math.min(x.pa[1], x.pb[1]) - 8), c = chan['h' + over], m = c ? c.n : 0;
+      const free = m ? (Math.abs(x.pa[1] - x.pb[1]) - 12 * (m - 1)) / 2 : Math.abs(x.pa[1] - x.pb[1]);
+      const high = free < size.h + 14, narrow = (x.a.w0 - 22) / sides[x.w.from + '|' + x.sa].length < size.w + 12, q = {why, add: 10};
+      if (high || !narrow) q.up = Math.max(p.blocks[x.w.from].row || 1, p.blocks[x.w.to].row || 1); if (narrow || !high) q.wide = x.ca; need.push(q); return;
+    }
+    if (g >= 0 && g < ncol - 1) need.push({why, gap: g, add: 12});
+    if (x.way && x.way.length > 1) { const i = +x.way[1].slice(1); if (i >= 0 && i < bands.length - 1) need.push({why, up: bands[i + 1][2], add: 8}); }
   });
-  segs.forEach(sg => { if (sg.v) segs.forEach(t => { if (t.v && t.wi > sg.wi && Math.abs(t.a[0] - sg.a[0]) < NEAR && Math.min(Math.max(sg.a[1], sg.b[1]), Math.max(t.a[1], t.b[1])) - Math.max(Math.min(sg.a[1], sg.b[1]), Math.min(t.a[1], t.b[1])) > 8) { overlaps++; lying.push(ws[sg.wi].w.id + ' and ' + ws[t.wi].w.id); } }); });
-  // 5. draw
+  return {ws, R, need, bad: bad.filter(x => x.used && !x.faint).map(x => x.w.id), crossN, unbridged, lying, crossed: ws.filter(x => crosses(x, x.pts)).length};
+}
+/* ---------- the arrows and labels as they stand now: which step, and what is chosen ---------- */
+function paint(){
+  const p = P(), fr = frame(), dg = $('diagram'), grid = $('grid'), W = grid.offsetWidth, H = grid.offsetHeight, {ws} = LAY.r;
   const hot = id => S.sel && ((S.sel.t === 'w' && S.sel.id === id) || (S.sel.t === 'b' && p.wires.some(w => w.id === id && (w.from === S.sel.id || w.to === S.sel.id))));
   const way = w => S.sel && S.sel.t === 'b' ? (w.to === S.sel.id && w.from !== S.sel.id ? ' in' : w.from === S.sel.id ? ' out' : '') : '';
-  const pathD = (pts, hops) => {
+  const pathD = ({pts, hops, cuts}) => {
     let d = 'M' + pts[0][0] + ' ' + pts[0][1];
     for (let i = 1; i < pts.length; i++) {
       const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], nx = pts[i + 1];
+      if (cuts && cuts[i]) { const c = y0 === y1 ? 0 : 1, fw = pts[i][c] > pts[i - 1][c]; (fw ? cuts[i] : cuts[i].slice().reverse()).forEach(([a, b]) => { const p2 = v => c ? x0 + ' ' + v : v + ' ' + y0; d += ' L' + p2(fw ? a : b) + ' M' + p2(fw ? b : a); }); }
       if (hops && hops[i]) { const fw = x1 > x0; (fw ? hops[i] : hops[i].slice().reverse()).forEach(([a, b, ry]) => { d += ' L' + (fw ? a : b) + ' ' + y0 + ' A' + ((b - a) / 2) + ' ' + ry + ' 0 0 ' + (fw ? 1 : 0) + ' ' + (fw ? b : a) + ' ' + y0; }); }
       if (!nx) { d += ' L' + x1 + ' ' + y1; break; }
-      const r = Math.min(7, Math.hypot(x1 - x0, y1 - y0) / 2, Math.hypot(nx[0] - x1, nx[1] - y1) / 2);
+      const room = [i, i + 1].flatMap(j => (hops && hops[j]) || []).map(([a, b]) => Math.min(Math.abs(a - x1), Math.abs(b - x1)));
+      const r = Math.min(5.5, Math.hypot(x1 - x0, y1 - y0) / 2, Math.hypot(nx[0] - x1, nx[1] - y1) / 2, ...room);
       const ux = Math.sign(x1 - x0), uy = Math.sign(y1 - y0), vx = Math.sign(nx[0] - x1), vy = Math.sign(nx[1] - y1);
       d += ' L' + (x1 - ux * r) + ' ' + (y1 - uy * r) + ' Q' + x1 + ' ' + y1 + ' ' + (x1 + vx * r) + ' ' + (y1 + vy * r);
     }
     return d;
   };
   const mk = c => '<marker id="ah-' + c + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--' + ({n: 'strong', off: 'line', hot: 'signal', err: 'err', in: 'ink'})[c] + ')"/></marker>';
-  let svg = '<defs>' + ['n', 'off', 'hot', 'err', 'in'].map(mk).join('') + '</defs>', tags = '';
+  let svg = '<defs>' + ['n', 'off', 'hot', 'err', 'in'].map(mk).join('') + '</defs>';
   const order = ws.slice().sort((m, n) => (hot(m.w.id) ? 1 : 0) - (hot(n.w.id) ? 1 : 0));
   order.forEach(x => {
     const st = fr.wires[x.w.id] || {state: 'off'}, off = st.state === 'off', isHot = hot(x.w.id), err = x.w.kind === 'error' && !off;
     const dir = isHot ? way(x.w) : '';
     const cls = 'w' + (x.w.via ? ' ' + x.w.via.how : '') + (off ? ' off' : '') + (err ? ' err' : '') + (isHot && !off ? ' hot' : '') + (isHot ? ' near' + dir : '');
-    svg += '<path class="' + cls + '" data-w="' + x.w.id + '" d="' + pathD(x.pts, x.hops) + '" marker-end="url(#ah-' + (off ? 'off' : err ? 'err' : isHot ? (dir === ' in' ? 'in' : 'hot') : 'n') + ')"/>';
+    svg += '<path class="' + cls + '" data-w="' + x.w.id + '" d="' + pathD(x) + '" marker-end="url(#ah-' + (off ? 'off' : err ? 'err' : isHot ? (dir === ' in' ? 'in' : 'hot') : 'n') + ')"/>';
   });
   ws.forEach(x => {
     const st = fr.wires[x.w.id] || {state: 'off'}, off = st.state === 'off', isHot = hot(x.w.id), err = x.w.kind === 'error' && !off;
-    const mw = x.kind === 'V' ? Math.max(78, Math.floor(x.a.w / Math.max(1, x.vn || 1)) - 12) : 0;
     const tcls = 'tag' + (off ? ' off' : '') + (err ? ' err' : '') + (isHot && !off ? ' hot' : '') + (isHot ? ' near' + way(x.w) : '') + (S.sel && S.sel.t === 'w' && S.sel.id === x.w.id ? ' sel' : '');
-    const had = dg.querySelector('.tag[data-w="' + x.w.id + '"]');
-    if (had) { had.className = tcls; had.dataset.x = x.tag[0]; had.dataset.y = x.tag[1]; had.style.left = x.tag[0] + 'px'; had.style.top = x.tag[1] + 'px'; had.style.maxWidth = mw ? mw + 'px' : ''; return; }
-    tags += '<button type="button" class="' + tcls + '" data-w="' + x.w.id + '" title="' + esc('What travels along this arrow: ' + x.w.label + (x.w.via ? '. ' + x.w.via.word.charAt(0).toUpperCase() + x.w.via.word.slice(1) : '') + '. Choose it for the value and the lines of code.') + '" data-x="' + x.tag[0] + '" data-y="' + x.tag[1] + '" style="left:' + x.tag[0] + 'px;top:' + x.tag[1] + 'px' + (mw ? ';max-width:' + mw + 'px' : '') + '">' + esc(x.w.label) + (st.size && !off ? '<small>' + esc(sizeHere(st.size, st.val != null ? V(st.val).v : null)) + '</small>' : '') + '</button>';
+    const el = dg.querySelector('.tag[data-w="' + x.w.id + '"]'); el.className = tcls;
+    if (x.tag) { el.style.maxWidth = x.tag.size.m + 'px'; el.style.left = x.tag.px + 'px'; el.style.top = x.tag.py + 'px'; }
   });
   const svgEl = $('wires'); svgEl.setAttribute('width', W); svgEl.setAttribute('height', H); svgEl.innerHTML = svg;
-  if (tags) { dg.insertAdjacentHTML('beforeend', tags); if (RO) dg.querySelectorAll('.tag').forEach(el => RO.observe(el)); }
-  const placed = [];
-  // a label never lies on a bridge: a crossing hidden under a label reads as two lines that meet
-  const hopPts = []; ws.forEach(x => Object.keys(x.hops || {}).forEach(i => x.hops[i].forEach(([a, b]) => hopPts.push([(a + b) / 2, x.pts[i - 1][1], (b - a) / 2]))));
-  const onHop = (xx, yy, w, h) => hopPts.some(q => Math.abs(q[0] - xx) < w / 2 + q[2] + 1 && Math.abs(q[1] - yy) < h / 2 + 5);
-  const onBlock = (xx, yy, w, h) => Object.values(R).some(r => xx - w / 2 < r.x + r.w + 2 && xx + w / 2 > r.x - 2 && yy - h / 2 < r.y + r.h + 2 && yy + h / 2 > r.y - 2);
-  dg.querySelectorAll('.tag').forEach(el => {
-    const w = el.offsetWidth, h = el.offsetHeight, x0 = +el.dataset.x; let x = x0, y = +el.dataset.y, n = 0;
-    const clash = (xx, yy) => placed.some(q => Math.abs(q[0] - xx) < (w + q[2]) / 2 + 3 && Math.abs(q[1] - yy) < (h + q[3]) / 2 + 3);
-    // the nearest place on or beside its line that is free of other labels and of blocks
-    const xs = [x0, x0 + w / 2 + 7, x0 - w / 2 - 7];
-    let best = null;
-    for (let k = 0; k <= 60 && !best; k++) { const dy = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 6; for (const xx of xs) { if (!clash(xx, y + dy) && !onBlock(xx, y + dy, w, h)) { best = [xx, y + dy]; break; } } }
-    if (best) { x = best[0]; y = best[1]; } else { while (clash(x, y) && n++ < 30) y += 6; }
-    el.style.left = x + 'px'; el.style.top = y + 'px'; placed.push([x, y, w, h, el, x0, +el.dataset.y]);
-  });
-  // then each label that came to lie on a bridge moves to the nearest place clear of bridges, blocks and the other
-  // labels as they now stand; where there is none it stays, and the page's check counts it
-  placed.forEach((q, qi) => {
-    if (!onHop(q[0], q[1], q[2], q[3])) return;
-    const w = q[2], h = q[3], x0 = q[5], y0 = q[6];
-    const clash = (xx, yy) => placed.some((o, oi) => oi !== qi && Math.abs(o[0] - xx) < (w + o[2]) / 2 + 3 && Math.abs(o[1] - yy) < (h + o[3]) / 2 + 3);
-    let best = null;
-    for (let k = 0; k <= 60 && !best; k++) { const dy = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 6; for (const xx of [x0, x0 + w / 2 + 7, x0 - w / 2 - 7, x0 + w + 12, x0 - w - 12]) { if (!clash(xx, y0 + dy) && !onBlock(xx, y0 + dy, w, h) && !onHop(xx, y0 + dy, w, h)) { best = [xx, y0 + dy]; break; } } }
-    if (best) { q[0] = best[0]; q[1] = best[1]; q[4].style.left = best[0] + 'px'; q[4].style.top = best[1] + 'px'; }
-  });
   if (S.sel && S.sel.t === 'w') { const w = p.wires.find(q => q.id === S.sel.id); if (w) [w.from, w.to].forEach(id => { const el = dg.querySelector('[data-b="' + id + '"]'); if (el) el.classList.add('adj'); }); }
   dg.querySelectorAll('.blk.adj').forEach(el => { if (!(S.sel && S.sel.t === 'w')) el.classList.remove('adj'); });
   // a chosen block shows where it stands: what comes before it, what comes after, and the rest steps back
@@ -1523,23 +1665,33 @@ function layoutWires(colOf, ncol){
   dg.querySelectorAll('.blk').forEach(el => {
     const id = el.dataset.b, b4 = !!before[id], af = !!after[id];
     el.classList.toggle('pre', b4); el.classList.toggle('post', af); el.classList.toggle('lkd', !!(selB && linked[id] && !b4 && !af));
-    const r = el.querySelector('.rel'); if (r) r.textContent = el.classList.contains('sel') ? 'chosen' : b4 && af ? 'before and after' : b4 ? 'before: gives to it' : af ? 'after: gets from it' : linked[id] && selB ? 'linked; nothing between them at this step' : '';
+    const r = el.querySelector('.rel'); if (r) r.textContent = el.classList.contains('sel') ? 'chosen' : b4 && af ? 'gives and gets' : b4 ? 'gives to it' : af ? 'gets from it' : linked[id] && selB ? 'linked, not used' : '';
   });
-  GEO = {W, H, crossed, crossN, unbridged, overlaps, lying, hidden: placed.filter(q => onHop(q[0], q[1], q[2], q[3])).map(q => q[4].dataset.w)};
+  // what the drawing covers, arrows and labels included
+  const box = [Infinity, Infinity, -Infinity, -Infinity], take = (x, y, X, Y) => { box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], X); box[3] = Math.max(box[3], Y); };
+  dg.querySelectorAll('.zone').forEach(z => take(z.offsetLeft, z.offsetTop, z.offsetLeft + z.offsetWidth, z.offsetTop + z.offsetHeight));
+  ws.forEach(x => { x.pts.forEach(q => take(q[0] - 4, q[1] - 4, q[0] + 4, q[1] + 4)); if (x.tag && x.used) take(...x.tag.box); });
+  GEO = {W, H, box: {x: box[0] - 6, y: box[1] - 6, w: box[2] - box[0] + 12, h: box[3] - box[1] + 12}, crossed: LAY.r.crossed, crossN: LAY.r.crossN, unbridged: LAY.r.unbridged, lying: LAY.r.lying};
 }
 /* ---------- zoom and pan ---------- */
-function fitT(){ const st = $('stage'), sw = st.clientWidth, sh = st.clientHeight - 40, k = Math.min(sw / GEO.W, sh / GEO.H, 1.15); return {k, x: Math.max(0, (sw - GEO.W * k) / 2), y: Math.max(0, (sh - GEO.H * k) * .3)}; }
+function fitT(){
+  const st = $('stage'), b = GEO.box, sw = st.clientWidth, zc = $('zc'), at = sh => { const k = Math.min(sw / b.w, sh / b.h, KMAX); return {k, x: (sw - b.w * k) / 2 - b.x * k, y: Math.max(0, (sh - b.h * k) * .3) - b.y * k}; };
+  // the zoom buttons lie in the corner of the drawing: where a block or a label would be under them, the drawing stays above
+  const z = at(st.clientHeight), l = zc.parentElement.offsetLeft + zc.offsetLeft - 4, t = zc.parentElement.offsetTop + zc.offsetTop - 4, hit = r => r.w && (r.x + r.w) * z.k + z.x > l && (r.y + r.h) * z.k + z.y > t;
+  return GEO.blocks.some(hit) || GEO.tags.some(hit) ? at(st.clientHeight - zc.offsetHeight - 12) : z;
+}
 function applyZ(){
   if (!GEO) return; const dg = $('diagram'), own = S.z[S.pipe], z = own || fitT();
   dg.style.width = GEO.W + 'px'; dg.style.height = GEO.H + 'px';
   dg.style.transform = 'translate(' + z.x + 'px,' + z.y + 'px) scale(' + z.k + ')';
-  $('zpct').textContent = Math.round(z.k * 100) + '%'; $('zfit').disabled = !own; $('zhint').hidden = !!own;
+  $('zpct').textContent = Math.round(z.k * 100) + '%'; $('zfit').disabled = !own; const zh = $('zhint'); zh.hidden = !!own;
+  if (!own) { const l = zh.parentElement.offsetLeft + zh.offsetLeft - 4, t = zh.parentElement.offsetTop + zh.offsetTop - 4, r = l + zh.offsetWidth + 8; zh.hidden = GEO.blocks.concat(GEO.tags).some(q => q.w && (q.x + q.w) * z.k + z.x > l && q.x * z.k + z.x < r && (q.y + q.h) * z.k + z.y > t); }   // the hint never lies on what the drawing says
   const m = $('mini');
   if (!own) { m.hidden = true; return; }
   m.hidden = false; const st = $('stage'), mw = 168;
   let h = GEO.zones.map(r => '<rect class="mz" x="' + r.x + '" y="' + r.y + '" width="' + r.w + '" height="' + r.h + '" rx="18"/>').join('') + GEO.blocks.map(r => '<rect class="mb' + (r.s ? ' s' : '') + '" x="' + r.x + '" y="' + r.y + '" width="' + r.w + '" height="' + r.h + '" rx="10"/>').join('');
   h += '<rect class="mv" x="' + (-z.x / z.k) + '" y="' + (-z.y / z.k) + '" width="' + (st.clientWidth / z.k) + '" height="' + (st.clientHeight / z.k) + '" rx="10"/>';
-  m.innerHTML = '<svg width="' + mw + '" height="' + Math.round(GEO.H * mw / GEO.W) + '" viewBox="0 0 ' + GEO.W + ' ' + GEO.H + '">' + h + '</svg>';
+  m.innerHTML = '<svg width="' + mw + '" height="' + Math.round(GEO.box.h * mw / GEO.box.w) + '" viewBox="' + [GEO.box.x, GEO.box.y, GEO.box.w, GEO.box.h].join(' ') + '">' + h + '</svg>';
 }
 function zoomAt(f, cx, cy, abs){
   const st = $('stage'), z = S.z[S.pipe] || fitT();
@@ -1563,7 +1715,7 @@ function zoomAt(f, cx, cy, abs){
   st.addEventListener('click', e => { if (hush) { hush = false; e.stopPropagation(); e.preventDefault(); } }, true);   // the end of a drag chooses nothing
   st.addEventListener('dragstart', e => e.preventDefault());
   st.addEventListener('dblclick', e => { if (e.target.closest('.blk,.tag,.zc,.mini,button')) return; delete S.z[S.pipe]; applyZ(); syncHash(); });
-  $('mini').addEventListener('click', e => { const svg = $('mini').querySelector('svg'); if (!svg) return; const r = svg.getBoundingClientRect(), z = S.z[S.pipe] || fitT(); const gx = (e.clientX - r.left) / r.width * GEO.W, gy = (e.clientY - r.top) / r.height * GEO.H; S.z[S.pipe] = {k: z.k, x: st.clientWidth / 2 - gx * z.k, y: st.clientHeight / 2 - gy * z.k}; applyZ(); syncHash(); });
+  $('mini').addEventListener('click', e => { const svg = $('mini').querySelector('svg'); if (!svg) return; const r = svg.getBoundingClientRect(), z = S.z[S.pipe] || fitT(); const gx = GEO.box.x + (e.clientX - r.left) / r.width * GEO.box.w, gy = GEO.box.y + (e.clientY - r.top) / r.height * GEO.box.h; S.z[S.pipe] = {k: z.k, x: st.clientWidth / 2 - gx * z.k, y: st.clientHeight / 2 - gy * z.k}; applyZ(); syncHash(); });
 })();
 
 /* ---------- the panel ---------- */
@@ -1780,12 +1932,37 @@ function wirePanel(pid, wid, viaStub){
   if (st.state !== 'off') h += cmpHtml('w', pid, wid);
   $('pbody').innerHTML = h;
 }
+/* ---------- the run, step by step: what the page opens on, and what stands beside the drawing until something is chosen ---------- */
+function runsTable(way){
+  return '<table class="tbl"><tr><th>Run</th>' + (D.meta.columns || []).map(c => '<th>' + esc(c) + '</th>').join('') + '</tr>' + D.scenarios.filter(s => !way || s.way === way.id).map(s => '<tr data-sc="' + s.id + '"' + (s.id === S.sc ? ' class="on"' : '') + '><td>' + esc(s.label) + '</td>' + (s.cols || []).map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</table>';
+}
+function storyPanel(){
+  SHOWN = {}; SHOWNAT = {}; HOWSAID = {};
+  const p = P(), fr = frame(), s = scOf(), way = wayOf(), par = p.parent && D.pipelines[p.parent.pipeline].blocks[p.parent.block], inside = b => Object.values(D.pipelines[b.inside].blocks).filter(x => !x.stub && !x.shared).length;
+  $('pt').innerHTML = par ? 'Inside ' + (par.n ? par.n + '. ' : '') + esc(par.title) + '<small>' + esc(s.label) + '</small>' : esc(s.label) + '<small>' + esc(s.small || '') + '</small>';
+  let h = par ? '<p class="what">' + textHtml(par.what || '') + '</p>' : '<div><p class="res1' + (s.ok ? '' : ' bad') + '">' + esc(s.outcome) + '</p></div>';
+  h += srcLine();
+  // the real value a newcomer should see first: the arrow `start` names (or what the block it names hands on), else what
+  // comes to the first step from outside the numbered steps, else what the first step hands on
+  const all = Object.values(p.blocks).filter(b => !b.stub), num = all.filter(b => b.n), key = b => String(b.n).replace(/\d+/g, d => d.padStart(4, '0')), list = num.length ? num.sort((a, b) => key(a) < key(b) ? -1 : 1) : all;
+  const st = (D.meta.start || '').split('|'), on = w => (fr.wires[w.id] || {}).state !== 'off' && (fr.wires[w.id] || {}).val != null;
+  const one = list[0] && list[0].id, first = (st[1] === S.pipe && (p.wires.find(w => w.id === st[2] && on(w)) || p.wires.find(w => w.from === st[2] && on(w)))) || p.wires.find(w => w.to === one && !p.blocks[w.from].n && on(w)) || p.wires.find(w => w.from === one && on(w));
+  if (first) { const a = p.blocks[first.from], b = p.blocks[first.to], x = fr.wires[first.id];
+    h += '<section class="sec first1"><h3><button type="button" class="lnk" data-w="' + first.id + '">' + esc(capWord(first.label)) + '</button> <small>from ' + esc(a.title) + ' to ' + (b.n ? b.n + '. ' : '') + esc(b.title) + '</small></h3>' + valueView(x.val, first.label, x.sent, true) + '</section>'; }
+  h += '<section class="sec"><h3>Step by step <small>choose one for its code and values</small></h3><ol class="steps1">' + list.map(b => {
+    const x = fr.blocks[b.id] || {state: 'off'}, off = x.state === 'off', here = !off && s.look === b.id, bad = x.bad || (here && !s.ok);
+    return '<li><div class="st1' + (off ? ' off' : '') + (here ? ' here' : '') + (bad ? ' bad' : '') + '" role="button" tabindex="0" data-b="' + b.id + '"><span class="k">' + esc(b.n || '·') + '</span><b>' + esc(b.title) + (here ? '<span class="hw">decided here</span>' : '') + '</b>' +
+      (off ? '<span class="f">' + textHtml(x.why || 'not in this run') + '</span>' : x.fact ? '<span class="f' + (bad ? ' bad' : '') + '">' + esc(x.fact) + '</span>' : '') + (b.inside && !off ? '<button type="button" class="lnk" data-open="' + b.inside + '">See the ' + plural(inside(b), 'step') + ' inside</button>' : '') + '</div></li>';
+  }).join('') + '</ol></section>';
+  if (!par && D.scenarios.length > 1) h += '<section class="sec"><h3>The runs side by side <small>choose one</small></h3>' + runsTable(way) + '</section>';
+  $('pbody').innerHTML = h;
+}
 function overviewPanel(){
   $('pt').innerHTML = 'How to read this map<small>' + esc(P().title) + '</small>';
   const way = wayOf(), ways = D.ways || [];
   let h = (way && way.read ? '<p>' + textHtml(way.read) + '</p>' : '') + (D.meta.read || []).map(t => '<p>' + textHtml(t) + '</p>').join('');
   if (ways.length > 1) h += '<section class="sec"><h3>Two ways of working <small>the setting ' + esc(D.meta.waySetting || '') + ' chooses; switch at the top left</small></h3>' + ways.map(w => '<div class="waybox' + (way && w.id === way.id ? ' on' : '') + '"><h4>' + esc(w.label) + '<small>' + esc(w.note) + '</small></h4><p>' + textHtml(w.about || '') + '</p></div>').join('') + '</section>';
-  h += '<section class="sec"><h3>The runs of this way <small>choose one at the top</small></h3><table class="tbl"><tr><th>Run</th>' + D.meta.columns.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr>' + D.scenarios.filter(s => !way || s.way === way.id).map(s => '<tr' + (s.id === S.sc ? ' class="on"' : '') + '><td>' + esc(s.label) + '</td>' + s.cols.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</table></section>';
+  h += '<section class="sec"><h3>' + (ways.length > 1 ? 'The runs of this way' : 'The runs') + ' <small>choose one</small></h3>' + runsTable(way) + '</section>';
   const ids = D.meta.idsMain || Object.keys(DICT.ids);
   if (ids.length) h += '<section class="sec"><h3>The records that move <small>in the order a run meets them; the letter of an id says what it names</small></h3><ol class="chain">' + ids.map(k => '<li><span><span role="button" tabindex="0" class="idp" data-idfam="' + esc(k) + '">' + esc(k) + '-…</span></span><span><b>' + esc(DICT.ids[k].name) + '.</b> ' + textHtml(DICT.ids[k].means || '') + '</span></li>').join('') + '</ol><p style="margin-top:8px"><button type="button" class="lnk" data-act="names">All names, ids and fields</button></p></section>';
   $('pbody').innerHTML = h;
@@ -1809,12 +1986,13 @@ function renderPanel(){
   if (S.closed) { $('plgd').hidden = true; return; }
   const keep = $('pbody').scrollTop, was = pn.dataset.what;
   const now = S.sc + '|' + S.pipe + '|' + (S.sel ? S.sel.t + S.sel.id : '');
-  if (!S.sel) overviewPanel();
+  if (!S.sel) storyPanel();
   else if (S.sel.t === 'cap') capturePanel();
   else if (S.sel.t === 'help') overviewPanel();
   else if (S.sel.t === 'b') blockPanel(S.pipe, S.sel.id);
   else if (S.sel.t === 's') { const b = P().blocks[S.sel.id]; wirePanel(P().parent.pipeline, b.stub, true); }
   else if (S.sel.t === 'w') wirePanel(S.pipe, S.sel.id);
+  if (S.sel) $('pt').insertAdjacentHTML('afterbegin', '<button type="button" class="lnk back1" data-act="story">‹ ' + esc(P().parent ? P().title : scOf().label) + ', step by step</button>');
   pn.dataset.what = now; $('pbody').scrollTop = was === now ? keep : 0;
   marksAll();
 }
@@ -1825,7 +2003,7 @@ function syncHash(){
   while (parts.length > 2 && !parts[parts.length - 1]) parts.pop();
   try { history.replaceState(null, '', '#' + parts.join('|')); } catch (x) {}
 }
-function setWide(on){ S.wide = on; $('app').style.setProperty('--pw', on ? Math.round(Math.min(innerWidth * .62, 1180)) + 'px' : (STORE.pw || 440) + 'px'); }
+function setWide(on){ S.wide = on; const w = on ? Math.round(Math.min(innerWidth * .62, 1180)) : STORE.pw; if (w) $('app').style.setProperty('--pw', w + 'px'); else $('app').style.removeProperty('--pw'); }
 const STORE = {}; try { Object.assign(STORE, JSON.parse(localStorage.getItem('fmap-ui') || '{}')); } catch (x) {}
 const save = () => { try { localStorage.setItem('fmap-ui', JSON.stringify(STORE)); } catch (x) {} };
 
@@ -1863,14 +2041,14 @@ document.addEventListener('click', e => {
   if (d.act) {
     if (d.act === 'names') { closePop(); openNames(''); }
     else if (d.act === 'capture') { S.sel = {t: 'cap'}; S.closed = false; render(); }
-    else if (d.act === 'read') { S.sel = null; S.closed = false; render(); }
+    else if (d.act === 'read') { S.sel = {t: 'help'}; S.closed = false; render(); }
+    else if (d.act === 'story') { S.sel = null; S.closed = false; render(); }
     else if (d.act === 'show') { S.closed = false; render(); }
     else if (d.act === 'root') { rootPop(t); }
     else if (d.act === 'rootsave') { rootSave(); }
     else if (d.act === 'vmode') { EXPL[d.v] = !EXPL[d.v]; render(); }
     else if (d.act === 'foot') { S.foot = !S.foot; renderFoot(); }
     else if (d.act === 'lgd') { STORE.lgdOpen = !STORE.lgdOpen; save(); marksAll(); }
-    else if (d.act === 'lgdhide') { STORE.lgdHide = !STORE.lgdHide; save(); marksAll(); }
     else if (d.act === 'fold') { STORE.fold = !STORE.fold; save(); render(); }
     else if (d.act === 'max') setMax(!S.max);
     else if (d.act === 'theme') { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; STORE.theme = r.dataset.theme; save(); }
@@ -1886,6 +2064,7 @@ document.addEventListener('click', e => {
   if (d.w) { S.sel = {t: 'w', id: d.w}; S.closed = false; render(); return; }
   if (d.b) { selBlock(d.b); return; }
 });
+$('stage').addEventListener('click', e => { if (S.sel && !e.target.closest('.blk,.tag,.zc,.mini,button')) { S.sel = null; render(); } });
 document.addEventListener('input', e => { if (e.target.id === 'gin') { const q = e.target.value; WINS.names.querySelector('.wb').innerHTML = namesHtml(q); const i = $('gin'); i.focus(); i.setSelectionRange(q.length, q.length); } });
 document.addEventListener('dblclick', e => { const t = e.target.closest('[data-b]'); if (t) { const b = P().blocks[t.dataset.b]; if (b && b.inside) go(b.inside); } });
 document.addEventListener('keydown', e => {
@@ -1934,19 +2113,21 @@ $('bclose').onclick = () => { S.closed = true; render(); };
   sp.addEventListener('pointerup', end); sp.addEventListener('pointercancel', end);
   sp.addEventListener('dblclick', () => { delete STORE.pw; save(); setWide(false); render(); });
 })();
-window.addEventListener('resize', () => { if (S.wide) setWide(true); applyZ(); });
+window.addEventListener('resize', () => { if (S.wide) setWide(true); });
 window.addEventListener('hashchange', () => location.reload());   // a link pasted into the address bar opens its view
-if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => applyZ()).observe($('stage'));
+// another size of the drawing's place is another layout, unless the reader has set the view
+let STraf = 0; if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { if (STraf) return; STraf = requestAnimationFrame(() => { STraf = 0; if (S.z[S.pipe]) applyZ(); else relayout(true); }); }).observe($('stage'));
 
 /* ---------- start ---------- */
 (function theme(){ const r = document.documentElement; r.dataset.theme = STORE.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })();
-const hs = decodeURIComponent(location.hash.slice(1) || D.meta.start || '').split('|');   // #run|drawing|block-or-wire|moment|panel|open rows|zoom|window : a view can be linked
+const LINKED = location.hash.length > 1, hs = decodeURIComponent(location.hash.slice(1) || D.meta.start || '').split('|');   // #run|drawing|block-or-wire|moment|panel|open rows|zoom|window : a view can be linked
 if (hs[0] && D.scenes[hs[0]]) S.sc = hs[0];
 S.pipe = rootOf();
 if (hs[1] && D.scenes[S.sc][hs[1]]) S.pipe = hs[1];
 if (hs[3]) S.mom[S.sc + '/' + S.pipe] = +hs[3] - 1;
-if (hs[2]) { const p = P(); S.sel = p.blocks[hs[2]] ? {t: p.blocks[hs[2]].stub ? 's' : 'b', id: hs[2]} : p.wires.some(w => w.id === hs[2]) ? {t: 'w', id: hs[2]} : null; }
+if (hs[2] && LINKED) { const p = P(); S.sel = p.blocks[hs[2]] ? {t: p.blocks[hs[2]].stub ? 's' : 'b', id: hs[2]} : p.wires.some(w => w.id === hs[2]) ? {t: 'w', id: hs[2]} : null; }
 if (hs[4] === 'float') S.mode = 'float'; else if (hs[4] === 'closed') S.closed = true;
+if (innerWidth <= 1080 && !LINKED) S.closed = true;   // where the panel lies over the drawing, the drawing comes first
 if (hs[5]) hs[5].split(',').forEach(k => { const b = S.sel && S.sel.id; S.open[S.sc + '/' + S.pipe + '/' + momIx() + '/' + b + '/' + k] = true; });
 if (hs[6]) { const z = hs[6].split(',').map(Number); if (z.length === 3 && z.every(isFinite)) S.z[S.pipe] = {k: z[0], x: z[1], y: z[2]}; }
 setWide(hs[4] === 'wide');
@@ -1973,13 +2154,13 @@ if (PART || WHOLE) window.addEventListener('load', () => setTimeout(() => {
   document.documentElement.dataset.parts = 1 + Math.ceil(Math.max(0, b.scrollHeight - b.clientHeight - 2) / stepPx);
   if (PART) b.scrollTop = PART * stepPx;
 }, 1500));
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { relayout(); if (/[?&]fmapcheck\b/.test(location.search)) selfCheck(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { relayout(true); if (/[?&]fmapcheck\b/.test(location.search)) selfCheck(); });
 else if (/[?&]fmapcheck\b/.test(location.search)) selfCheck();
 function selfCheck(){
   const dg = $('diagram'), rows = [];
   document.head.insertAdjacentHTML('beforeend', '<style>*{transition:none!important;animation:none!important}</style>');   // measure the settled page
   const measure1 = () => {
-    const R = [...dg.querySelectorAll('.blk')].map(e => ({id: e.dataset.b, x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight}));
+    const R = [...dg.querySelectorAll('.blk')].map(e => ({id: e.dataset.b, ...rectOf(e)}));
     let through = 0, loose = 0, labels = 0; const which = [];
     dg.querySelectorAll('svg.wires path.w').forEach(p => {
       const L = p.getTotalLength(); let hit = false;
@@ -1989,12 +2170,19 @@ function selfCheck(){
       const touches = q => R.some(r => q.x >= r.x - 1.5 && q.x <= r.x + r.w + 1.5 && q.y >= r.y - 1.5 && q.y <= r.y + r.h + 1.5 && (Math.abs(q.x - r.x) < 2 || Math.abs(q.x - r.x - r.w) < 2 || Math.abs(q.y - r.y) < 2 || Math.abs(q.y - r.y - r.h) < 2));
       if (!ends.every(touches)) { loose++; which.push('arrow ' + p.dataset.w + ' with a loose end'); }
     });
-    dg.querySelectorAll('.tag').forEach(t => { const w = t.offsetWidth, h = t.offsetHeight, x = t.offsetLeft - w / 2, y = t.offsetTop - h / 2; const on = R.find(r => x < r.x + r.w - 2 && x + w > r.x + 2 && y < r.y + r.h - 2 && y + h > r.y + 2); if (on) { labels++; which.push('label ' + t.dataset.w + ' on block ' + on.id); } });
+    // a label stands beside its own arrow and hides no part of any arrow this run uses
+    const T = [...dg.querySelectorAll('.tag')].filter(t => t.offsetWidth).map(t => ({id: t.dataset.w, x: t.offsetLeft - t.offsetWidth / 2, y: t.offsetTop - t.offsetHeight / 2, w: t.offsetWidth, h: t.offsetHeight})), away = {};
+    let hidden = 0, far = 0;
+    T.forEach(t => { const on = R.find(r => t.x < r.x + r.w - 2 && t.x + t.w > r.x + 2 && t.y < r.y + r.h - 2 && t.y + t.h > r.y + 2); if (on) { labels++; which.push('label ' + t.id + ' on block ' + on.id); } });
+    dg.querySelectorAll('svg.wires path.w:not(.off)').forEach(p => {
+      const L = p.getTotalLength(), under = {}; for (let s = 0; s <= L; s += 2) { const q = p.getPointAtLength(s); T.forEach(t => { const dx = Math.max(t.x - q.x, q.x - t.x - t.w), dy = Math.max(t.y - q.y, q.y - t.y - t.h); if (dx < 0 && dy < 0) under[t.id] = 1; if (t.id === p.dataset.w) away[t.id] = Math.min(away[t.id] == null ? Infinity : away[t.id], Math.max(dx, dy)); }); }
+      Object.keys(under).forEach(id => { hidden++; which.push('label ' + id + ' covers a part of arrow ' + p.dataset.w); });
+    });
+    Object.keys(away).filter(id => away[id] > 12).forEach(id => { far++; which.push('label ' + id + ' stands ' + Math.round(away[id]) + ' px from its arrow'); });
     const g = GEO || {};
     if (g.unbridged) which.push(g.unbridged + ' of ' + g.crossN + ' crossings of two arrows drawn without a bridge');
-    if (g.hidden && g.hidden.length) which.push('label ' + g.hidden.join(', ') + ' lying on a bridge, so the crossing under it cannot be seen');
-    if (g.overlaps) which.push(g.overlaps + ' stretches where two arrows lie on one line (' + g.lying.join('; ') + ')');
-    return {through, loose, labels, crossings: g.crossN || 0, unbridged: g.unbridged || 0, overlaps: g.overlaps || 0, hidden: (g.hidden || []).length, which};
+    if (g.lying && g.lying.length) which.push(g.lying.length + ' stretches where two arrows lie on one line (' + g.lying.join('; ') + ')');
+    return {through, loose, labels, crossings: g.crossN || 0, unbridged: g.unbridged || 0, overlaps: (g.lying || []).length, hidden, far, px: Math.round(135 * fitT().k) / 10, which};
   };
   // choose every block and every arrow in turn: the chosen one must be the strongest thing on the drawing, what
   // leads to it and from it must come forward, and an arrow's panel must open on the value that travelled
@@ -2020,7 +2208,7 @@ function selfCheck(){
     const op = el => +getComputedStyle(el).opacity, ringed = el => { const c = getComputedStyle(el); return c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) >= 2; };
     Object.keys(pl.blocks).forEach(bid => {
       if (pl.blocks[bid].stub) return;
-      S.sel = {t: 'b', id: bid}; LAY = null; render(); n++;
+      S.sel = {t: 'b', id: bid}; render(); n++;
       const el = dg.querySelector('.blk[data-b="' + bid + '"]'), others = [...dg.querySelectorAll('.blk')].filter(e => e !== el);
       if (!el.classList.contains('sel') || op(el) < 1 || !ringed(el)) which.push('block ' + bid + ' chosen, but not marked as the chosen one');
       if (others.some(ringed)) which.push('block ' + bid + ' chosen, and another block carries the same mark');
@@ -2039,7 +2227,7 @@ function selfCheck(){
       panelFaults('the panel of block ' + bid, which);
     });
     pl.wires.forEach(w => {
-      S.sel = {t: 'w', id: w.id}; LAY = null; render(); n++;
+      S.sel = {t: 'w', id: w.id}; render(); n++;
       const st = frames[mi].wires[w.id] || {state: 'off'}, tag = dg.querySelector('.tag[data-w="' + w.id + '"]'), first = $('panel').querySelector('section.sec');
       if (!tag || !tag.classList.contains('sel')) which.push('arrow ' + w.id + ' chosen, but its label is not marked');
       panelFaults('the panel of arrow ' + w.id, which);
